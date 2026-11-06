@@ -1,0 +1,18 @@
+---
+description: Daddy Bailando portal project rules (from PRD section 17)
+alwaysApply: true
+---
+
+- Read `/docs/PRD.md` before any task and name the requirement IDs you implement.
+- Use TypeScript strict mode. No `any`.
+- Use only the design tokens in PRD section 4.2 (`src/app/globals.css`); never hard-code colours, sizes or durations.
+- Build components once in `src/components/ui` and reuse them.
+- No visible text in components; use next-intl keys and add them to all locale files in `/messages`.
+- Public pages are server-rendered; use client components only for the player, menus, forms and filters.
+- Never trust prices, user ids or file paths from the browser.
+- Do not store secrets, card data or original audio addresses in code or the browser.
+- Every interactive element needs hover, focus, pressed, disabled and loading states.
+- Respect `prefers-reduced-motion`. Animate only transform and opacity.
+- Add or update a Playwright test for each feature and keep Lighthouse scores above the PRD section 16 targets.
+- Do not add features that are not in the PRD; list questions instead.
+- Decisions that differ from the PRD are recorded in `/docs/decisions.md` (Supabase, Stripe plus PayPal).

@@ -1,0 +1,33 @@
+import createMiddleware from "next-intl/middleware";
+import type { NextRequest } from "next/server";
+import { routing } from "./i18n/routing";
+import { updateSession } from "./lib/supabase/session";
+
+const intlMiddleware = createMiddleware(routing);
+
+/** Listener pages that depend on the sign-in state (with or without a language prefix). */
+const ACCOUNT_PAGE = /^(?:\/(?:de|es|fr))?\/(?:account|signin|stations)(?:\/|$)/;
+
+export default async function proxy(request: NextRequest) {
+  const { pathname } = request.nextUrl;
+  // Admin and auth callbacks are not localized: refresh the Supabase session and keep them out of search.
+  if (pathname === "/admin" || pathname.startsWith("/admin/") || pathname.startsWith("/auth/")) {
+    const response = await updateSession(request);
+    response.headers.set("X-Robots-Tag", "noindex, nofollow");
+    return response;
+  }
+  // Account pages are localized and also need a fresh session (FR-ACC-09), and stay out of search.
+  if (ACCOUNT_PAGE.test(pathname)) {
+    const session = await updateSession(request);
+    const response = intlMiddleware(request);
+    for (const cookie of session.cookies.getAll()) response.cookies.set(cookie);
+    response.headers.set("X-Robots-Tag", "noindex, nofollow");
+    return response;
+  }
+  return intlMiddleware(request);
+}
+
+export const config = {
+  // Everything except api, short links, downloads, Next internals and files with an extension.
+  matcher: ["/((?!api|s/|download|_next|_vercel|.*\\..*).*)"],
+};

@@ -1,0 +1,1104 @@
+{
+  "meta": {
+    "siteName": "Daddy Bailando",
+    "defaultTitle": "Daddy Bailando | Every song, every way to listen or buy",
+    "defaultDescription": "Daddy Bailando makes feel-good music with sunny rhythms and catchy melodies: reggae, Latin, disco and tropical pop. Listen, buy the files, or ask about licensing."
+  },
+  "common": {
+    "skipToContent": "Skip to content",
+    "close": "Close",
+    "loading": "Loading",
+    "search": "Search",
+    "searchSongs": "Search for a song",
+    "menu": "Menu",
+    "openMenu": "Open menu",
+    "closeMenu": "Close menu",
+    "mainNavigation": "Main navigation",
+    "footerNavigation": "Footer navigation",
+    "language": "Language",
+    "chooseLanguage": "Choose language",
+    "backToTop": "Back to top",
+    "send": "Send",
+    "sending": "Sending",
+    "optional": "optional",
+    "required": "required",
+    "learnMore": "Learn more",
+    "viewAll": "View all",
+    "visit": "Visit",
+    "copy": "Copy",
+    "copied": "Copied",
+    "yes": "Yes",
+    "no": "No",
+    "cancel": "Cancel",
+    "confirm": "Confirm",
+    "tryAgain": "Try again",
+    "somethingWrong": "Something went wrong. Please try again.",
+    "includingVat": "including VAT",
+    "free": "Free",
+    "opensInNewTab": "opens in a new tab"
+  },
+  "nav": {
+    "home": "Home",
+    "songs": "Songs",
+    "subscribe": "Subscribe",
+    "forSingersAndRadio": "For singers and radio",
+    "about": "About",
+    "contact": "Contact",
+    "logoLabel": "Daddy Bailando, home",
+    "searchShortcutWindows": "Ctrl K",
+    "searchShortcutMac": "⌘ K",
+    "account": "Account"
+  },
+  "menu": {
+    "platforms": "Listen and follow",
+    "contactEmail": "Music contact"
+  },
+  "footer": {
+    "brandText": "Every Daddy Bailando song, every way to listen or buy, in one place.",
+    "explore": "Explore",
+    "stream": "Stream and follow",
+    "partners": "Radio partners",
+    "noPartners": "Station partners are announced soon.",
+    "copyright": "© {year} Daddy Bailando. All rights reserved.",
+    "pressKit": "Press kit",
+    "licensingFaq": "Licensing FAQ",
+    "broadcastClearance": "Broadcast clearance",
+    "privacy": "Privacy",
+    "terms": "Terms",
+    "imprint": "Imprint",
+    "cookieSettings": "Cookie settings",
+    "support": "Support Daddy Bailando",
+    "licensingTerms": "Licensing terms"
+  },
+  "platforms": {
+    "spotify": "Spotify",
+    "appleMusic": "Apple Music",
+    "youtube": "YouTube",
+    "instagram": "Instagram",
+    "soundcloud": "SoundCloud",
+    "audiomack": "Audiomack",
+    "hearthis": "Hearthis",
+    "amazonMusic": "Amazon Music",
+    "deezer": "Deezer"
+  },
+  "languages": {
+    "en": "English",
+    "de": "Deutsch",
+    "es": "Español",
+    "fr": "Français"
+  },
+  "errors": {
+    "notFoundTitle": "That page is not here",
+    "notFoundText": "The page may have moved. Try a search, or head back to the songs.",
+    "serverTitle": "Something went wrong on our side",
+    "serverText": "Please try again in a moment. If it keeps happening, send us a message.",
+    "goHome": "Go to home",
+    "goSongs": "Browse songs",
+    "logoAlt": "Daddy Bailando logo"
+  },
+  "dev": {
+    "title": "Component library",
+    "intro": "Every design-system component in every state."
+  },
+  "songs": {
+    "play": "Play",
+    "pause": "Pause",
+    "addToQueue": "Add to queue",
+    "playNext": "Play next",
+    "buy": "Buy",
+    "upcoming": "Coming soon",
+    "versions": "{count} versions",
+    "addedToQueue": "Added to the queue",
+    "playingNext": "Will play next",
+    "addToPlaylist": "Add to playlist"
+  },
+  "player": {
+    "region": "Player",
+    "play": "Play",
+    "pause": "Pause",
+    "next": "Next",
+    "previous": "Previous",
+    "seek": "Song position",
+    "volume": "Volume",
+    "mute": "Mute",
+    "unmute": "Unmute",
+    "queue": "Queue",
+    "openPlayer": "Open player",
+    "close": "Close player",
+    "preview": "Preview",
+    "buffering": "Buffering",
+    "error": "This song could not play. The next one starts in a moment.",
+    "repeatOff": "Repeat is off",
+    "repeatAll": "Repeat all",
+    "repeatOne": "Repeat this song",
+    "shuffleOn": "Shuffle is on",
+    "shuffleOff": "Shuffle is off",
+    "share": "Share",
+    "linkCopied": "Link copied",
+    "linkFailed": "The link could not be copied",
+    "remove": "Remove from queue",
+    "waveform": "Waveform. Drag to move through the song.",
+    "waveformUnavailable": "The waveform is not available for this song.",
+    "playlistHint": "Sign in to save a playlist. You can still use the queue.",
+    "samplesHeading": "Sample songs",
+    "samplesText": "These stand in for the catalogue while the real songs are loaded. Press play to hear a short preview."
+  },
+  "library": {
+    "metaTitle": "Songs",
+    "metaDescription": "Browse and hear every Daddy Bailando song. Search by title, style or lyrics, then stream, buy the files or ask about licensing.",
+    "title": "Songs",
+    "count": "{count, plural, one {# song} other {# songs}}",
+    "results": "{count, plural, one {# result} other {# results}}",
+    "searchLabel": "Search songs",
+    "searchPlaceholder": "Search by title, style or lyrics",
+    "clearSearch": "Clear search",
+    "searchEmpty": "No songs found. Try another word.",
+    "searchFailed": "Search is not available right now. Please try again.",
+    "seeAll": "{count, plural, one {See the result} other {See all # results}}",
+    "filters": "Filters",
+    "filtersWithCount": "Filters ({count})",
+    "filtersTitle": "Filter songs",
+    "showResults": "Show results",
+    "sort": "Sort by",
+    "sortRelevance": "Best match",
+    "sortNewest": "Newest",
+    "sortOldest": "Oldest",
+    "sortTitle": "Title A to Z",
+    "sortPopular": "Most played",
+    "view": "View",
+    "viewGrid": "Grid",
+    "viewList": "List",
+    "groupStyle": "Style",
+    "groupMood": "Mood",
+    "groupLanguage": "Language",
+    "groupYear": "Year",
+    "groupAvailable": "Available as",
+    "groupCollection": "Collection",
+    "availableStream": "Stream",
+    "availableDownload": "Download",
+    "availableCd": "CD",
+    "allVersions": "Show all versions",
+    "activeFilters": "Chosen filters",
+    "removeFilter": "Remove filter: {name}",
+    "clearAll": "Clear all",
+    "clearFilters": "Clear filters",
+    "playAll": "Play all",
+    "shuffle": "Shuffle",
+    "loadMore": "Load more",
+    "loadFailed": "More songs could not be loaded. Please try again.",
+    "emptyTitle": "No songs match",
+    "emptyText": "Try fewer filters or another word. A missing song may not be released yet.",
+    "contactLink": "Ask us about a song"
+  },
+  "song": {
+    "metaDescription": "{title} by Daddy Bailando: {style}, {year}. Listen, buy the files or ask about licensing.",
+    "breadcrumb": "Breadcrumb",
+    "home": "Home",
+    "songs": "Songs",
+    "tags": "Song details",
+    "madeWithAi": "Made with AI as a tool",
+    "versions": "Versions",
+    "original": "Original",
+    "playerLabel": "Song player",
+    "previewNote": "You are hearing a {seconds} second preview.",
+    "fullNote": "You are hearing the full song.",
+    "panelTitle": "Listen, buy and licence",
+    "downloadMaster": "Download the master",
+    "downloadHint": "Studio-quality files with title, artist and cover inside.",
+    "format": "Format",
+    "formats": {
+      "m4a": "M4A (AAC)",
+      "mp3": "MP3",
+      "wav": "WAV (lossless)"
+    },
+    "buy": "Buy",
+    "orderCd": "Order the CD",
+    "cdHint": "A pressed CD, sent to your door.",
+    "licence": "Licence this song",
+    "licenceHint": "For singers, bands, radio and video.",
+    "licenceCta": "Ask about a licence",
+    "listenElsewhere": "Listen elsewhere",
+    "share": "Share",
+    "shareRow": "Share this song",
+    "shareTitle": "Share {title}",
+    "copyLink": "Link to this page",
+    "shortLink": "Short link",
+    "copyFailed": "The link could not be copied.",
+    "whatsapp": "WhatsApp",
+    "facebook": "Facebook",
+    "qrAlt": "QR code for {title}",
+    "qrHint": "Scan to open the song. Use it on flyers, posters or on air.",
+    "downloadQr": "Download QR code",
+    "checkoutSoon": "Buying opens soon. Please come back shortly.",
+    "checkoutFailed": "The payment page could not open. Please try again.",
+    "videoTitle": "Video",
+    "videoFrame": "Video: {title}",
+    "playVideo": "Play the video for {title}",
+    "videoNote": "The video loads from YouTube only after you press play.",
+    "tabsLabel": "About this song",
+    "tabStory": "Story and concept",
+    "tabLyrics": "Lyrics",
+    "tabCredits": "Credits and production",
+    "creditRole": "Role",
+    "creditName": "Name",
+    "production": "Production",
+    "isrc": "ISRC",
+    "catalogueId": "Catalogue ID",
+    "releaseDate": "Release date",
+    "rightsReserved": "All rights reserved. {holder}",
+    "related": "More songs like this",
+    "comingSoon": "Coming soon",
+    "releasesOn": "Releases on {date}",
+    "unavailableTitle": "This song is not available",
+    "unavailableText": "It may not be released yet, or it has been withdrawn. Search for another song or browse the library.",
+    "browseSongs": "Browse songs",
+    "backHome": "Go to home",
+    "playlistRow": "Save to a playlist",
+    "playlistHint": "Keep songs together and listen on any device.",
+    "addToPlaylist": "Add to playlist",
+    "playFull": "Sign in to hear the full song"
+  },
+  "notify": {
+    "email": "Email address",
+    "emailError": "Enter a valid email address.",
+    "consentError": "Please agree so we can email you.",
+    "honeypot": "Leave this field empty",
+    "submit": "Notify me",
+    "sending": "Sending",
+    "sentTitle": "Check your email",
+    "sentText": "We sent you a message to confirm your address. Open the link in it to finish.",
+    "failed": "We could not save your address. Please try again.",
+    "label": {
+      "plans": "Get notified when the plans are ready",
+      "release": "Get notified when this song is released",
+      "newsletter": "Subscribe to the newsletter"
+    },
+    "consent": {
+      "plans": "Email me when the plans are ready. I can unsubscribe at any time.",
+      "release": "Email me when this song is released. I can unsubscribe at any time.",
+      "newsletter": "Email me news about new songs. I can unsubscribe at any time."
+    },
+    "confirmedTitle": "Email confirmed",
+    "confirmedText": "Thank you. We will email you when there is news about the plans or the release you asked about.",
+    "invalidTitle": "This confirmation link does not work",
+    "invalidText": "The link may be old or already used. Sign up again from the page you came from.",
+    "backHome": "Back to home",
+    "tryAgain": "Back to plans"
+  },
+  "home": {
+    "heroTitle": "Every song, every way to listen or buy",
+    "heroLead": "One home for all Daddy Bailando music. Listen, buy the files, or ask about licensing.",
+    "searchLabel": "Search songs",
+    "searchPlaceholder": "Heard a song? Type the title, style or a line from the lyrics",
+    "featuredLabel": "Featured release",
+    "exploreTitle": "Explore",
+    "hearTitle": "Hear every song",
+    "hearText": "Stream the whole catalogue and find your style.",
+    "singersTitle": "Backing tracks and demos for singers",
+    "singersText": "Rehearse, record and perform with the real thing.",
+    "radioTitle": "Broadcast-ready files for radio and TV",
+    "radioText": "Clean files with full credits, ready to air.",
+    "latestTitle": "Latest releases",
+    "viewCatalogue": "View full catalogue",
+    "popularTitle": "Popular songs",
+    "aboutTitle": "Meet Daddy Bailando",
+    "aboutText": "Feel-good music with sunny rhythms and catchy melodies. Carl Bausch directs and produces every song from Germany; the lyrics are written by Wayne Kinnersley in London.",
+    "aboutLink": "Read the story",
+    "partnersTitle": "Radio partners",
+    "partnersVisit": "Visit station",
+    "singersBlockTitle": "For singers and radio",
+    "singersBlockText": "Perform the songs, or play them on air. Ask for what you need and Carl replies with terms and files.",
+    "pointBacking": "Backing tracks and instrumentals to sing along with",
+    "pointFiles": "Broadcast-ready files with credits and ISRC codes",
+    "pointCustom": "Custom versions and performance licences on request",
+    "singersBlockCta": "See singers and radio",
+    "supportTitle": "Support Daddy Bailando directly",
+    "supportText": "Choose a plan for full streaming and extras, and your support goes straight to the music.",
+    "supportCta": "See plans",
+    "heroEyebrow": "Daddy Bailando music portal",
+    "welcomeMember": "Hear a {seconds}-second preview of every song. Sign in free to listen in full and keep playlists.",
+    "welcomeBuy": "Hear a {seconds}-second preview of every song, then buy the files you like."
+  },
+  "checkout": {
+    "title": "Buy {title}",
+    "description": "Pay once and download the file. No account needed.",
+    "format": "Format",
+    "email": "Email address",
+    "emailHint": "Your receipt and download link are sent here.",
+    "emailError": "Enter a valid email address.",
+    "consent": "I agree to the <terms>terms of sale</terms> and understand that a digital download cannot be withdrawn once it has started.",
+    "consentError": "Please confirm to continue.",
+    "total": "Total",
+    "vatIncluded": "includes {rate}% VAT",
+    "vatAdded": "VAT of {rate}% is added",
+    "payStripe": "Pay with card or wallet",
+    "payPaypal": "Pay with PayPal",
+    "pay": "Continue to payment",
+    "secure": "You pay on the payment provider's secure page. We never see your card details.",
+    "redirecting": "Taking you to the payment page",
+    "cancelled": "Payment cancelled. You have not been charged.",
+    "failedNotice": "The payment did not go through. You have not been charged.",
+    "limited": "Too many attempts. Please wait a few minutes and try again.",
+    "notForSale": "This file is not available to buy right now.",
+    "dismiss": "Dismiss"
+  },
+  "order": {
+    "title": "Your order",
+    "helpTitle": "This download link does not work",
+    "helpText": "The link may be wrong or too old. Open the order page from your receipt email to get a new link, or send us a message and we will help.",
+    "heading": {
+      "created": "Confirming your payment",
+      "paid": "Thank you, your songs are ready",
+      "failed": "The payment did not go through",
+      "refunded": "This order was refunded",
+      "disputed": "This order is under review"
+    },
+    "intro": {
+      "created": "This usually takes a few seconds. The page updates by itself, and we email the receipt to {email} as soon as the payment is confirmed.",
+      "paid": "We sent your receipt and download links to {email}. You can also download the files here.",
+      "failed": "You have not been charged and no order was made. Go back to the song and try again.",
+      "refunded": "The money has been paid back and the download links no longer work.",
+      "disputed": "The payment is being reviewed, so the download links are paused. Write to us if you need help."
+    },
+    "problem": {
+      "expired": "That download link has expired. Ask for a new one below.",
+      "used": "That download link has been used the maximum number of times. Ask for a new one below.",
+      "cancelled": "That download link no longer works. If the order is paid, ask for a new one below.",
+      "unavailable": "The file is not available right now. Nothing was used up; please try again in a little while.",
+      "invalid": "That download link is not valid."
+    },
+    "downloadsTitle": "Your downloads",
+    "download": "Download",
+    "downloadsLeft": "{count, plural, one {# download left} other {# downloads left}}",
+    "validUntil": "valid until {date}",
+    "linkEnded": "This link has ended. Ask for a new one.",
+    "newLink": "Get a new link",
+    "newLinkHint": "We email fresh links to {email}. The old links stop working.",
+    "newLinkSent": "A new link is on its way to your email.",
+    "newLinkNotSent": "The new links are ready on this page, but the email could not be sent.",
+    "newLinkLimited": "You asked for several links already. Please try again in an hour.",
+    "newLinkFailed": "A new link could not be made. Please try again.",
+    "browseSongs": "Browse songs",
+    "needHelp": "I need help",
+    "receiptTitle": "Receipt",
+    "orderNumber": "Order number",
+    "orderDate": "Date",
+    "paidWith": "Payment",
+    "providerStripe": "Card or wallet via Stripe",
+    "providerPaypal": "PayPal",
+    "net": "Net",
+    "vat": "VAT ({rate}%)",
+    "vatIncluded": "Included VAT ({rate}%)",
+    "total": "Total",
+    "vatId": "VAT ID {id}",
+    "seller": "Seller: {seller}"
+  },
+  "email": {
+    "receiptSubject": "Your Daddy Bailando order {number}",
+    "receiptHeading": "Thank you for your purchase",
+    "receiptIntro": "Your songs are ready. Use the links below to download them, or open your order page.",
+    "newLinkSubject": "Your new download link for order {number}",
+    "newLinkHeading": "Your new download link",
+    "newLinkIntro": "Here are your new download links. The earlier links no longer work.",
+    "downloadLabel": "Download {title} ({format})",
+    "orderPageButton": "Open your order page",
+    "linkValidity": "Each link works for {days} days and up to {limit} downloads. If a link has ended, open your order page and ask for a new one.",
+    "receiptTitle": "Receipt",
+    "orderNumber": "Order number",
+    "orderDate": "Date",
+    "paidWith": "Payment",
+    "providerStripe": "Card or wallet via Stripe",
+    "providerPaypal": "PayPal",
+    "net": "Net",
+    "vat": "VAT ({rate}%)",
+    "vatIncluded": "Included VAT ({rate}%)",
+    "total": "Total",
+    "vatId": "VAT ID {id}",
+    "seller": "Seller: {seller}",
+    "footer": "You are getting this email because of a purchase at Daddy Bailando. Questions? Just reply to this email.",
+    "formFooter": "You are getting this email because you used a form on Daddy Bailando. Questions? Just reply.",
+    "copyIntro": "Here is a copy of what you sent.",
+    "notifyConfirmLink": "Confirm my email",
+    "stationGreeting": "Hello {name},",
+    "stationApprovedSubject": "Your station registration was approved",
+    "stationApprovedHeading": "Registration approved",
+    "stationApprovedText": "Good news: {station} is approved for broadcast-ready Daddy Bailando files. Sign in with this email address to open the station area, where you can download the files.",
+    "stationDeclinedSubject": "About your station registration",
+    "stationDeclinedHeading": "Registration not approved",
+    "stationDeclinedText": "Thank you for registering {station}. We cannot approve it right now. Reply to this email if you would like to talk it through."
+  },
+  "subscribe": {
+    "metaTitle": "Subscribe",
+    "metaDescription": "Support Daddy Bailando with a free listener plan or All-access for full streaming, early releases and more.",
+    "title": "Support Daddy Bailando directly",
+    "intro": "Full streaming, your own files and early access when the plans go live. Your support goes straight to the music.",
+    "periodLabel": "Billing period",
+    "monthly": "Monthly",
+    "yearly": "Yearly",
+    "yearlySaving": "Save {amount} a year",
+    "freePrice": "Free",
+    "perMonth": "per month",
+    "perYear": "per year",
+    "plans": {
+      "free": "Free listener",
+      "allAccess": "All-access"
+    },
+    "recommended": "Recommended",
+    "browseSongs": "Browse songs",
+    "notifyCta": "Notify me when All-access opens",
+    "vatNote": "Price includes VAT as set for your country.",
+    "footnote": "Cancel any time. Access stays until the end of the paid period. Payment will be through the payment provider when plans open.",
+    "compareTitle": "Compare plans",
+    "faqTitle": "Questions about the plans",
+    "notifyTitle": "Get notified when All-access opens",
+    "notifyDescription": "Leave your email and we will tell you when you can subscribe. We send a confirmation link first.",
+    "features": {
+      "previews": "30 second previews of every song",
+      "purchases": "One-off purchases with personal download links",
+      "licences": "Licence request forms for singers and radio",
+      "playlists": "3 playlists with 50 songs each (coming in Phase 2)",
+      "streaming": "Full-length streaming of every song",
+      "unlimitedPlaylists": "Unlimited playlists",
+      "earlyAccess": "Early listening before public release",
+      "discounts": "Discounts on master downloads",
+      "noAds": "No ads between songs"
+    },
+    "compare": {
+      "feature": "Feature",
+      "previews": "Previews only",
+      "full": "Full songs",
+      "playlistLimit": "{count} playlists",
+      "unlimited": "Unlimited",
+      "yes": "Yes",
+      "no": "No",
+      "discount": "{percent}% off downloads",
+      "rows": {
+        "streaming": "Listening",
+        "playlists": "Playlists",
+        "early": "Early access",
+        "discount": "Download discount",
+        "ads": "Ads"
+      }
+    },
+    "faq": {
+      "q1": "What is included in All-access?",
+      "a1": "Full-length streaming, unlimited playlists when accounts open, early listening, download discounts and no ads. Only features Carl has switched on are shown.",
+      "q2": "How do I cancel?",
+      "a2": "When subscriptions are live you cancel from your account page. Access stays until the end of the period you paid for.",
+      "q3": "Are there refunds?",
+      "a3": "Digital plans follow the terms of sale. If something goes wrong with payment, contact Carl through the contact form.",
+      "q4": "Does the price include VAT?",
+      "a4": "Yes, prices are shown including VAT as set by Carl and his tax adviser.",
+      "q5": "How does sign-in work?",
+      "a5": "Listener accounts arrive in Phase 2 with Google and email-link sign-in. Until then, leave your email above to be notified."
+    }
+  },
+  "industry": {
+    "metaTitle": "For singers and radio",
+    "metaDescription": "Request performance and broadcast licences, or register your station for broadcast-ready Daddy Bailando files.",
+    "title": "For singers and radio stations",
+    "intro": "Perform the songs, or play them on air. Ask for what you need and Carl replies with terms and files.",
+    "entrySinger": "I am a singer",
+    "entrySingerText": "Backing tracks, demos, custom versions and performance licences.",
+    "entryRadio": "I am a radio station",
+    "entryRadioText": "Broadcast-ready files with credits, ISRC and station registration.",
+    "singersTitle": "What singers can ask for",
+    "offerings": {
+      "backingTracks": "Backing tracks to rehearse and perform with",
+      "demos": "Demo versions for auditions and showcases",
+      "instrumentals": "Instrumental mixes",
+      "customVersions": "Custom versions cut for your show",
+      "performanceLicences": "Performance licences for live use"
+    },
+    "howTitle": "How it works",
+    "how": {
+      "step1Title": "Choose a song",
+      "step1Text": "Pick one or more songs from the catalogue, or leave the list open and tell us in the message.",
+      "step2Title": "Send a request",
+      "step2Text": "Fill in the form with how you want to use the music and where.",
+      "step3Title": "Receive licence and files",
+      "step3Text": "Carl replies with terms and the files you need."
+    },
+    "licenceTypesTitle": "Licence types",
+    "licenceTypes": {
+      "type": "Type",
+      "for": "Who it is for",
+      "term": "Term",
+      "territory": "Territory",
+      "price": "Price",
+      "priceOnRequest": "Price on request",
+      "broadcast": {
+        "name": "Broadcast",
+        "for": "Radio and TV",
+        "term": "As agreed",
+        "territory": "As agreed"
+      },
+      "live": {
+        "name": "Live performance",
+        "for": "Singers and bands",
+        "term": "Per show or tour",
+        "territory": "As agreed"
+      },
+      "custom": {
+        "name": "Custom version",
+        "for": "Any approved use",
+        "term": "Per version",
+        "territory": "As agreed"
+      },
+      "video": {
+        "name": "Use in video",
+        "for": "Online and broadcast video",
+        "term": "As agreed",
+        "territory": "As agreed"
+      }
+    },
+    "licence": {
+      "title": "Licence request",
+      "intro": "Tell Carl what you need. He replies with terms and files.",
+      "submit": "Send request",
+      "sentTitle": "Request sent",
+      "sentText": "Thank you. A confirmation is on its way to your email, and Carl will reply with next steps."
+    },
+    "radioTitle": "For radio and TV",
+    "radioText": "Stations can request broadcast-ready files with ISRC details, instrumental and clean versions, and length, intro and ending information.",
+    "radioPoints": {
+      "isrc": "Broadcast-ready masters with ISRC codes",
+      "versions": "Instrumental and clean versions when available",
+      "timing": "Length, intro time and ending type for programming",
+      "terms": "Clear link to the licensing terms once the lawyer text is ready"
+    },
+    "radioRegister": "Register your station",
+    "radioTerms": "Licensing terms",
+    "partnersTitle": "Partner stations",
+    "partnersVisit": "Visit station",
+    "aiTitle": "How the music is made",
+    "aiText": "AI is used as a tool. Carl directs and produces each song, and the lyrics are written by Wayne Kinnersley. Read the longer note on the About page.",
+    "aiLink": "Read more on About",
+    "termsPlaceholderTitle": "Licensing terms",
+    "termsPlaceholderText": "The full licensing terms will be written by a lawyer. Until then this is a placeholder; the request form stays open.",
+    "fields": {
+      "name": "Name",
+      "email": "Email",
+      "role": "Role",
+      "organisation": "Organisation",
+      "country": "Country",
+      "songs": "Songs",
+      "songsSearch": "Search songs by title or catalogue id",
+      "use": "Intended use",
+      "territory": "Territory",
+      "startDate": "Start date",
+      "message": "Message",
+      "consent": "I agree that Daddy Bailando may store this request and email me about it.",
+      "honeypot": "Leave this field empty",
+      "stationName": "Station name",
+      "website": "Website",
+      "stationType": "Station type",
+      "contactName": "Programme contact name",
+      "playlistUrl": "Playlist or stream link"
+    },
+    "roles": {
+      "singer": "Singer",
+      "band": "Band",
+      "radio": "Radio",
+      "tv": "TV",
+      "other": "Other"
+    },
+    "uses": {
+      "live": "Live performance",
+      "recording": "Recording",
+      "broadcast": "Broadcast",
+      "online_video": "Online video",
+      "other": "Other"
+    },
+    "stationTypes": {
+      "FM": "FM",
+      "DAB+": "DAB+",
+      "internet": "Internet",
+      "TV": "TV"
+    },
+    "errors": {
+      "required": "This field is required.",
+      "email": "Enter a valid email address.",
+      "consent": "Please confirm to continue.",
+      "invalid": "Please check the form and try again.",
+      "failed": "We could not send your request. Please try again."
+    },
+    "register": {
+      "metaTitle": "Register your station",
+      "metaDescription": "Register your radio or TV station for broadcast-ready Daddy Bailando files.",
+      "title": "Register your station",
+      "intro": "Registrations are reviewed by Carl. You get an email when yours is approved or declined.",
+      "submit": "Submit registration",
+      "sentTitle": "Registration received",
+      "sentText": "Thank you. Your registration is pending. Carl will email you either way."
+    }
+  },
+  "about": {
+    "metaTitle": "About",
+    "metaDescription": "Meet Daddy Bailando: Carl Bausch produces feel-good music from Germany, with lyrics by Wayne Kinnersley.",
+    "title": "About Daddy Bailando",
+    "role": "Feel-good music with sunny rhythms and catchy melodies",
+    "storyTitle": "The story",
+    "storyDefault": "Daddy Bailando makes feel-good music with sunny rhythms and catchy melodies: reggae, Latin, disco and tropical pop.\n\nCarl Bausch directs and produces each song from Germany. The lyrics are written by Wayne Kinnersley in London.",
+    "aiTitle": "How the music is made",
+    "aiText": "AI is used as a tool in the studio. Carl directs and produces every song, chooses the arrangements and finishes the masters. The lyrics are written by Wayne Kinnersley. The music is not generated and left alone.",
+    "aiLawyerNote": "Final wording will be checked by a lawyer. This is a clear placeholder until then.",
+    "galleryTitle": "Studio gallery",
+    "galleryEmpty": "Photos with captions will appear here when Carl adds them in admin.",
+    "pressTitle": "Press kit",
+    "pressText": "Download a ZIP with the biography and notes for press use. Portraits and logos are added as Carl supplies them.",
+    "pressDownload": "Download press kit",
+    "pressSongListNote": "A full song list with catalogue ids is available on the Songs page of the site.",
+    "partnersTitle": "Radio credits and partners",
+    "partnersVisit": "Visit station",
+    "closingTitle": "Listen or get in touch",
+    "closingText": "Browse every song, or write if you need licensing, radio files or anything else.",
+    "closingSongs": "Browse songs",
+    "closingContact": "Contact",
+    "logoAlt": "Daddy Bailando logo"
+  },
+  "contact": {
+    "metaTitle": "Contact",
+    "metaDescription": "Frequently asked questions and a contact form for downloads, CDs, licensing, radio and general feedback.",
+    "title": "Contact and support",
+    "intro": "Answers to common questions, and a form if you need to write to Carl.",
+    "faqTitle": "Frequently asked questions",
+    "faq": {
+      "buy": {
+        "q": "Where can I buy and download songs?",
+        "a": "Press Buy on any song page and pay on the secure payment page. A personal download link arrives by email and on the order page. It works for 7 days and for up to 5 downloads."
+      },
+      "cds": {
+        "q": "Are CDs available?",
+        "a": "CD orders are planned. Until they open, send a message with the topic Physical CD ordering and Carl will reply."
+      },
+      "licensing": {
+        "q": "How does licensing work for radio stations and singers?",
+        "a": "Send a licence request from the singers and radio page. Carl replies with terms and files. Stations can also register for broadcast-ready files."
+      },
+      "download": {
+        "q": "My download link expired or did not arrive. What now?",
+        "a": "Open the order page from your receipt email and ask for a new link. Check your spam folder. If that fails, send a message with your order number."
+      },
+      "ai": {
+        "q": "Is the music made with AI?",
+        "a": "Yes, AI is used as a tool. Carl directs and produces each song and the lyrics are written by Wayne Kinnersley. Read more on the About page."
+      }
+    },
+    "formTitle": "Send a message",
+    "submit": "Send message",
+    "sentTitle": "Message sent",
+    "sentText": "Thank you. A copy is on its way to your email, and Carl will reply as soon as he can.",
+    "directTitle": "Direct contact",
+    "directName": "Carl Bausch / Daddy Bailando",
+    "directCountry": "Germany",
+    "directEmailSoon": "Email address coming soon",
+    "platformsTitle": "Listen elsewhere",
+    "fields": {
+      "name": "Name",
+      "email": "Email",
+      "topic": "Topic",
+      "message": "Message",
+      "orderNumber": "Order number",
+      "orderHint": "From your receipt email, if you have one.",
+      "consent": "I agree that Daddy Bailando may store this message and email me about it.",
+      "honeypot": "Leave this field empty"
+    },
+    "topics": {
+      "download": "Where to buy or a download problem",
+      "cd": "Physical CD ordering",
+      "licensing": "Song licensing and performance",
+      "radio": "Radio station",
+      "general": "General feedback"
+    },
+    "errors": {
+      "required": "This field is required.",
+      "email": "Enter a valid email address.",
+      "consent": "Please confirm to continue.",
+      "failed": "We could not send your message. Please try again. Your text is still here."
+    }
+  },
+  "consent": {
+    "title": "Cookie settings",
+    "bannerText": "We use optional cookies for advertising and Google features only if you allow them. The site works fully without them.",
+    "learnMore": "Read the cookie notice",
+    "accept": "Allow optional cookies",
+    "reject": "Only necessary",
+    "dialogIntro": "Choose which cookies this site may use. You can change this at any time.",
+    "necessaryTitle": "Necessary",
+    "necessaryText": "Language, player and security settings, and this choice itself. These cannot be switched off. Visitor statistics use Plausible, which sets no cookies and stores no personal data.",
+    "optionalTitle": "Optional",
+    "optionalText": "Advertising and Google features. They stay blocked until you allow them.",
+    "optionalNone": "This site does not use any optional cookies at the moment, so there is nothing to switch on.",
+    "currentAccepted": "Your current choice: optional cookies allowed.",
+    "currentRejected": "Your current choice: only necessary cookies."
+  },
+  "legal": {
+    "draftNotice": "Draft text. A lawyer has not yet checked this page. Details in square brackets are filled in before launch.",
+    "bindingNote": "These pages are written for Germany. Translations are for information; the German version is the one that binds.",
+    "backHome": "Back to home",
+    "contactLine": "Questions about this page? Write to us through the contact page.",
+    "placeholderAddress": "[Address to be added]",
+    "placeholderVat": "[VAT ID to be added]",
+    "privacy": {
+      "metaTitle": "Privacy policy",
+      "metaDescription": "How Daddy Bailando handles your data: what we collect, why, who helps us and how to ask for deletion.",
+      "title": "Privacy policy",
+      "intro": "We collect as little as we can. This page names every service that handles your data and says how long we keep it.",
+      "sections": {
+        "controller": {
+          "heading": "Who is responsible",
+          "body": "The seller named in the imprint is responsible for your data. You can reach us through the contact page."
+        },
+        "visiting": {
+          "heading": "Visiting the site",
+          "body": "Our hosting provider [name to be added] receives your address and browser details to deliver pages and keep the site safe. Visitor statistics use Plausible, which sets no cookies and keeps no personal profile. Fonts are served from our own site."
+        },
+        "listening": {
+          "heading": "Listening",
+          "body": "Playing a song records the song and the time, without your name. Audio is stored with Cloudflare R2 and sent to you through short-lived links."
+        },
+        "buying": {
+          "heading": "Buying",
+          "body": "When you buy a download we keep your email address, the song, the price and the order status. The payment is handled by Stripe or PayPal; we never see or store your card details. Order records are kept for the period the law requires for accounting. We send the receipt and download link with Resend."
+        },
+        "forms": {
+          "heading": "Forms and messages",
+          "body": "Licence requests, station registrations, contact messages and notify-me sign-ups are stored so we can answer you. Spam protection may use Cloudflare Turnstile. Notify-me addresses are used only after you confirm them, and every message has a way to stop."
+        },
+        "processors": {
+          "heading": "Who helps us",
+          "body": "We use these services with processor agreements: database and sign-in (Supabase), file storage (Cloudflare), payments (Stripe, PayPal), email (Resend), rate limiting (Upstash) and hosting [name to be added]."
+        },
+        "rights": {
+          "heading": "Your rights",
+          "body": "You can ask to see, correct or delete your data. We delete visitor data on request within 30 days. You can also complain to your data protection authority."
+        },
+        "retention": {
+          "heading": "How long we keep data",
+          "body": "Orders: as long as accounting law requires. Messages and requests: until they are dealt with, then at most [period to be added]. Unconfirmed notify-me sign-ups: removed after [period to be added]. Play records contain no personal data."
+        }
+      }
+    },
+    "terms": {
+      "metaTitle": "Terms of sale",
+      "metaDescription": "Terms for buying song downloads from Daddy Bailando, including delivery, withdrawal and refunds for digital goods.",
+      "title": "Terms of sale",
+      "intro": "These terms apply when you buy a song download from this site.",
+      "sections": {
+        "seller": {
+          "heading": "Seller",
+          "body": "The seller is named in the imprint. Prices are in euros and include VAT unless the checkout says otherwise."
+        },
+        "product": {
+          "heading": "What you buy",
+          "body": "A personal download of one song in the format you choose. It is for your own listening. It is not a licence for public performance, broadcast or use in a video; see the licensing terms for that."
+        },
+        "order": {
+          "heading": "How an order works",
+          "body": "You enter your email and accept these terms. After payment succeeds we email a personal download link. The link works for a limited time and a limited number of downloads; you can ask for a new one."
+        },
+        "withdrawal": {
+          "heading": "Withdrawal and refunds",
+          "body": "A download is digital content. By buying you agree that we deliver at once and that your right of withdrawal ends when the download starts. If a file is faulty or does not arrive, contact us and we will fix it or refund you. [Wording to be confirmed by the lawyer.]"
+        },
+        "liability": {
+          "heading": "Liability",
+          "body": "[To be written by the lawyer.]"
+        },
+        "law": {
+          "heading": "Law and disputes",
+          "body": "German law applies, without taking away rights you have under the law of your own country. [Wording to be confirmed by the lawyer.]"
+        }
+      }
+    },
+    "imprint": {
+      "metaTitle": "Imprint",
+      "metaDescription": "Provider information for Daddy Bailando as required by German law.",
+      "title": "Imprint",
+      "intro": "Provider information as required by section 5 of the German Digital Services Act (DDG).",
+      "sections": {
+        "provider": {
+          "heading": "Provider",
+          "body": "{seller}\n\n{address}"
+        },
+        "contact": {
+          "heading": "Contact",
+          "body": "Email: {email}"
+        },
+        "vat": {
+          "heading": "VAT ID",
+          "body": "{vatId}"
+        },
+        "responsible": {
+          "heading": "Responsible for content",
+          "body": "[Name and address to be added]"
+        },
+        "dispute": {
+          "heading": "Consumer disputes",
+          "body": "[Statement about consumer dispute resolution to be added by the lawyer.]"
+        }
+      }
+    },
+    "cookies": {
+      "metaTitle": "Cookie notice",
+      "metaDescription": "Which cookies Daddy Bailando uses and how to change your choice.",
+      "title": "Cookie notice",
+      "intro": "We keep cookies to a minimum. This page lists them and lets you change your choice.",
+      "sections": {
+        "necessary": {
+          "heading": "Necessary",
+          "body": "A cookie that remembers your cookie choice. A language choice, if you make one. Sign-in cookies for the admin area only. These do not need consent."
+        },
+        "statistics": {
+          "heading": "Statistics",
+          "body": "Plausible counts visits without cookies and without personal data, so it does not need consent."
+        },
+        "optional": {
+          "heading": "Optional",
+          "body": "Advertising and Google features are off. If we switch them on, they stay blocked until you allow them, and you will see the cookie banner first."
+        },
+        "change": {
+          "heading": "Change your choice",
+          "body": "Use the button below, or the Cookie settings link in the footer, at any time."
+        }
+      },
+      "openSettings": "Open cookie settings"
+    },
+    "licensing-terms": {
+      "metaTitle": "Licensing terms",
+      "metaDescription": "Terms for using Daddy Bailando songs on air, on stage and in video, and how to ask for a licence.",
+      "title": "Licensing terms",
+      "intro": "Buying a download is not a licence to perform or broadcast a song. This page explains how licences work.",
+      "sections": {
+        "personal": {
+          "heading": "Personal use",
+          "body": "A purchased download is for private listening only."
+        },
+        "singers": {
+          "heading": "Singers and bands",
+          "body": "To perform a song live, record over a backing track or release a version, ask for a licence on the singers and radio page. We reply with the terms and a price."
+        },
+        "broadcast": {
+          "heading": "Radio and TV",
+          "body": "Stations register once, and we reply within [time to be added]. Broadcast rights through collecting societies are [to be confirmed by the lawyer]."
+        },
+        "video": {
+          "heading": "Online video",
+          "body": "Using a song in a video needs a licence. Ask first, and tell us where the video will appear."
+        },
+        "ai": {
+          "heading": "AI statement",
+          "body": "Daddy Bailando songs are made with the help of artificial intelligence under Carl's direction. The full statement is on the About page. [Final wording to be confirmed by the lawyer.]"
+        }
+      }
+    },
+    "placeholderEmail": "[Email to be added]"
+  },
+  "signin": {
+    "metaTitle": "Sign in",
+    "title": "Sign in",
+    "intro": "Sign in to keep playlists on every device and see your orders. You never need an account to buy a song.",
+    "google": "Continue with Google",
+    "or": "or",
+    "emailForm": "Sign in with an email link",
+    "emailLabel": "Email address",
+    "emailButton": "Email me a sign-in link",
+    "sending": "Sending…",
+    "emailError": "Enter a valid email address.",
+    "sentTitle": "Check your email",
+    "sentText": "We sent a sign-in link to {email}. Open it on this device.",
+    "failed": "We could not sign you in. Please try again.",
+    "callbackError": "That sign-in link did not work or has expired. Please try again.",
+    "unavailable": "Sign-in is not switched on yet. You can still browse and buy songs.",
+    "privacyNote": "We keep only your name, email address and picture. We never ask for a password."
+  },
+  "account": {
+    "metaTitle": "Your account",
+    "title": "Your account",
+    "navLabel": "Account sections",
+    "nav": {
+      "overview": "Overview",
+      "orders": "Orders",
+      "playlists": "Playlists"
+    },
+    "signedInAs": "Signed in as {email}",
+    "signedInAsName": "Signed in as {name} ({email})",
+    "signOutTitle": "Sign out",
+    "signOutText": "You stay signed in on this device for 30 days unless you sign out.",
+    "signOut": "Sign out",
+    "deleteTitle": "Delete account",
+    "deleteText": "This removes your account and your playlists. Past orders stay on record for accounting, but are no longer linked to you.",
+    "deleteButton": "Delete my account",
+    "deleteAsk": "Are you sure? This cannot be undone.",
+    "deleteConfirm": "Yes, delete my account",
+    "deleteCancel": "Keep my account",
+    "deleteFailed": "We could not delete your account. Please try again or contact us."
+  },
+  "accountOrders": {
+    "metaTitle": "Your orders",
+    "title": "Your orders",
+    "empty": "No orders yet. Orders you place while signed in, or with the same email address, appear here.",
+    "browse": "Browse songs",
+    "orderNumber": "Order {number}",
+    "open": "Open order",
+    "status": {
+      "paid": "Paid",
+      "refunded": "Refunded",
+      "disputed": "Under review"
+    }
+  },
+  "playlists": {
+    "title": "Add “{song}” to a playlist",
+    "signInTitle": "Sign in to use playlists",
+    "signInText": "Playlists belong to your free account and follow you to every device. You can still use the queue without signing in.",
+    "signIn": "Sign in",
+    "notNow": "Not now",
+    "unavailable": "Playlists are not switched on yet.",
+    "loading": "Loading your playlists…",
+    "failed": "Something went wrong. Please try again.",
+    "none": "You have no playlists yet. Create your first one below.",
+    "listLabel": "Your playlists",
+    "songCount": "{count, plural, one {# song} other {# songs}}",
+    "added": "Added to {title}",
+    "removed": "Removed from {title}",
+    "playlistLimit": "Your plan allows {limit, plural, one {# playlist} other {# playlists}}. Subscribe for unlimited playlists.",
+    "songLimit": "This playlist is full: your plan allows {limit, plural, one {# song} other {# songs}} per playlist. Subscribe for unlimited songs.",
+    "subscribe": "See Subscribe",
+    "newForm": "Create a playlist",
+    "newLabel": "New playlist name",
+    "titleError": "Enter a name of up to {max} characters.",
+    "create": "Create and add",
+    "close": "Close"
+  },
+  "accountPlaylists": {
+    "metaTitle": "Your playlists",
+    "title": "Your playlists",
+    "intro": "Private playlists that stay in sync on every device you sign in on.",
+    "breadcrumb": "Breadcrumb",
+    "empty": "No playlists yet. Create one here, or use “Add to playlist” on any song.",
+    "emptyPlaylist": "This playlist has no songs yet. Use “Add to playlist” on any song.",
+    "browse": "Browse songs",
+    "songCount": "{count, plural, one {# song} other {# songs}}",
+    "playAll": "Play all",
+    "moveUp": "Move up",
+    "moveDown": "Move down",
+    "rename": "Rename",
+    "renameForm": "Rename playlist",
+    "renameLabel": "Playlist name",
+    "save": "Save",
+    "cancel": "Cancel",
+    "delete": "Delete",
+    "deleteConfirm": "Yes, delete",
+    "removeSong": "Remove from playlist",
+    "newForm": "Create a playlist",
+    "newLabel": "New playlist name",
+    "create": "Create playlist",
+    "titleError": "Enter a name of up to {max} characters.",
+    "limit": "Your plan allows {limit, plural, one {# playlist} other {# playlists}}. Subscribe for unlimited playlists.",
+    "subscribe": "See Subscribe",
+    "failed": "That did not work. Please try again."
+  },
+  "collection": {
+    "label": "Collection",
+    "metaDescription": "{title}: {count, plural, one {# song} other {# songs}} by Daddy Bailando. Listen and buy the files.",
+    "songCount": "{count, plural, one {# song} other {# songs}}",
+    "songsHeading": "Songs in this collection",
+    "viewInLibrary": "Filter the song library by this collection"
+  },
+  "stations": {
+    "metaTitle": "Station area",
+    "title": "Station area",
+    "signedInAs": "Signed in as {station} ({email})",
+    "signInTitle": "Sign in to the station area",
+    "signInText": "Use the email address you gave when you registered your station. Only stations approved by Daddy Bailando can open the broadcast files.",
+    "unavailable": "Sign-in is not switched on yet. Please try again later.",
+    "notApprovedTitle": "This account is not an approved station",
+    "notApprovedText": "You are signed in as {email}, but this address does not belong to an approved station. If you registered, you will get an email when your registration is approved. Make sure you sign in with the same address.",
+    "registerLink": "Register your station",
+    "signOut": "Sign out",
+    "intro": "Broadcast-ready files, details for your programme logs and a play report form.",
+    "toolsHeading": "Documents",
+    "licenceTitle": "Licence confirmation (PDF)",
+    "licenceText": "A PDF with your station name and the songs you can use. The full licensing terms are still being written by a lawyer.",
+    "licenceDownload": "Download licence PDF",
+    "cueTitle": "Cue sheet (CSV)",
+    "cueText": "All songs with ISRC, length, intro, ending, language, explicit flag and credits, ready for your music software.",
+    "cueDownload": "Download cue sheet",
+    "songsHeading": "Songs",
+    "songsText": "Instrumental, clean and other versions are listed as their own rows.",
+    "noSongs": "No songs are published yet.",
+    "columns": {
+      "song": "Song",
+      "version": "Version",
+      "isrc": "ISRC",
+      "length": "Length",
+      "intro": "Intro",
+      "ending": "Ending",
+      "language": "Language",
+      "explicit": "Explicit",
+      "files": "Files"
+    },
+    "introSeconds": "{seconds} s",
+    "notSet": "Not set",
+    "isrcMissing": "Not yet assigned",
+    "original": "Original",
+    "endingFade": "Fade out",
+    "endingCold": "Cold end",
+    "yes": "Yes",
+    "no": "No",
+    "noFiles": "Files are being prepared",
+    "download": "{format}",
+    "downloadLabel": "Download {format} file of {title}",
+    "reportTitle": "Play report",
+    "reportText": "Tell us what you played. One entry per song and day.",
+    "reportSong": "Song",
+    "reportChoose": "Choose a song",
+    "reportDate": "Day of broadcast",
+    "reportPlays": "Number of plays",
+    "reportProgramme": "Programme (optional)",
+    "reportSubmit": "Send play report",
+    "reportSending": "Sending",
+    "reportSaved": "Thank you. Your play report was saved.",
+    "reportErrorSong": "Choose a song.",
+    "reportErrorDate": "Enter a valid day that is not in the future.",
+    "reportErrorPlays": "Enter a number from 1 to 1000.",
+    "reportErrorProgramme": "Use at most 120 characters.",
+    "reportErrorGeneral": "The report could not be saved. Please try again.",
+    "reportErrorLimited": "Too many reports in a short time. Please wait a moment.",
+    "recentTitle": "Your recent play reports",
+    "recentNone": "No play reports yet.",
+    "recentColumns": {
+      "date": "Day",
+      "song": "Song",
+      "plays": "Plays",
+      "programme": "Programme"
+    },
+    "licenceDocTitle": "Station licence confirmation",
+    "licenceDocIssued": "Issued on {date}",
+    "licenceDocIntro": "Daddy Bailando confirms that {station} ({type}, {country}) is registered as a broadcast partner and has access to the broadcast-ready files of the songs listed below.",
+    "licenceDocDraft": "DRAFT: the licensing terms are being written by a lawyer. Until they are published, this document confirms the registration only. It does not grant rights beyond what Daddy Bailando has agreed with the station in writing.",
+    "licenceDocSongs": "Songs available to this station ({count})",
+    "licenceDocContact": "Questions: {email}"
+  },
+  "auth": {
+    "title": "Sign in to continue",
+    "intro": {
+      "playlist": "Sign in to save “{song}” to a playlist.",
+      "buy": "Sign in to buy “{song}”.",
+      "play": "Sign in to hear the full song."
+    },
+    "note": "We never ask for a password. Once you are signed in, we finish what you started.",
+    "close": "Close",
+    "resumed": {
+      "playlist": "You are signed in. Choose a playlist for {song}.",
+      "buy": "You are signed in. Carry on to buy {song}.",
+      "play": "You are signed in. Press play to hear the full song."
+    }
+  },
+  "latestStrip": {
+    "label": "Newest song",
+    "eyebrow": "New release",
+    "listen": "Listen"
+  }
+}

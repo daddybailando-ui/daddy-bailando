@@ -1,0 +1,67 @@
+import { expect, test } from "@playwright/test";
+
+test.describe("page shell (FR-NAV, FR-MENU, FR-FOOT)", () => {
+  test("skip link is the first focusable item", async ({ page }) => {
+    await page.goto("/");
+    await page.keyboard.press("Tab");
+    await expect(page.getByRole("link", { name: "Skip to content" })).toBeFocused();
+  });
+
+  test("no horizontal scroll at 320 px", async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 640 });
+    await page.goto("/");
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    );
+    expect(overflow).toBeLessThanOrEqual(0);
+  });
+
+  test("footer shows only platforms that have a link", async ({ page }) => {
+    await page.goto("/");
+    const footer = page.getByRole("contentinfo");
+    await expect(footer.getByRole("link", { name: "Spotify" })).toBeVisible();
+    await expect(footer.getByRole("link", { name: "Deezer" })).toHaveCount(0);
+  });
+
+  test("language menu switches to German", async ({ page, isMobile }) => {
+    test.skip(Boolean(isMobile), "desktop language menu");
+    await page.goto("/");
+    await page.getByRole("button", { name: /Language/ }).click();
+    await page.getByRole("menuitem", { name: "Deutsch" }).click();
+    // The first German page is compiled on demand in the dev server, so allow time.
+    await expect(page).toHaveURL(/\/de$/, { timeout: 30_000 });
+    await expect(page.locator("html")).toHaveAttribute("lang", "de");
+  });
+});
+
+test.describe("mobile menu (FR-MENU-01 to 10)", () => {
+  test.use({ viewport: { width: 390, height: 844 } });
+
+  test("opens, traps focus, closes with Escape and returns focus", async ({ page }) => {
+    await page.goto("/");
+    // While the panel is open the page behind is aria-hidden, so include hidden elements.
+    const button = page.getByRole("button", { name: "Open menu", includeHidden: true });
+    await expect(button).toHaveAttribute("aria-expanded", "false");
+    await button.click();
+    const panel = page.getByRole("dialog");
+    await expect(panel).toBeVisible();
+    await expect(button).toHaveAttribute("aria-expanded", "true");
+    await expect(panel.getByRole("link", { name: "Songs" })).toBeVisible();
+    await expect(panel.getByRole("link", { name: "Subscribe" }).last()).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(panel).toBeHidden();
+    await expect(button).toBeFocused();
+  });
+
+  test("choosing a link closes the menu", async ({ page }) => {
+    await page.goto("/");
+    await page.getByRole("button", { name: "Open menu" }).click();
+    await page.getByRole("dialog").getByRole("link", { name: "About" }).click();
+    await expect(page.getByRole("dialog")).toBeHidden();
+  });
+});
+
+test("component library renders", async ({ page }) => {
+  await page.goto("/dev/components");
+  await expect(page.getByRole("heading", { level: 1, name: "Component library" })).toBeVisible();
+});

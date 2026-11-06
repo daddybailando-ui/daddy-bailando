@@ -1,0 +1,28 @@
+import type { NextConfig } from "next";
+import createNextIntlPlugin from "next-intl/plugin";
+import { originOf, securityHeaders } from "./src/lib/security/headers";
+import { LEGACY_REDIRECTS } from "./src/lib/redirects";
+
+const withNextIntl = createNextIntlPlugin("./src/i18n/request.ts");
+
+const nextConfig: NextConfig = {
+  reactStrictMode: true,
+  poweredByHeader: false,
+  typedRoutes: false,
+  async headers() {
+    const headers = securityHeaders({
+      isDev: process.env.NODE_ENV !== "production",
+      mediaOrigin: originOf(process.env.NEXT_PUBLIC_MEDIA_BASE_URL),
+      supabaseOrigin: originOf(process.env.NEXT_PUBLIC_SUPABASE_URL),
+      plausibleHost: process.env.PLAUSIBLE_DOMAIN ? "https://plausible.io" : undefined,
+      noindex: process.env.NOINDEX === "true",
+    });
+    return [{ source: "/:path*", headers }];
+  },
+  // Old addresses on the current daddybailando.com keep working (PRD section 15).
+  async redirects() {
+    return LEGACY_REDIRECTS.map((entry) => ({ source: entry.from, destination: entry.to, permanent: true }));
+  },
+};
+
+export default withNextIntl(nextConfig);

@@ -1,0 +1,1 @@
+ALTER TABLE "songs" ADD COLUMN "master_keys" jsonb DEFAULT '{}'::jsonb NOT NULL;

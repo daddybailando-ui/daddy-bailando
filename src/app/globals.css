@@ -1,0 +1,423 @@
+@import "tailwindcss";
+
+/* PRD section 4.2 to 4.7 design tokens (DS-02 to DS-07) */
+:root {
+  --bg: #0e0e12;
+  --surface: #15151b;
+  --raised: #1e1e26;
+  --line: #2c2c36;
+  --text: #f5f3ef;
+  --text-soft: #a9a7b3;
+  --text-faint: #74727e;
+  --accent: #e8590c;
+  --accent-hover: #ff7a2e;
+  --accent-press: #c94a06;
+  --accent-tint: rgba(232, 89, 12, 0.14);
+  --on-accent: #0e0e12;
+  --success: #3dbe8b;
+  --warning: #f5b83d;
+  --error: #ff6b6b;
+  --info: #7aa7ff;
+  --focus: #ffb27a;
+  --highlight: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+
+  /* Obsidian Tropics additions: tonal highlight layer, glow and glass (design refresh) */
+  --high: #262632;
+  --glow: rgba(232, 89, 12, 0.12);
+  --glow-strong: rgba(232, 89, 12, 0.28);
+  --glass: rgba(21, 21, 27, 0.88);
+  --glass-blur: 20px;
+  --focus-ring: 0 0 0 3px rgba(232, 89, 12, 0.25);
+
+  /* Motion (DS-07) */
+  --dur-fast: 150ms;
+  --dur-base: 250ms;
+  --dur-slow: 450ms;
+  --dur-hero: 600ms;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
+
+  /* Layout */
+  --header-h: 56px;
+  --player-h: 64px;
+  --player-space: 0px;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+@media (min-width: 1024px) {
+  :root {
+    --header-h: 64px;
+    --player-h: 80px;
+  }
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-raised: var(--raised);
+  --color-high: var(--high);
+  --color-glow: var(--glow);
+  --color-glow-strong: var(--glow-strong);
+  --color-line: var(--line);
+  --color-ink: var(--text);
+  --color-soft: var(--text-soft);
+  --color-faint: var(--text-faint);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-press: var(--accent-press);
+  --color-accent-tint: var(--accent-tint);
+  --color-on-accent: var(--on-accent);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-error: var(--error);
+  --color-info: var(--info);
+  --color-focus: var(--focus);
+
+  --font-heading: var(--font-outfit), system-ui, sans-serif;
+  --font-body: var(--font-dm-sans), system-ui, sans-serif;
+
+  --radius-input: 8px;
+  --radius-card: 8px;
+  --radius-sheet: 16px;
+  --radius-pill: 999px;
+
+  --breakpoint-xs: 480px;
+  --breakpoint-sm: 480px;
+  --breakpoint-md: 768px;
+  --breakpoint-lg: 1024px;
+  --breakpoint-xl: 1280px;
+
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-body), system-ui, sans-serif;
+  font-size: 16px;
+  line-height: 1.6;
+  -webkit-text-size-adjust: 100%;
+  scroll-padding-top: calc(var(--header-h) + 16px);
+}
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  background: var(--bg);
+  overflow-x: hidden;
+}
+
+/* Fluid type scale (DS-03) */
+.type-display {
+  font-family: var(--font-heading), system-ui, sans-serif;
+  font-size: clamp(2.5rem, 1.6rem + 4.2vw, 5rem);
+  line-height: 1.02;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+.type-h1 {
+  font-family: var(--font-heading), system-ui, sans-serif;
+  font-size: clamp(2rem, 1.4rem + 2.4vw, 3.25rem);
+  line-height: 1.1;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.type-h2 {
+  font-family: var(--font-heading), system-ui, sans-serif;
+  font-size: clamp(1.5rem, 1.2rem + 1.2vw, 2.125rem);
+  line-height: 1.2;
+  font-weight: 600;
+}
+.type-h3 {
+  font-family: var(--font-heading), system-ui, sans-serif;
+  font-size: clamp(1.125rem, 1.05rem + 0.3vw, 1.375rem);
+  line-height: 1.3;
+  font-weight: 600;
+}
+.type-lead {
+  font-size: clamp(1.125rem, 1.05rem + 0.3vw, 1.25rem);
+  line-height: 1.6;
+}
+.type-small {
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+.type-numbers {
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+.measure {
+  max-width: 68ch;
+}
+
+/* Focus ring: 2 px ring, 2 px offset */
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+::selection {
+  background: var(--accent-tint);
+  color: var(--text);
+}
+
+/* Section spacing: 64 px mobile, 96 px desktop (DS-04) */
+.section {
+  padding-block: 64px;
+}
+@media (min-width: 1024px) {
+  .section {
+    padding-block: 96px;
+  }
+}
+
+/* Container: margins 16/20/32/40, max content 1200 */
+.container-page {
+  width: 100%;
+  max-width: calc(1200px + 80px);
+  margin-inline: auto;
+  padding-inline: 16px;
+}
+@media (min-width: 480px) {
+  .container-page {
+    padding-inline: 20px;
+  }
+}
+@media (min-width: 768px) {
+  .container-page {
+    padding-inline: 32px;
+  }
+}
+@media (min-width: 1024px) {
+  .container-page {
+    padding-inline: 40px;
+  }
+}
+
+/* Component classes sit in the components layer so utilities (border-accent, bg-raised) can override them */
+@layer components {
+/* Raised card top highlight, no drop shadows (DS-04) */
+.card-surface {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  box-shadow: var(--highlight);
+}
+
+/* Card that lifts on hover: the border warms up and the cover scales (transform only) */
+.card-interactive {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  box-shadow: var(--highlight);
+  transition: border-color var(--dur-base) var(--ease-out), transform var(--dur-base) var(--ease-out);
+}
+.card-interactive:hover,
+.card-interactive:focus-within {
+  border-color: var(--glow-strong);
+}
+.card-interactive:hover .card-zoom,
+.card-interactive:focus-within .card-zoom {
+  transform: scale(1.03);
+}
+.card-zoom {
+  transition: transform var(--dur-slow) var(--ease-out);
+}
+
+/* Feature panel: raised surface with a soft orange glow in one corner */
+.panel-glow {
+  background:
+    radial-gradient(70% 90% at 100% 0%, var(--glow), transparent 70%),
+    var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  box-shadow: var(--highlight);
+}
+
+/* Glass surface for the header and the player bar */
+.glass {
+  background: var(--glass);
+  -webkit-backdrop-filter: blur(var(--glass-blur));
+  backdrop-filter: blur(var(--glass-blur));
+}
+
+/* Small label above a heading: orange, uppercase, wide tracking */
+.eyebrow {
+  font-family: var(--font-heading), system-ui, sans-serif;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  line-height: 1.4;
+  text-transform: uppercase;
+  color: var(--accent-hover);
+}
+
+/* Soft glow behind a play disc */
+.disc-glow {
+  box-shadow: 0 4px 20px var(--glow-strong);
+}
+}
+
+/* Back to top: above the player bar, and above the Buy bar on phones */
+.back-to-top {
+  bottom: calc(var(--player-space) + var(--safe-bottom) + 16px);
+}
+@media (max-width: 1023px) {
+  body:has([data-sticky-bar]) .back-to-top {
+    bottom: calc(var(--player-space) + var(--safe-bottom) + 96px);
+  }
+}
+
+/* Slim scrollbar in the site colours (browsers that support it) */
+html {
+  scrollbar-width: thin;
+  scrollbar-color: var(--accent-press) var(--bg);
+}
+
+/* Logo gradient: only logo, player progress, thin accent line (DS-03) */
+.logo-gradient {
+  background: linear-gradient(90deg, var(--accent-press), var(--accent), var(--accent-hover));
+}
+
+/* Thin accent line above the home headline (FR-HOME-02): 48 by 3 pixels */
+.accent-line {
+  width: 48px;
+  height: 3px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, var(--accent-press), var(--accent), var(--accent-hover));
+}
+
+/* Hero tint: single soft radial at top right, 8 percent max */
+.hero-tint {
+  background:
+    radial-gradient(55% 70% at 88% 0%, var(--glow), transparent 70%),
+    radial-gradient(40% 50% at 0% 100%, rgba(255, 169, 77, 0.05), transparent 70%);
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Animations (transform and opacity only) */
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes slide-in-right {
+  from {
+    transform: translateX(100%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+@keyframes slide-up {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+@keyframes eq-bar {
+  0%,
+  100% {
+    transform: scaleY(0.3);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+@keyframes skeleton {
+  0%,
+  100% {
+    opacity: 0.5;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+@keyframes check-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.anim-rise {
+  animation: rise-in var(--dur-hero) var(--ease-out) both;
+}
+.anim-fade {
+  animation: fade-in 200ms var(--ease-in-out) both;
+}
+/* Short fade when a new page opens (see app/[locale]/template.tsx) */
+.anim-page {
+  animation: fade-in var(--dur-base) var(--ease-in-out) both;
+}
+.anim-menu {
+  animation: slide-in-right var(--dur-base) var(--ease-out) both;
+}
+.anim-sheet {
+  animation: slide-up var(--dur-slow) var(--ease-out) both;
+}
+.waveform-draw {
+  animation: waveform-draw var(--dur-slow) var(--ease-out) both;
+}
+@keyframes waveform-draw {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+.player-range {
+  height: 4px;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
