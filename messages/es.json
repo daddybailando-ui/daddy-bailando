@@ -41,6 +41,7 @@
     "contact": "Contacto",
     "logoLabel": "Daddy Bailando, inicio",
     "account": "Cuenta",
+    "accountMenu": "{name}, menú de la cuenta",
     "searchShortcutWindows": "Ctrl K",
     "searchShortcutMac": "⌘ K"
   },
@@ -548,8 +549,6 @@
     "aiTitle": "Cómo se hace la música",
     "aiText": "La IA se usa como herramienta. Carl dirige y produce cada canción, y las letras las escribe Wayne Kinnersley. Lee la nota completa en la página Acerca de.",
     "aiLink": "Leer más en Acerca de",
-    "termsPlaceholderTitle": "Condiciones de licencia",
-    "termsPlaceholderText": "Las condiciones de licencia completas las redactará un abogado. Hasta entonces esto es un texto provisional; el formulario de solicitud sigue abierto.",
     "fields": {
       "name": "Nombre",
       "email": "Correo electrónico",
@@ -976,6 +975,7 @@
   "collection": {
     "label": "Colección",
     "metaDescription": "{title}: {count, plural, one {# canción} other {# canciones}} de Daddy Bailando. Escucha y compra los archivos.",
+    "metaDescriptionNoCount": "{title} de Daddy Bailando. Escucha y compra los archivos.",
     "songCount": "{count, plural, one {# canción} other {# canciones}}",
     "songsHeading": "Canciones de esta colección",
     "viewInLibrary": "Filtrar las canciones por esta colección"

@@ -36,6 +36,7 @@ const order: OrderView = {
       songId: "s1",
       slug: "island-reggae",
       title: "Island <Reggae>",
+      coverKey: null,
       format: "m4a",
       priceCents: 149,
       download: { token: "D".repeat(43), expiresAt: new Date("2026-11-11T10:00:00Z"), downloadsLeft: 5, usable: true },

@@ -5,6 +5,7 @@ import { songs } from "@/lib/db/schema";
 import { createTestDb } from "@/lib/db/test-db";
 import { songInputSchema } from "@/lib/validation/song";
 import {
+  collectionOmitsSongCount,
   createCollection,
   deleteCollection,
   getAdminCollection,

@@ -5,7 +5,9 @@ import { requireDb } from "../src/lib/db/client";
 import { collectionSongs, collections, songs } from "../src/lib/db/schema";
 import { IMPORT_COLUMNS, runImport, type ImportFile } from "../src/lib/import/bulk-import";
 import { putObject } from "../src/lib/storage/r2";
+import { genreFromAudioTag } from "../src/lib/catalogue/audio-genre";
 import { slugify } from "../src/lib/data/slug";
+import { readAudioGenreTag } from "./audio-tags";
 
 /**
  * First catalogue load (decision 49): reads the folder Carl shared, builds the CSV for the same
@@ -21,7 +23,7 @@ if (!folder) {
 }
 
 const BATCH = "catalogue-1";
-const STYLE = "Tropical Pop"; // placeholder until Carl sets each style (the sample data uses it too)
+const STYLE_WHEN_UNTAGGED = "Tropical Pop"; // only when the file itself has no genre tag
 const PRICE = "1.49";
 const AUDIO = /\.(m4a|mp3|wav|flac|aac|ogg)$/i;
 const IMAGE = /\.(jpe?g|png|webp)$/i;
@@ -121,11 +123,12 @@ for (let i = 0; i < entries.length; i += 4) {
   await Promise.all(entries.slice(i, i + 4).map(upload));
 }
 
-const rows = entries.map((e) => {
+const rows = await Promise.all(entries.map(async (e) => {
+  const tagged = genreFromAudioTag(await readAudioGenreTag(e.sourceAudio));
   const cells: Record<(typeof IMPORT_COLUMNS)[number], string> = {
     file_name: e.fileName,
     title: e.title,
-    style: STYLE,
+    style: tagged ?? STYLE_WHEN_UNTAGGED,
     mood: "",
     language: "en",
     release_date: "",
@@ -138,8 +141,9 @@ const rows = entries.map((e) => {
     version_label: "",
     parent_title: "",
   };
+  if (!tagged) console.log(`no genre tag, leaving Tropical Pop: ${e.title}`);
   return IMPORT_COLUMNS.map((c) => csvCell(cells[c])).join(",");
-});
+}));
 const csv = [IMPORT_COLUMNS.join(","), ...rows].join("\n");
 
 const report = await runImport(db, { email: "catalogue-import" }, csv, files, { dryRun: dry });

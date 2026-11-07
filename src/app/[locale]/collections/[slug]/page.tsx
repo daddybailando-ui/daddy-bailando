@@ -6,7 +6,7 @@ import { Cover } from "@/components/ui/Cover";
 import { Breadcrumb } from "@/components/ui/Misc";
 import { Link } from "@/i18n/navigation";
 import { isLocale } from "@/i18n/routing";
-import { getPublicCollection } from "@/lib/data/collections";
+import { collectionOmitsSongCount, getPublicCollection } from "@/lib/data/collections";
 import { coverShareUrl } from "@/lib/media";
 import { DEFAULT_SHARE_IMAGE_PATH } from "@/lib/page-metadata";
 import { pageAlternates } from "@/lib/site-paths";

@@ -11,6 +11,7 @@ test.describe("collection pages (FR-ADM-07)", () => {
     const list = page.getByTestId("collection-songs");
     await expect(list).toBeVisible();
     expect(await list.getByRole("listitem").count()).toBeGreaterThan(0);
+    await expect(page.getByTestId("collection-song-count")).toBeVisible();
   });
 
   test("an unknown collection returns 404", async ({ request }) => {

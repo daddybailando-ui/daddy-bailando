@@ -23,6 +23,16 @@ export type PublicCollection = {
 
 export const SAMPLE_COLLECTION_SLUG = "sample-collection";
 
+/**
+ * Carl, 2026-11-07: the public name of this album is only the title. The page must not add a song count
+ * in the heading, the line under it, or the description (FR-ADM-07).
+ */
+export const ALBUM_TITLE_WITHOUT_COUNT = "Caribbean Sunrise Hits 1";
+
+export function collectionOmitsSongCount(title: string): boolean {
+  return title === ALBUM_TITLE_WITHOUT_COUNT;
+}
+
 function sampleCollection(): PublicCollection {
   return {
     id: "sample-collection",

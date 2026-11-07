@@ -179,13 +179,6 @@ export default async function IndustryPage({ params, searchParams }: Props) {
           {t("aiLink")}
         </Link>
       </section>
-
-      <section aria-labelledby="terms-placeholder-title" className="rounded-card border border-dashed border-line p-6">
-        <h2 id="terms-placeholder-title" className="type-h3">
-          {t("termsPlaceholderTitle")}
-        </h2>
-        <p className="mt-2 text-soft">{t("termsPlaceholderText")}</p>
-      </section>
     </div>
   );
 }

@@ -10,7 +10,7 @@ test.describe("server-side gate for signed-out visitors", () => {
     const response = await request.get("/api/session");
     expect(response.status()).toBe(200);
     expect(response.headers()["cache-control"]).toContain("no-store");
-    expect(await response.json()).toEqual({ signedIn: false, email: null });
+    expect(await response.json()).toEqual({ signedIn: false, email: null, name: null, avatarUrl: null });
   });
 
   test("account pages redirect to sign-in and remember where to return", async ({ page }) => {

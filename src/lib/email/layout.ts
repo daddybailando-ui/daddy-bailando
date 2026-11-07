@@ -13,6 +13,8 @@ export type EmailContent = {
   links?: ReadonlyArray<{ label: string; url: string }>;
   /** A titled block of label and value rows, such as the receipt. */
   table?: { title: string; rows: ReadonlyArray<EmailDetail>; strongLastRow?: boolean };
+  /** Cover images for the songs on the receipt. Only absolute https addresses are accepted. */
+  images?: ReadonlyArray<{ src: string; alt: string }>;
   /** Small print lines, such as the seller details and why this email was sent. */
   footer: ReadonlyArray<string>;
 };
@@ -56,6 +58,16 @@ export function renderEmail(content: EmailContent, tokens: OgTokens): { html: st
         .join("")}</ul>`
     : "";
 
+  const images = content.images?.length
+    ? content.images
+        .map((image) => {
+          const src = safeUrl(image.src);
+          if (!src.startsWith("https://")) return "";
+          return `<img src="${src}" alt="${escapeHtml(image.alt)}" width="160" height="160" style="display:block;width:160px;height:160px;margin:0 0 16px;border-radius:12px;border:0;">`;
+        })
+        .join("")
+    : "";
+
   const table = content.table
     ? `<h2 style="margin:24px 0 8px;font-size:18px;color:${ink};">${escapeHtml(content.table.title)}</h2>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;margin:0 0 24px;">${content.table.rows
@@ -80,7 +92,7 @@ ${content.preheader ? `<div style="display:none;max-height:0;overflow:hidden;col
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:${surface};border-radius:20px;"><tr><td style="padding:32px 28px;">
 <p style="margin:0 0 20px;font-size:14px;letter-spacing:0.04em;color:${accent};font-weight:600;">DADDY BAILANDO</p>
 <h1 style="margin:0 0 16px;font-size:26px;line-height:1.2;color:${ink};">${escapeHtml(content.heading)}</h1>
-${paragraphs}${button}${links}${table}${footer}
+${paragraphs}${images}${button}${links}${table}${footer}
 </td></tr></table>
 </td></tr></table>
 </body></html>`;

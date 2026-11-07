@@ -1,11 +1,11 @@
 import { NextResponse } from "next/server";
 import { getPathname, redirect } from "@/i18n/navigation";
-import { getListener } from "@/lib/auth/listener";
+import { getListener, identityFromUser } from "@/lib/auth/listener";
 import type { AccountRow } from "@/lib/data/accounts";
 import { createSupabaseServerClient, supabaseConfigured } from "@/lib/supabase/server";
 import { safeNextPath } from "./next";
 
-export type SessionUser = { id: string; email: string | null };
+export type SessionUser = { id: string; email: string | null; name: string | null; avatarUrl: string | null };
 
 /**
  * The signed-in user for this request, or null. This is the one session check the whole site uses:
@@ -18,7 +18,13 @@ export async function getSessionUser(): Promise<SessionUser | null> {
     const supabase = await createSupabaseServerClient();
     const { data, error } = await supabase.auth.getUser();
     if (error || !data.user) return null;
-    return { id: data.user.id, email: data.user.email ?? null };
+    const identity = identityFromUser(data.user);
+    return {
+      id: data.user.id,
+      email: data.user.email ?? null,
+      name: identity?.name ?? null,
+      avatarUrl: identity?.avatarUrl ?? null,
+    };
   } catch {
     return null;
   }

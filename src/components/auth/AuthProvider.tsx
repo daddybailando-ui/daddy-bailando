@@ -12,6 +12,7 @@ import {
   type ReactNode,
 } from "react";
 import { clearPending, loadPending, savePending, type PendingAction } from "@/lib/auth/pending";
+import { createSupabaseBrowserClient } from "@/lib/supabase/browser";
 
 // The dialog and the sign-in form load the first time someone needs them (NFR-03).
 const AuthDialog = dynamic(() => import("./AuthDialog").then((module) => module.AuthDialog));
@@ -29,6 +30,10 @@ export type AuthContextValue = {
   /** The session has been looked up; before that, nothing should claim the visitor is signed out. */
   ready: boolean;
   email: string | null;
+  /** Account name from sign-in (Google or the address). Null when signed out. */
+  name: string | null;
+  /** Profile picture address. Null when the account has none. */
+  avatarUrl: string | null;
   /** The action a signed-out visitor tried, waiting for sign-in. */
   pending: PendingAction | null;
   /**
@@ -59,14 +64,23 @@ export function needsSignIn(action: PendingAction, flags: Flags): boolean {
   return true;
 }
 
-type SessionAnswer = { signedIn: boolean; email: string | null };
+type SessionAnswer = { signedIn: boolean; email: string | null; name: string | null; avatarUrl: string | null };
+
+function textOrNull(value: unknown): string | null {
+  return typeof value === "string" && value.trim() ? value : null;
+}
 
 async function fetchSession(): Promise<SessionAnswer | null> {
   try {
     const response = await fetch("/api/session", { cache: "no-store" });
     if (!response.ok) return null;
-    const data = (await response.json()) as { signedIn?: unknown; email?: unknown };
-    return { signedIn: data.signedIn === true, email: typeof data.email === "string" ? data.email : null };
+    const data = (await response.json()) as { signedIn?: unknown; email?: unknown; name?: unknown; avatarUrl?: unknown };
+    return {
+      signedIn: data.signedIn === true,
+      email: textOrNull(data.email),
+      name: textOrNull(data.name),
+      avatarUrl: textOrNull(data.avatarUrl),
+    };
   } catch {
     return null;
   }
@@ -80,6 +94,8 @@ export function AuthProvider({
 }: Flags & { children: ReactNode }) {
   const [status, setStatus] = useState<Status>("unknown");
   const [email, setEmail] = useState<string | null>(null);
+  const [name, setName] = useState<string | null>(null);
+  const [avatarUrl, setAvatarUrl] = useState<string | null>(null);
   const [pending, setPending] = useState<PendingAction | null>(null);
   const [dialog, setDialog] = useState<{ action: PendingAction; open: boolean } | null>(null);
   const statusRef = useRef<Status>("unknown");
@@ -90,6 +106,8 @@ export function AuthProvider({
     statusRef.current = next;
     setStatus(next);
     setEmail(answer?.email ?? null);
+    setName(answer?.name ?? null);
+    setAvatarUrl(answer?.avatarUrl ?? null);
     return next;
   }, []);
 
@@ -109,6 +127,18 @@ export function AuthProvider({
       waiting ? 0 : IDLE_LOOKUP_MS,
     );
     return () => window.clearTimeout(timer);
+  }, [authEnabled, refresh]);
+
+  // The header name updates as soon as sign-in finishes, including when the visitor comes back from Google or an email link.
+  useEffect(() => {
+    if (!authEnabled || !process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY) return;
+    const supabase = createSupabaseBrowserClient();
+    const { data } = supabase.auth.onAuthStateChange((event) => {
+      if (event === "INITIAL_SESSION" || event === "SIGNED_IN" || event === "SIGNED_OUT" || event === "USER_UPDATED") {
+        void refresh();
+      }
+    });
+    return () => data.subscription.unsubscribe();
   }, [authEnabled, refresh]);
 
   // Signing in from an email link happens in another tab; when this tab is shown again, look again.
@@ -141,6 +171,8 @@ export function AuthProvider({
     statusRef.current = "out";
     setStatus("out");
     setEmail(null);
+    setName(null);
+    setAvatarUrl(null);
     triggerRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     savePending(action, window.localStorage);
     setPending(action);
@@ -176,13 +208,15 @@ export function AuthProvider({
       signedIn: status === "in",
       ready: status !== "unknown",
       email,
+      name,
+      avatarUrl,
       pending,
       requireAuth,
       openSignIn,
       finishPending,
       claimPending,
     }),
-    [authEnabled, memberFullPlay, claimPending, email, finishPending, openSignIn, pending, requireAuth, status],
+    [authEnabled, memberFullPlay, avatarUrl, claimPending, email, finishPending, name, openSignIn, pending, requireAuth, status],
   );
 
   return (
@@ -211,6 +245,8 @@ const SIGNED_OUT: AuthContextValue = {
   signedIn: false,
   ready: true,
   email: null,
+  name: null,
+  avatarUrl: null,
   pending: null,
   requireAuth: (_action, run) => run(),
   openSignIn: () => undefined,

@@ -9,6 +9,8 @@ import { trackEvent } from "@/lib/analytics";
 import { cn } from "@/lib/cn";
 import { DESKTOP_NAV_LINKS, isActivePath } from "@/lib/nav";
 import type { SocialKey } from "@/lib/social";
+import { useAuth } from "@/components/auth/AuthProvider";
+import { AccountMenu } from "./AccountMenu";
 import { LanguageMenu } from "./LanguageMenu";
 import { Logo } from "./Logo";
 import { MOBILE_MENU_ID, MobileMenu } from "./MobileMenu";
@@ -27,6 +29,7 @@ export function Header({
   contactEmail: string | null;
 }) {
   const t = useTranslations();
+  const auth = useAuth();
   const pathname = usePathname();
   const { menuOpen, setMenuOpen, searchOpen, setSearchOpen, sheetOpen } = useShell();
   const [scrolled, setScrolled] = useState(false);
@@ -155,13 +158,17 @@ export function Header({
               <LanguageMenu />
             </div>
 
-            <Link
-              href="/account"
-              aria-label={t("nav.account")}
-              className="hidden size-12 items-center justify-center rounded-pill text-soft transition-colors duration-150 hover:bg-raised hover:text-ink active:bg-surface lg:flex"
-            >
-              <User className="size-6" strokeWidth={1.5} aria-hidden="true" />
-            </Link>
+            {auth.ready && auth.signedIn ? (
+              <AccountMenu name={auth.name} email={auth.email} avatarUrl={auth.avatarUrl} />
+            ) : (
+              <Link
+                href="/account"
+                aria-label={t("nav.account")}
+                className="hidden size-12 items-center justify-center rounded-pill text-soft transition-colors duration-150 hover:bg-raised hover:text-ink active:bg-surface lg:flex"
+              >
+                <User className="size-6" strokeWidth={1.5} aria-hidden="true" />
+              </Link>
+            )}
 
             <div className="hidden lg:block">
               <Button href="/subscribe">{t("nav.subscribe")}</Button>

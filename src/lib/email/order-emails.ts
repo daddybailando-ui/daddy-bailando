@@ -1,6 +1,7 @@
 import { getTranslations } from "next-intl/server";
 import { getOrderById, type DeliverySettings, type OrderView } from "@/lib/data/orders";
 import type { Db } from "@/lib/db/client";
+import { coverUrl } from "@/lib/media";
 import { formatMoney } from "@/lib/money";
 import { loadOgTokens } from "@/lib/og-tokens";
 import { absoluteUrl, localePath } from "@/lib/seo";

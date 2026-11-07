@@ -38,6 +38,8 @@ test.describe("Phase 1 pages (FR-SUB, FR-IND, FR-ABOUT, FR-CONT)", () => {
       "href",
       "/for-singers-and-radio/register",
     );
+    await expect(page.getByRole("heading", { name: "How the music is made" })).toBeVisible();
+    await expect(page.getByText("The full licensing terms will be written by a lawyer")).toHaveCount(0);
   });
 
   test("station registration page shows the form", async ({ page }) => {

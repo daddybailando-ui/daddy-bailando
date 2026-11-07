@@ -255,6 +255,8 @@ export type OrderItemView = {
   songId: string;
   slug: string;
   title: string;
+  /** The song's cover, so the receipt shows the same artwork as the album or the single. */
+  coverKey: string | null;
   format: string;
   priceCents: number;
   download: OrderDownload | null;
@@ -285,6 +287,7 @@ async function buildView(db: Db, order: typeof orders.$inferSelect): Promise<Ord
       songId: orderItems.songId,
       slug: songs.slug,
       title: songs.title,
+      coverKey: songs.coverKey,
       format: orderItems.format,
       priceCents: orderItems.priceCents,
     })

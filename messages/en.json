@@ -47,7 +47,8 @@
     "logoLabel": "Daddy Bailando, home",
     "searchShortcutWindows": "Ctrl K",
     "searchShortcutMac": "⌘ K",
-    "account": "Account"
+    "account": "Account",
+    "accountMenu": "{name}, account menu"
   },
   "menu": {
     "platforms": "Listen and follow",
@@ -574,8 +575,6 @@
     "aiTitle": "How the music is made",
     "aiText": "AI is used as a tool. Carl directs and produces each song, and the lyrics are written by Wayne Kinnersley. Read the longer note on the About page.",
     "aiLink": "Read more on About",
-    "termsPlaceholderTitle": "Licensing terms",
-    "termsPlaceholderText": "The full licensing terms will be written by a lawyer. Until then this is a placeholder; the request form stays open.",
     "fields": {
       "name": "Name",
       "email": "Email",
@@ -1002,6 +1001,7 @@
   "collection": {
     "label": "Collection",
     "metaDescription": "{title}: {count, plural, one {# song} other {# songs}} by Daddy Bailando. Listen and buy the files.",
+    "metaDescriptionNoCount": "{title} by Daddy Bailando. Listen and buy the files.",
     "songCount": "{count, plural, one {# song} other {# songs}}",
     "songsHeading": "Songs in this collection",
     "viewInLibrary": "Filter the song library by this collection"

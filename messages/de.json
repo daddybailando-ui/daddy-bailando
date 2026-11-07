@@ -41,6 +41,7 @@
     "contact": "Kontakt",
     "logoLabel": "Daddy Bailando, Startseite",
     "account": "Konto",
+    "accountMenu": "{name}, Kontomenü",
     "searchShortcutWindows": "Strg K",
     "searchShortcutMac": "⌘ K"
   },
@@ -548,8 +549,6 @@
     "aiTitle": "So entsteht die Musik",
     "aiText": "KI wird als Werkzeug eingesetzt. Carl leitet und produziert jeden Song, und die Texte schreibt Wayne Kinnersley. Mehr dazu auf der Seite „Über uns“.",
     "aiLink": "Mehr unter „Über uns“",
-    "termsPlaceholderTitle": "Lizenzbedingungen",
-    "termsPlaceholderText": "Die vollständigen Lizenzbedingungen schreibt ein Anwalt. Bis dahin ist dies ein Platzhalter; das Anfrageformular bleibt geöffnet.",
     "fields": {
       "name": "Name",
       "email": "E-Mail",
@@ -976,6 +975,7 @@
   "collection": {
     "label": "Sammlung",
     "metaDescription": "{title}: {count, plural, one {# Song} other {# Songs}} von Daddy Bailando. Anhören und die Dateien kaufen.",
+    "metaDescriptionNoCount": "{title} von Daddy Bailando. Anhören und die Dateien kaufen.",
     "songCount": "{count, plural, one {# Song} other {# Songs}}",
     "songsHeading": "Songs in dieser Sammlung",
     "viewInLibrary": "Die Songliste nach dieser Sammlung filtern"
