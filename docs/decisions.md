@@ -75,6 +75,8 @@
 
 66. Header name and the singers page (owner request 2026-11-07). (a) The dashed "Licensing terms" placeholder on For singers and radio is removed. FR-IND-15 still applies to the licensing terms page, which stays linked from the footer and from the radio section. The request form on the singers page is unchanged. (b) When someone is signed in, the header shows their profile picture, or a circle with the first letter, and on desktop the first word of the account name (FR-ACC-01). With no name, the part of the email before @ is shown with its first letter capitalised. The control opens a menu for account, playlists, orders and sign out (FR-ACC-02, FR-ACC-08). Signed out, the header keeps the account icon.
 
+67. Vercel blocks a production deploy when the commit email is not on the GitHub account that owns the project. The deploy commit uses the `daddybailando-ui` GitHub address for that reason. Local git settings are unchanged.
+
 ## Open items that block content, not code
 
 - Carl: lyrics credit per song, final prices and plans, PayPal account for sales, support button, partner stations, first 20 songs, portrait or character, missing platform links, seller address and VAT id, download expiry/limit confirmation (defaults 7 days / 5 downloads).
