@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { DropdownMenu } from "radix-ui";
 import { useLocale, useTranslations } from "next-intl";
 import { useRouter } from "@/i18n/navigation";
@@ -74,10 +74,8 @@ export function AccountMenu({
 }
 
 function Avatar({ picture, initial }: { picture: string | null; initial: string }) {
-  const [failed, setFailed] = useState(false);
-  useEffect(() => {
-    setFailed(false);
-  }, [picture]);
+  const [failedPicture, setFailedPicture] = useState<string | null>(null);
+  const failed = picture !== null && failedPicture === picture;
 
   if (picture && !failed) {
     return (
@@ -88,7 +86,7 @@ function Avatar({ picture, initial }: { picture: string | null; initial: string 
         width={32}
         height={32}
         className="size-8 rounded-pill object-cover"
-        onError={() => setFailed(true)}
+        onError={() => setFailedPicture(picture)}
       />
     );
   }
