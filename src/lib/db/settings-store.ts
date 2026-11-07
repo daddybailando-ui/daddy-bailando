@@ -68,10 +68,8 @@ export function mapSettings(rows: Array<{ key: string; value: unknown }>): Parti
 }
 
 export async function loadSettingsFrom(db: Db): Promise<Partial<SiteSettings>> {
-  const [rows, partnerRows] = await Promise.all([
-    db.select({ key: settings.key, value: settings.value }).from(settings),
-    db.select().from(partners).orderBy(asc(partners.position), asc(partners.name)),
-  ]);
+  const rows = await db.select({ key: settings.key, value: settings.value }).from(settings);
+  const partnerRows = await db.select().from(partners).orderBy(asc(partners.position), asc(partners.name));
   const out = mapSettings(rows);
   if (partnerRows.length > 0) {
     out.partners = partnerRows.map((row) => ({

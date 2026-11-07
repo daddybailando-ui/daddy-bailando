@@ -9,6 +9,8 @@ const nextConfig: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
   typedRoutes: false,
+  // The database can take a while to answer the first query from Vercel's build region.
+  staticPageGenerationTimeout: 180,
   async headers() {
     const headers = securityHeaders({
       isDev: process.env.NODE_ENV !== "production",
