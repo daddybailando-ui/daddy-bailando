@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { useCheckout } from "@/components/checkout/CheckoutProvider";
 import { usePlaylistPicker } from "@/components/playlist/PlaylistProvider";
 import { useToast } from "@/components/ui/Toast";
+import { useRouter } from "@/i18n/navigation";
 import { useAuth } from "./AuthProvider";
 
 /**
@@ -18,6 +19,7 @@ export function PendingActionRunner() {
   const { signedIn, pending, claimPending } = useAuth();
   const { openPlaylistPicker } = usePlaylistPicker();
   const { openCheckout } = useCheckout();
+  const router = useRouter();
 
   useEffect(() => {
     if (!signedIn || !pending) return;
@@ -25,9 +27,10 @@ export function PendingActionRunner() {
     if (!action) return;
     toast.show(t(`resumed.${action.type}`, { song: action.song.title }), "success");
     if (action.type === "playlist") openPlaylistPicker(action.song);
-    // A browser only starts sound after a click, so "play" ends with the toast; the visitor presses play.
     if (action.type === "buy") openCheckout(action.song, action.format);
-  }, [signedIn, pending, claimPending, toast, t, openPlaylistPicker, openCheckout]);
+    // Signing in does not unlock the song. Continue to the subscribe page.
+    if (action.type === "play") router.push("/subscribe");
+  }, [signedIn, pending, claimPending, toast, t, openPlaylistPicker, openCheckout, router]);
 
   return null;
 }

@@ -53,6 +53,7 @@ describe("collections (FR-ADM-07)", () => {
     const page = await getCollectionDb(db, "caribbean-sunrise");
     expect(page?.songs.map((song) => song.title)).toEqual(["Bravo", "Alpha"]);
     expect(page?.coverKey).toBe("covers/bravo");
+    expect(collectionOmitsSongCount("Caribbean Sunrise Hits 1")).toBe(true);
 
     const rows = await listAdminCollections(db);
     expect(rows.find((row) => row.id === created.id)).toMatchObject({ songCount: 3, publishedCount: 2 });

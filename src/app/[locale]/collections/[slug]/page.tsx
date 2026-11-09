@@ -6,7 +6,8 @@ import { Cover } from "@/components/ui/Cover";
 import { Breadcrumb } from "@/components/ui/Misc";
 import { Link } from "@/i18n/navigation";
 import { isLocale } from "@/i18n/routing";
-import { collectionOmitsSongCount, getPublicCollection } from "@/lib/data/collections";
+import { getPublicCollection } from "@/lib/data/collections";
+import { isAlbumCollection, withAlbumCover } from "@/lib/catalogue/singles";
 import { coverShareUrl } from "@/lib/media";
 import { DEFAULT_SHARE_IMAGE_PATH } from "@/lib/page-metadata";
 import { pageAlternates } from "@/lib/site-paths";
@@ -71,6 +72,7 @@ export default async function CollectionPage({ params }: Props) {
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
+  const queued = album ? tracks.map((item) => ({ ...item, albumTitle: collection.title })) : tracks;
           __html: jsonLdString(
             breadcrumbJsonLd([
               { name: song("home"), url: absoluteUrl(settings.siteUrl, localePath(locale, "/")) },
@@ -122,10 +124,10 @@ export default async function CollectionPage({ params }: Props) {
               <div className="min-w-0 flex-1">
                 <PlayableSongRow song={item} songs={collection.songs} locale={locale} />
               </div>
-            </li>
-          ))}
-        </ol>
-      </section>
-    </div>
-  );
-}
+          {queued.map((item, index) => (
+            <li key={item.id} className="flex items-center gap-3">
+              <span className="type-numbers w-7 shrink-0 text-right text-soft" aria-hidden="true">
+                {index + 1}
+              </span>
+              <div className="min-w-0 flex-1">
+                <PlayableSongRow song={item} songs={queued} locale={locale} />

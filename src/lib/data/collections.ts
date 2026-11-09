@@ -1,5 +1,7 @@
 import { and, asc, eq, inArray, sql } from "drizzle-orm";
+import { isAlbumCollection, SINGLES_COLLECTION_SLUG } from "@/lib/catalogue/singles";
 import { getDb, type Db } from "@/lib/db/client";
+import { queryRows } from "@/lib/db/query";
 import { collectionSongs, collections, songs } from "@/lib/db/schema";
 import { summaryColumns, toSummary } from "@/lib/library/db";
 import { SAMPLE_SONGS } from "@/lib/sample-data";
@@ -81,6 +83,87 @@ export async function getPublicCollection(slug: string): Promise<PublicCollectio
   if (!db) return slug === SAMPLE_COLLECTION_SLUG ? sampleCollection() : null;
   const found = await getCollectionDb(db, slug);
   return found && found.songs.length > 0 ? found : null;
+}
+
+export type PublicAlbum = { slug: string; title: string; coverKey: string | null };
+
+const SONG_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+type AlbumRow = { slug: string; title: string; cover_key: string | null; song_cover: string | null };
+
+function toAlbum(row: AlbumRow): PublicAlbum {
+  return {
+    slug: row.slug,
+    title: row.title,
+    coverKey: collectionCover(row.cover_key, [{ coverKey: row.song_cover }]),
+  };
+}
+
+/** Albums with at least one published song. A search matches the album title or one of its tracks. */
+export async function listAlbumsDb(db: Db, q = ""): Promise<PublicAlbum[]> {
+  const term = q.trim().replace(/[%_\\]/g, "");
+  const pattern = `%${term}%`;
+  const text = term
+    ? sql`and (
+        c.title ilike ${pattern}
+        or exists (
+          select 1 from collection_songs match
+          join songs matched on matched.id = match.song_id
+          where match.collection_id = c.id
+            and matched.status = 'published'
+            and (matched.title ilike ${pattern} or coalesce(matched.style, '') ilike ${pattern})
+        )
+      )`
+    : sql``;
+  const rows = await queryRows<AlbumRow>(
+    db,
+    sql`select c.slug, c.title, c.cover_key,
+      (
+        select s.cover_key from collection_songs cs
+        join songs s on s.id = cs.song_id
+        where cs.collection_id = c.id and s.status = 'published' and s.cover_key is not null
+        order by cs.position
+        limit 1
+      ) as song_cover
+      from collections c
+      where c.slug <> ${SINGLES_COLLECTION_SLUG}
+        and exists (
+          select 1 from collection_songs cs
+          join songs s on s.id = cs.song_id
+          where cs.collection_id = c.id and s.status = 'published'
+        )
+        ${text}
+      order by c.title`,
+  );
+  return rows.filter((row) => isAlbumCollection(row.slug)).map(toAlbum);
+}
+
+/** Albums this song belongs to, so the track page can link back. The audio file is not copied. */
+export async function albumsForSongDb(db: Db, songId: string): Promise<PublicAlbum[]> {
+  if (!SONG_ID.test(songId)) return [];
+  const rows = await queryRows<AlbumRow>(
+    db,
+    sql`select c.slug, c.title, c.cover_key,
+      (
+        select s.cover_key from collection_songs cs
+        join songs s on s.id = cs.song_id
+        where cs.collection_id = c.id and s.status = 'published' and s.cover_key is not null
+        order by cs.position
+        limit 1
+      ) as song_cover
+      from collections c
+      join collection_songs member on member.collection_id = c.id
+      where member.song_id = ${songId}
+        and c.slug <> ${SINGLES_COLLECTION_SLUG}
+      order by c.title`,
+  );
+  return rows.map(toAlbum);
+}
+
+export async function albumsForSong(songId: string): Promise<PublicAlbum[]> {
+  const db = getDb();
+  if (!db) return [];
+  return albumsForSongDb(db, songId);
 }
 
 export type SitemapCollection = { slug: string; updatedAt: Date };

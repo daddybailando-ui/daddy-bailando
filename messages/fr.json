@@ -99,8 +99,10 @@
     "unmute": "Rétablir le son",
     "queue": "File",
     "openPlayer": "Ouvrir le lecteur",
+    "nowPlaying": "Lecture en cours",
     "close": "Fermer le lecteur",
     "preview": "Extrait",
+    "subscribeFull": "Abonnez-vous pour écouter la chanson en entier",
     "buffering": "Mise en mémoire",
     "error": "Ce morceau n'a pas pu être lu. Le suivant commence dans un instant.",
     "repeatOff": "Répétition désactivée",
@@ -130,6 +132,8 @@
     "searchEmpty": "Aucune chanson trouvée. Essayez un autre mot.",
     "searchFailed": "La recherche n'est pas disponible pour le moment. Veuillez réessayer.",
     "seeAll": "{count, plural, one {Voir le résultat} other {Voir les # résultats}}",
+    "albumsTitle": "Albums",
+    "singlesLabel": "Singles",
     "filters": "Filtres",
     "filtersWithCount": "Filtres ({count})",
     "filtersTitle": "Filtrer les chansons",
@@ -172,6 +176,7 @@
     "songs": "Chansons",
     "tags": "Détails de la chanson",
     "madeWithAi": "Faite avec l’IA comme outil",
+    "onAlbum": "Sur l’album {title}",
     "versions": "Versions",
     "original": "Original",
     "playerLabel": "Lecteur de la chanson",
@@ -231,7 +236,7 @@
     "addToPlaylist": "Ajouter à une playlist",
     "whatsapp": "WhatsApp",
     "facebook": "Facebook",
-    "playFull": "Connectez-vous pour écouter la chanson en entier"
+    "playFull": "Abonnez-vous pour écouter la chanson en entier"
   },
   "notify": {
     "email": "Adresse e-mail",
@@ -274,6 +279,7 @@
     "radioTitle": "Fichiers prêts à diffuser pour radio et TV",
     "radioText": "Des fichiers propres avec tous les crédits, prêts à l'antenne.",
     "latestTitle": "Dernières sorties",
+    "albumsTitle": "Albums",
     "viewCatalogue": "Voir tout le catalogue",
     "popularTitle": "Chansons populaires",
     "aboutTitle": "Faites connaissance avec Daddy Bailando",
@@ -291,8 +297,8 @@
     "supportText": "Choisissez une formule pour le streaming complet et des extras, et votre soutien va droit à la musique.",
     "supportCta": "Voir les formules",
     "heroEyebrow": "Portail musical de Daddy Bailando",
-    "welcomeMember": "Écoutez un extrait de {seconds} secondes de chaque chanson. Connectez-vous gratuitement pour les écouter en entier et garder des playlists.",
-    "welcomeBuy": "Écoutez un extrait de {seconds} secondes de chaque chanson, puis achetez les fichiers qui vous plaisent."
+    "welcomeMember": "Écoutez un extrait de 30 secondes de chaque chanson. Abonnez-vous pour écouter les chansons et les albums en entier.",
+    "welcomeBuy": "Écoutez un extrait de 30 secondes de chaque chanson. Abonnez-vous pour écouter les chansons et les albums en entier."
   },
   "checkout": {
     "title": "Acheter {title}",
@@ -1086,14 +1092,14 @@
     "intro": {
       "playlist": "Connectez-vous pour enregistrer « {song} » dans une playlist.",
       "buy": "Connectez-vous pour acheter « {song} ».",
-      "play": "Connectez-vous pour écouter la chanson en entier."
+      "play": "Connectez-vous pour vous abonner et écouter les chansons en entier."
     },
     "note": "Nous ne demandons jamais de mot de passe. Une fois connecté, nous terminons ce que vous aviez commencé.",
     "close": "Fermer",
     "resumed": {
       "playlist": "Vous êtes connecté. Choisissez une playlist pour {song}.",
       "buy": "Vous êtes connecté. Poursuivez pour acheter {song}.",
-      "play": "Vous êtes connecté. Appuyez sur lecture pour écouter la chanson en entier."
+      "play": "Vous êtes connecté. Abonnez-vous pour écouter la chanson en entier."
     }
   },
   "latestStrip": {

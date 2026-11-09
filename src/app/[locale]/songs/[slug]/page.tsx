@@ -17,6 +17,7 @@ import { Breadcrumb } from "@/components/ui/Misc";
 import { Tabs, type TabItem } from "@/components/ui/Tabs";
 import { Link, redirect } from "@/i18n/navigation";
 import { isLocale } from "@/i18n/routing";
+import { albumsForSong } from "@/lib/data/collections";
 import { getRelatedSongs, getSongPage } from "@/lib/data/song-page";
 import { formatDuration } from "@/lib/money";
 import { languageName } from "@/lib/language";
@@ -306,8 +307,7 @@ export default async function SongPage({ params }: Props) {
             shortUrl={shortUrl}
           />
         </div>
-      </div>
-
+              song={{ ...summary, albumTitle: albums[0]?.title ?? null }}
       {song.youtubeId ? <YouTubeBlock videoId={song.youtubeId} title={song.title} coverKey={song.coverKey} /> : null}
 
       <Tabs items={tabs} label={t("tabsLabel")} />

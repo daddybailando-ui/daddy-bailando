@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { searchSongs } from "@/lib/data/songs-public";
+import { searchAlbums, searchSongs } from "@/lib/data/songs-public";
 import { parseLibraryQuery } from "@/lib/library/params";
 import { clientKey, isRateLimited } from "@/lib/rate-limit";
 
@@ -14,9 +14,9 @@ export async function GET(request: Request) {
   const query = parseLibraryQuery({ q: searchParams.get("q") ?? "" });
   if (query.q.length < 2) return NextResponse.json({ songs: [], total: 0 });
   try {
-    const page = await searchSongs(query, { limit: 5 });
+    const [page, albums] = await Promise.all([searchSongs(query, { limit: 5 }), searchAlbums(query.q)]);
     return NextResponse.json(
-      { songs: page.songs, total: page.total },
+      { songs: page.songs, total: page.total, albums: albums.slice(0, 5) },
       { headers: { "Cache-Control": "no-store" } },
     );
   } catch {

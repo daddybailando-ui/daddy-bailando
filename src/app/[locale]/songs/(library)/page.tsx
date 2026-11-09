@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { getTranslations, setRequestLocale } from "next-intl/server";
+import { AlbumCard } from "@/components/ui/AlbumCard";
 import { LibraryControls } from "@/components/library/LibraryControls";
 import { LibraryProvider } from "@/components/library/LibraryProvider";
 import { LibraryResults } from "@/components/library/LibraryResults";

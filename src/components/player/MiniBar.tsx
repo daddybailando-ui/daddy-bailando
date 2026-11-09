@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  ChevronsUp,
   ListMusic,
   Pause,
   Play,
@@ -19,7 +20,7 @@ import { cn } from "@/lib/cn";
 import { formatDuration } from "@/lib/money";
 import { nextIndex } from "@/lib/player/queue";
 import { playerActions, type PlayerSnapshot } from "@/lib/player/store";
-import type { SongSummary } from "@/lib/types";
+import { PreviewUpsell } from "./PreviewUpsell";
 import { usePlayer, usePlayerPosition } from "./usePlayer";
 
 const iconClass =
@@ -29,7 +30,7 @@ function songOf(player: PlayerSnapshot): SongSummary | null {
   return player.queue[player.index] ?? null;
 }
 
-export function MiniBar({ onOpen }: { onOpen: () => void }) {
+export function MiniBar({ onOpen }: { onOpen: (opener: HTMLElement) => void }) {
   const t = useTranslations("player");
   const player = usePlayer();
   const position = usePlayerPosition();
@@ -62,22 +63,27 @@ export function MiniBar({ onOpen }: { onOpen: () => void }) {
       <div className="mx-auto flex h-[var(--player-h)] max-w-[1280px] items-center gap-2 px-3 sm:gap-3 sm:px-5">
         <button
           type="button"
-          onClick={onOpen}
+          onClick={(event) => onOpen(event.currentTarget)}
           className="flex min-w-0 flex-1 items-center gap-3 rounded-input py-1 text-left lg:hidden"
-          aria-label={t("openPlayer")}
+          aria-label={`${t("nowPlaying")}: ${song.title}`}
         >
           <CoverThumb song={song} />
           <Title song={song} preview={player.preview} />
         </button>
-        <div className="hidden min-w-0 flex-1 items-center gap-3 lg:flex">
+        <button
+          type="button"
+          onClick={(event) => onOpen(event.currentTarget)}
+          className="hidden min-w-0 flex-1 items-center gap-3 rounded-input py-1 text-left lg:flex"
+          aria-label={`${t("nowPlaying")}: ${song.title}`}
+        >
           <CoverThumb song={song} />
-          <div className="min-w-0">
-            <Link href={`/songs/${song.slug}`} className="block truncate font-heading font-semibold hover:underline">
-              {song.title}
-            </Link>
+          <span className="min-w-0">
+            <span className="block truncate font-heading font-semibold">{song.title}</span>
             <TitleMeta song={song} preview={player.preview} />
-          </div>
-        </div>
+          </span>
+        </button>
+
+        <PreviewUpsell song={song} visible={player.preview} />
 
         <div className="flex items-center gap-1">
           <button
@@ -175,11 +181,17 @@ export function MiniBar({ onOpen }: { onOpen: () => void }) {
 
         <button
           type="button"
+          className={iconClass}
+          aria-label={t("nowPlaying")}
+          onClick={(event) => onOpen(event.currentTarget)}
+        >
+          <ChevronsUp className="size-5" strokeWidth={1.5} aria-hidden="true" />
+        </button>
+        <button
+          type="button"
           className={cn(iconClass, "hidden lg:flex")}
           aria-label={t("queue")}
-          onClick={onOpen}
-        >
-          <ListMusic className="size-5" strokeWidth={1.5} aria-hidden="true" />
+          onClick={(event) => onOpen(event.currentTarget)}
         </button>
       </div>
       <p className="sr-only" aria-live="polite">

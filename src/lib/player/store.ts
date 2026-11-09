@@ -1,9 +1,10 @@
 import type { Howl } from "howler";
 import { z } from "zod";
 import { trackEvent } from "@/lib/analytics";
-import type { SongSummary } from "@/lib/types";
+import type { QueuedSong, SongSummary } from "@/lib/types";
 import { bindMediaSession } from "./media-session";
 import { PlayCounter } from "./play-counter";
+import { PREVIEW_SECONDS, clampPreviewPosition, previewReachedEnd } from "./preview-limit";
 import {
   addToEnd,
   nextIndex,
@@ -22,7 +23,7 @@ import {
 export type PlaySource = "library" | "song" | "home" | "search" | "queue" | "short_link" | "other";
 
 export type PlayerSnapshot = {
-  queue: SongSummary[];
+  queue: QueuedSong[];
   /** -1 when nothing is queued. */
   index: number;
   playing: boolean;
@@ -32,6 +33,8 @@ export type PlayerSnapshot = {
   error: boolean;
   /** The listener hears the 30 second preview, not the full song (FR-PLAY-06). */
   preview: boolean;
+  /** The preview reached 30 seconds and the queue has stopped. */
+  previewEnded: boolean;
   duration: number;
   volume: number;
   muted: boolean;
@@ -46,6 +49,7 @@ const INITIAL: PlayerSnapshot = {
   loading: false,
   error: false,
   preview: false,
+  previewEnded: false,
   duration: 0,
   volume: 0.9,
   muted: false,
@@ -85,6 +89,7 @@ const songSchema = z.object({
   versionCount: z.number(),
   releaseAt: z.string().nullable(),
   upcoming: z.boolean(),
+  albumTitle: z.string().max(300).nullable().optional(),
 });
 
 const storedSchema = z.object({
@@ -128,7 +133,7 @@ function setPosition(value: number): void {
   for (const listener of timeListeners) listener();
 }
 
-function currentSong(): SongSummary | null {
+function currentSong(): QueuedSong | null {
   return snapshot.queue[snapshot.index] ?? null;
 }
 
@@ -211,8 +216,13 @@ function startTick(): void {
   tickTimer = window.setInterval(() => {
     if (!howl) return;
     const now = readPosition();
-    setPosition(now);
-    const song = currentSong();
+    if (snapshot.preview && !snapshot.previewEnded && previewReachedEnd(true, now)) {
+      howl.pause();
+      setPosition(PREVIEW_SECONDS);
+      handleEnded(true);
+      return;
+    }
+    setPosition(snapshot.preview ? clampPreviewPosition(true, now) : now);
     if (counter?.tick(now) && song) reportPlay(song, counter.heardSeconds);
 
     // No progress for about a second while "playing" means the connection is slow (FR-PLAY-12).
@@ -261,6 +271,7 @@ async function loadCurrent(autoplay: boolean, startAt: number): Promise<void> {
   pendingStartAt = null;
   setPosition(startAt);
   setState({ loading: true, error: false, playing: false, duration: song.lengthSeconds });
+  setState({ loading: true, error: false, playing: false, preview: false, previewEnded: false, duration: song.lengthSeconds });
 
   let info: StreamInfo;
   try {
@@ -275,9 +286,14 @@ async function loadCurrent(autoplay: boolean, startAt: number): Promise<void> {
   if (mine !== loadToken) return;
 
   streamInfo = info;
-  counter = new PlayCounter(song.lengthSeconds, info.preview);
-  setState({ preview: info.preview });
-
+  const begin = info.preview && startAt >= PREVIEW_SECONDS ? 0 : clampPreviewPosition(info.preview, startAt);
+  setPosition(begin);
+  counter = new PlayCounter(info.preview ? PREVIEW_SECONDS : song.lengthSeconds, info.preview);
+  setState({
+    preview: info.preview,
+    previewEnded: false,
+    duration: info.preview ? PREVIEW_SECONDS : song.lengthSeconds,
+  });
   const instance = new HowlClass({
     src: [info.url],
     format: [info.format],
@@ -290,9 +306,11 @@ async function loadCurrent(autoplay: boolean, startAt: number): Promise<void> {
       const duration = instance.duration();
       if (duration > 0) {
         counter = new PlayCounter(duration, info.preview);
-        setState({ duration });
+        const capped = info.preview ? Math.min(duration, PREVIEW_SECONDS) : duration;
+        counter = new PlayCounter(capped, info.preview);
+        setState({ duration: capped });
       }
-      if (startAt > 0) instance.seek(Math.min(startAt, Math.max(0, duration - 1)));
+      if (begin > 0) instance.seek(Math.min(begin, Math.max(0, (info.preview ? PREVIEW_SECONDS : duration) - 0.25)));
     },
     onplay: () => {
       if (mine !== loadToken) return;
@@ -319,8 +337,7 @@ async function loadCurrent(autoplay: boolean, startAt: number): Promise<void> {
     onend: () => {
       if (mine !== loadToken) return;
       trackEvent("song_finished", { song: song.catalogueId });
-      handleEnded();
-    },
+      handleEnded(false);
     onloaderror: () => {
       if (mine === loadToken) fail();
     },
@@ -339,7 +356,9 @@ async function loadCurrent(autoplay: boolean, startAt: number): Promise<void> {
 }
 
 function handleEnded(): void {
-  if (snapshot.repeat === "one" && howl) {
+function handleEnded(fromLimit: boolean): void {
+  if (snapshot.previewEnded) return;
+  if (snapshot.repeat === "one" && howl && !fromLimit) {
     counter = new PlayCounter(snapshot.duration, snapshot.preview);
     howl.seek(0);
     setPosition(0);
@@ -351,9 +370,16 @@ function handleEnded(): void {
     goTo(next);
     return;
   }
+  if (snapshot.preview || fromLimit) {
+    howl?.pause();
+    if (fromLimit) setPosition(PREVIEW_SECONDS);
+    setState({ playing: false, loading: false, previewEnded: true });
+    persist();
+    return;
+  }
   // End of the queue: stop on the same song, ready to play again.
   setPosition(0);
-  setState({ playing: false, loading: false });
+  setState({ playing: false, loading: false, previewEnded: false });
   if (howl) howl.seek(0);
   persist();
 }
@@ -374,8 +400,8 @@ function reloadAt(seconds: number, autoplay: boolean): void {
 export const playerActions = {
   /** Plays a song. With a list, the whole list is queued in order (FR-PLAY-05). */
   playSong(
-    song: SongSummary,
-    list?: ReadonlyArray<SongSummary>,
+    song: QueuedSong,
+    list?: ReadonlyArray<QueuedSong>,
     from: PlaySource = "other",
     startAt = 0,
   ): void {
@@ -401,6 +427,11 @@ export const playerActions = {
 
   play(): void {
     if (!currentSong()) return;
+    if (snapshot.previewEnded && howl) {
+      howl.seek(0);
+      setPosition(0);
+      setState({ previewEnded: false });
+    }
     if (howl && !snapshot.error) {
       if (expiringSoon()) {
         reloadAt(readPosition(), true);
@@ -437,9 +468,9 @@ export const playerActions = {
   },
 
   seek(seconds: number): void {
-    const limit = snapshot.duration > 0 ? snapshot.duration : currentSong()?.lengthSeconds ?? 0;
-    const target = Math.min(Math.max(0, seconds), limit);
-    counter?.breakContinuity();
+    const songLimit = snapshot.duration > 0 ? snapshot.duration : currentSong()?.lengthSeconds ?? 0;
+    const limit = snapshot.preview ? Math.min(songLimit || PREVIEW_SECONDS, PREVIEW_SECONDS) : songLimit;
+    const target = clampPreviewPosition(snapshot.preview, Math.min(seconds, limit));
     setPosition(target);
     if (!howl) {
       pendingStartAt = target;

@@ -1,4 +1,6 @@
 import { and, desc, eq, isNull, sql } from "drizzle-orm";
+import { singlesCatalogueCondition } from "@/lib/catalogue/singles";
+import { listAlbumsDb, type PublicAlbum } from "@/lib/data/collections";
 import { getDb, type Db } from "@/lib/db/client";
 import { songs } from "@/lib/db/schema";
 import { summaryColumns, toSummary } from "@/lib/library/db";
@@ -34,33 +36,34 @@ export async function featuredSongDb(db: Db): Promise<SongSummary | null> {
   return row ? toSummary(row) : null;
 }
 
-/** The newest releases (FR-HOME-08). */
-export async function latestSongsDb(db: Db, count = LATEST_COUNT): Promise<SongSummary[]> {
+/** The newest releases (FR-HOME-08). The home list asks for singles only; the footer strip keeps every song. */
+export async function latestSongsDb(db: Db, count = LATEST_COUNT, singlesOnly = false): Promise<SongSummary[]> {
   const rows = await db
     .select(summaryColumns)
     .from(songs)
-    .where(released)
+    .where(singlesOnly ? and(released, singlesCatalogueCondition()) : released)
     .orderBy(desc(releaseDate), desc(songs.id))
     .limit(count);
   return rows.map(toSummary);
 }
 
 /** The most played songs of the last 30 days; empty until enough songs have plays (FR-HOME-09). */
-export async function popularSongsDb(db: Db, count = POPULAR_COUNT): Promise<SongSummary[]> {
+export async function popularSongsDb(db: Db, count = POPULAR_COUNT, singlesOnly = false): Promise<SongSummary[]> {
   const outerId = sql.raw('"songs"."id"');
   const plays = sql<number>`(select count(*)::int from play_events p where p.song_id = ${outerId} and p.created_at > now() - interval '30 days')`;
   const played = sql`exists (select 1 from play_events p where p.song_id = ${outerId} and p.created_at > now() - interval '30 days')`;
+  const scope = singlesOnly ? and(released, singlesCatalogueCondition(), played) : and(released, played);
 
   const [counted] = await db
     .select({ total: sql<number>`count(*)::int` })
     .from(songs)
-    .where(and(released, played));
+    .where(scope);
   if ((counted?.total ?? 0) < POPULAR_MIN_SONGS) return [];
 
   const rows = await db
     .select(summaryColumns)
     .from(songs)
-    .where(and(released, played))
+    .where(scope)
     .orderBy(desc(plays), desc(releaseDate), desc(songs.id))
     .limit(count);
   return rows.map(toSummary);
@@ -91,14 +94,20 @@ export type HomeSongs = {
   featured: SongSummary | null;
   latest: SongSummary[];
   popular: SongSummary[];
+  albums: PublicAlbum[];
 };
 
 /** Everything the home page needs from the catalogue, in one go. */
 export async function getHomeSongs(): Promise<HomeSongs> {
   const db = getDb();
   if (db) {
-    const [featured, latest, popular] = await Promise.all([featuredSongDb(db), latestSongsDb(db), popularSongsDb(db)]);
-    return { featured, latest, popular };
+    const [featured, latest, popular, albums] = await Promise.all([
+      featuredSongDb(db),
+      latestSongsDb(db, LATEST_COUNT, true),
+      popularSongsDb(db, POPULAR_COUNT, true),
+      listAlbumsDb(db),
+    ]);
+    return { featured, latest, popular, albums };
   }
 
   // Sample mode (PRD section 18): the six sample songs lead; popularity is a stand-in over the catalogue.
@@ -110,5 +119,6 @@ export async function getHomeSongs(): Promise<HomeSongs> {
     featured: SAMPLE_SONGS[0] ?? null,
     latest: SAMPLE_SONGS.slice(0, LATEST_COUNT),
     popular: catalogue.length >= POPULAR_MIN_SONGS ? popular : [],
+    albums: [],
   };
 }

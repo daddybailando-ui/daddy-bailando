@@ -1,7 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useShell } from "@/components/shell/ShellContext";
 import { initPlayer, playerActions, playerStore } from "@/lib/player/store";
 import { usePlayer } from "./usePlayer";
@@ -26,6 +26,7 @@ export function PlayerRoot() {
   const player = usePlayer();
   const { setSheetOpen } = useShell();
   const [open, setOpen] = useState(false);
+  const returnFocusTo = useRef<HTMLElement | null>(null);
   const visible = player.index >= 0 && player.queue.length > 0;
 
   useEffect(() => {
@@ -88,11 +89,12 @@ export function PlayerRoot() {
   return (
     <>
       <MiniBar
-        onOpen={() => {
+        onOpen={(opener) => {
+          returnFocusTo.current = opener;
           setOpen(true);
         }}
       />
-      <PlayerSheet open={open} onOpenChange={setOpen} />
+      <PlayerSheet open={open} onOpenChange={setOpen} returnFocusTo={returnFocusTo} />
     </>
   );
 }

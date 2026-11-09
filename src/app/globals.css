@@ -34,6 +34,8 @@
   --dur-base: 250ms;
   --dur-slow: 450ms;
   --dur-hero: 600ms;
+  /* One turn of the Now Playing disc (FR-PLAY-03, decision 70). */
+  --dur-spin: 16s;
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
 
@@ -411,6 +413,19 @@ html {
   cursor: pointer;
 }
 
+/* The disc keeps its angle when paused (`animation-play-state`) and continues from there. */
+@keyframes record-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.record-spin {
+  animation: record-spin var(--dur-spin) linear infinite;
+}
+.record-spin[data-paused="true"] {
+  animation-play-state: paused;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -419,5 +434,9 @@ html {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+
+  .record-spin {
+    animation: none !important;
   }
 }

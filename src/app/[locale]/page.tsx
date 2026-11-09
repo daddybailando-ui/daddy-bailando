@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Check, Headphones, Info, Mic2, Radio } from "lucide-react";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { FeaturedCard } from "@/components/home/FeaturedCard";
+import { AlbumCard } from "@/components/ui/AlbumCard";
 import { HeroSearch } from "@/components/home/HeroSearch";
 import { PlayableSongCard } from "@/components/player/PlayableSong";
 import { Button } from "@/components/ui/Button";
@@ -10,7 +11,6 @@ import { SectionHeader } from "@/components/ui/Misc";
 import { ExploreTile } from "@/components/ui/Tile";
 import { Link } from "@/i18n/navigation";
 import { getHomeSongs } from "@/lib/data/home";
-import { supabaseConfigured } from "@/lib/supabase/server";
 import { pageMetadata } from "@/lib/page-metadata";
 import { absoluteUrl, jsonLdString, organizationJsonLd } from "@/lib/seo";
 import { partnerLogoUrl } from "@/lib/media";
@@ -51,9 +51,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
   const { locale } = await params;
   setRequestLocale(locale);
   const t = await getTranslations("home");
-  const [{ featured, latest, popular }, settings] = await Promise.all([getHomeSongs(), getSiteSettings()]);
-  // Say what visitors can do now: members hear whole songs only when sign-in exists and the setting is on.
-  const welcomeKey = settings.memberFullPlay && supabaseConfigured() ? "welcomeMember" : "welcomeBuy";
+  const [{ featured, latest, popular, albums }, settings] = await Promise.all([getHomeSongs(), getSiteSettings()]);
 
   const organization = organizationJsonLd({
     url: absoluteUrl(settings.siteUrl, "/"),
@@ -79,7 +77,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
             <HeroSearch />
             <p className="type-small flex items-start gap-2 text-soft" data-testid="home-welcome">
               <Info className="mt-0.5 size-4 shrink-0 text-accent-hover" strokeWidth={1.5} aria-hidden="true" />
-              <span>{t(welcomeKey, { seconds: settings.previewSeconds })}</span>
+              <span>{t("welcomeMember")}</span>
             </p>
           </div>
           {featured ? (

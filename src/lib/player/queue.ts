@@ -1,4 +1,4 @@
-import type { SongSummary } from "@/lib/types";
+import type { QueuedSong } from "@/lib/types";
 
 /** Pure queue rules for the player (FR-PLAY-05). `index` is -1 when the queue is empty. */
 export type RepeatMode = "off" | "all" | "one";

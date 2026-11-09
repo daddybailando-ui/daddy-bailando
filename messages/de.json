@@ -99,8 +99,10 @@
     "unmute": "Ton einschalten",
     "queue": "Warteschlange",
     "openPlayer": "Player öffnen",
+    "nowPlaying": "Jetzt läuft",
     "close": "Player schließen",
     "preview": "Vorschau",
+    "subscribeFull": "Abonniere, um den ganzen Song zu hören",
     "buffering": "Puffert",
     "error": "Dieser Song konnte nicht abgespielt werden. Der nächste startet gleich.",
     "repeatOff": "Wiederholen aus",
@@ -130,6 +132,8 @@
     "searchEmpty": "Keine Songs gefunden. Versuch ein anderes Wort.",
     "searchFailed": "Die Suche ist gerade nicht verfügbar. Bitte versuch es noch einmal.",
     "seeAll": "{count, plural, one {Treffer ansehen} other {Alle # Treffer ansehen}}",
+    "albumsTitle": "Alben",
+    "singlesLabel": "Singles",
     "filters": "Filter",
     "filtersWithCount": "Filter ({count})",
     "filtersTitle": "Songs filtern",
@@ -172,6 +176,7 @@
     "songs": "Songs",
     "tags": "Angaben zum Song",
     "madeWithAi": "Mit KI als Werkzeug gemacht",
+    "onAlbum": "Auf dem Album {title}",
     "versions": "Versionen",
     "original": "Original",
     "playerLabel": "Song-Player",
@@ -231,7 +236,7 @@
     "addToPlaylist": "Zur Playlist hinzufügen",
     "whatsapp": "WhatsApp",
     "facebook": "Facebook",
-    "playFull": "Anmelden, um den ganzen Song zu hören"
+    "playFull": "Abonniere, um den ganzen Song zu hören"
   },
   "notify": {
     "email": "E-Mail-Adresse",
@@ -274,6 +279,7 @@
     "radioTitle": "Sendefertige Dateien für Radio und TV",
     "radioText": "Saubere Dateien mit allen Angaben, bereit zur Ausstrahlung.",
     "latestTitle": "Neueste Songs",
+    "albumsTitle": "Alben",
     "viewCatalogue": "Ganzen Katalog ansehen",
     "popularTitle": "Beliebte Songs",
     "aboutTitle": "Das ist Daddy Bailando",
@@ -291,8 +297,8 @@
     "supportText": "Wähle einen Plan für volles Streaming und Extras, und deine Unterstützung geht direkt in die Musik.",
     "supportCta": "Pläne ansehen",
     "heroEyebrow": "Musikportal von Daddy Bailando",
-    "welcomeMember": "Hör dir von jedem Song eine Vorschau von {seconds} Sekunden an. Melde dich kostenlos an, um ganze Songs zu hören und Playlists zu speichern.",
-    "welcomeBuy": "Hör dir von jedem Song eine Vorschau von {seconds} Sekunden an und kaufe dann die Dateien, die dir gefallen."
+    "welcomeMember": "Hör dir von jedem Song eine Vorschau von 30 Sekunden an. Abonniere, um ganze Songs und Alben zu hören.",
+    "welcomeBuy": "Hör dir von jedem Song eine Vorschau von 30 Sekunden an. Abonniere, um ganze Songs und Alben zu hören."
   },
   "checkout": {
     "title": "{title} kaufen",
@@ -1086,15 +1092,14 @@
     "intro": {
       "playlist": "Melde dich an, um „{song}“ in einer Playlist zu speichern.",
       "buy": "Melde dich an, um „{song}“ zu kaufen.",
-      "play": "Melde dich an, um den ganzen Song zu hören."
+      "play": "Melde dich an, um zu abonnieren und ganze Songs zu hören."
     },
     "note": "Wir fragen nie nach einem Passwort. Nach der Anmeldung führen wir zu Ende, was du begonnen hast.",
     "close": "Schließen",
     "resumed": {
       "playlist": "Du bist angemeldet. Wähle eine Playlist für {song}.",
       "buy": "Du bist angemeldet. Mach weiter mit dem Kauf von {song}.",
-      "play": "Du bist angemeldet. Drücke Play, um den ganzen Song zu hören."
-    }
+      "play": "Du bist angemeldet. Abonniere, um den ganzen Song zu hören."
   },
   "latestStrip": {
     "label": "Neuester Song",

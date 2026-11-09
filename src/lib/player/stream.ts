@@ -19,12 +19,8 @@ export type StreamResult =
 
 export type StreamDeps = {
   db: Db | null;
-  /** Site setting from PRD section 20: do guests hear full songs? */
-  guestFullPlay: boolean;
-  /** The request has a verified session (see `getSessionUser`). */
-  signedIn: boolean;
-  /** Site setting: do signed-in listeners hear full songs? */
-  memberFullPlay: boolean;
+  /** From `canPlayFull`: an active subscription, a paid purchase, or a named test account. */
+  mayHearFull: boolean;
   storageConfigured: boolean;
   sign: (key: string, expiresInSeconds: number) => Promise<string>;
   now?: () => number;
@@ -60,9 +56,8 @@ export async function resolveStream(songId: string, deps: StreamDeps): Promise<S
     .limit(1);
   if (!song) return { ok: false, status: 404 };
 
-  // The full file is signed only for a verified session (or when the owner opens it to guests).
-  const mayHearFull = deps.guestFullPlay || (deps.signedIn && deps.memberFullPlay);
-  const wantsFull = mayHearFull && Boolean(song.streamKey);
+  // The full file is signed only after canPlayFull. A missing preview is a 404, never the full file.
+  const wantsFull = deps.mayHearFull && Boolean(song.streamKey);
   const key = wantsFull ? song.streamKey : song.previewKey;
   if (!key) return { ok: false, status: 404 };
   if (!deps.storageConfigured) return { ok: false, status: 503 };

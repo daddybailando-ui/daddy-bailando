@@ -8,12 +8,31 @@ import { PlayCounter, playThreshold } from "./play-counter";
 import { parsePeaksFile, resamplePeaks, samplePeaks } from "./peaks";
 import { addToEnd, nextIndex, playNext, previousIndex, removeAt, replaceQueue } from "./queue";
 import { buildSampleWav, isSampleSongId } from "./sample-audio";
+import { clampPreviewPosition, previewReachedEnd } from "./preview-limit";
 import { recordPlay, resolveStream } from "./stream";
 
 const [a, b, c] = SAMPLE_SONGS;
 if (!a || !b || !c) throw new Error("sample songs missing");
 
+describe("preview limit", () => {
+  it("keeps a preview inside 30 seconds and leaves a full song alone", () => {
+    expect(clampPreviewPosition(true, 45)).toBe(30);
+    expect(clampPreviewPosition(true, -2)).toBe(0);
+    expect(clampPreviewPosition(false, 200)).toBe(200);
+    expect(previewReachedEnd(true, 30)).toBe(true);
+    expect(previewReachedEnd(true, 29.9)).toBe(false);
+    expect(previewReachedEnd(false, 200)).toBe(false);
+  });
+});
+
 describe("queue rules (FR-PLAY-05)", () => {
+  it("keeps an album name that was queued with the song", () => {
+    const album = { ...a, albumTitle: "Bailando 27" };
+    const state = replaceQueue([album], a.id);
+    expect(state.items[0]?.albumTitle).toBe("Bailando 27");
+    expect(state.items[0]?.coverKey).toBe(a.coverKey);
+  });
+
   it("queues the whole list in order and starts at the chosen song", () => {
     const state = replaceQueue(SAMPLE_SONGS, c.id);
     expect(state.items).toHaveLength(SAMPLE_SONGS.length);
@@ -161,35 +180,22 @@ describe("stream access and play events (FR-PLAY-06, 07, 09)", () => {
 
   const deps = (extra: Partial<Parameters<typeof resolveStream>[1]> = {}) => ({
     db,
-    guestFullPlay: false,
-    signedIn: false,
-    memberFullPlay: true,
+    mayHearFull: false,
     storageConfigured: true,
     sign,
     ...extra,
   });
 
-  it("serves the full song only to a signed-in listener, and only while members may hear it", async () => {
-    const guest = await resolveStream(songId, deps({ signedIn: false }));
-    expect(guest).toMatchObject({ ok: true, preview: true });
-
-    const member = await resolveStream(songId, deps({ signedIn: true }));
-    expect(member).toMatchObject({ ok: true, preview: false });
-    expect(member.ok && member.url).toContain("stream.m4a");
-
-    const switchedOff = await resolveStream(songId, deps({ signedIn: true, memberFullPlay: false }));
-    expect(switchedOff).toMatchObject({ ok: true, preview: true });
-    expect(switchedOff.ok && switchedOff.url).not.toContain("stream.m4a");
-  });
-
-  it("gives guests the preview by default and the full song when the setting allows it", async () => {
+  it("serves the full file only when the listener is allowed to hear it", async () => {
     const preview = await resolveStream(songId, deps());
     expect(preview).toMatchObject({ ok: true, preview: true });
     expect(preview.ok && preview.url).toContain("preview.m4a");
+    expect(preview.ok && preview.url).not.toContain("stream.m4a");
 
-    const full = await resolveStream(songId, deps({ guestFullPlay: true }));
+    const full = await resolveStream(songId, deps({ mayHearFull: true }));
     expect(full).toMatchObject({ ok: true, preview: false });
     expect(full.ok && full.url).toContain("stream.m4a");
+    expect(full.ok && full.url).not.toContain("preview.m4a");
   });
 
   it("signs for 10 minutes", async () => {

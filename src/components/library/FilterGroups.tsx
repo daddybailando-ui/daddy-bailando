@@ -3,6 +3,7 @@
 import { useLocale, useTranslations } from "next-intl";
 import { Chip } from "@/components/ui/Chip";
 import { Switch } from "@/components/ui/Field";
+import { Link } from "@/i18n/navigation";
 import { languageName } from "@/lib/language";
 import { AVAILABLE, type Available, type LibraryFacets, type LibraryQuery } from "@/lib/library/params";
 import { useLibrary } from "./LibraryProvider";

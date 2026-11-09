@@ -112,16 +112,17 @@ test.describe("sign-in dialog (accessibility, WCAG 2.2 AA)", () => {
     expect(box?.width).toBe(390);
   });
 
-  test("the song page offers the full song after sign-in, and opens the same dialog", async ({ page }) => {
+  test("a preview asks the visitor to subscribe and opens sign-in when they are signed out", async ({ page }) => {
     await page.goto("/songs");
     await page.locator("article h3 a").first().click();
     await expect(page).toHaveURL(/\/songs\/[^/]+$/, { timeout: 30_000 });
-    const full = page.getByTestId("song-play-full");
-    await expect(full).toBeVisible({ timeout: 30_000 });
-    await full.click();
+    await page.getByRole("button", { name: /^Play:/ }).click();
+    const subscribe = page.getByTestId("preview-subscribe");
+    await expect(subscribe).toBeVisible({ timeout: 20_000 });
+    await subscribe.click();
     const dialog = page.getByRole("dialog", { name: "Sign in to continue" });
     await expect(dialog).toBeVisible();
-    await expect(dialog.getByText("Sign in to hear the full song.")).toBeVisible();
+    await expect(dialog.getByText("Sign in to subscribe and hear full songs.")).toBeVisible();
   });
 
   test("it fades in without moving when the visitor prefers reduced motion", async ({ page }) => {

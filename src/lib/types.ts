@@ -22,6 +22,9 @@ export type SongSummary = {
   upcoming: boolean;
 };
 
+/** A queued song. `albumTitle` is set only when playback started from that album, so the cover and the name match. */
+export type QueuedSong = SongSummary & { albumTitle?: string | null };
+
 export type SongCredit = { role: string; name: string };
 
 export type PlatformLink = { platform: string; url: string };

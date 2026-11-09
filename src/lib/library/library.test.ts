@@ -4,6 +4,7 @@ import type { Db } from "@/lib/db/client";
 import { collectionSongs, collections, playEvents, songs } from "@/lib/db/schema";
 import { createTestDb } from "@/lib/db/test-db";
 import { sampleCatalogue } from "@/lib/sample-data";
+import { albumsForSongDb, listAlbumsDb } from "@/lib/data/collections";
 import { facetsFromDb, searchSongsDb } from "./db";
 import { highlight, tokenize, wordMatch } from "./match";
 import { facetsFromMemory, searchMemory } from "./memory";
@@ -135,6 +136,8 @@ describe("library search with 500 sample songs (FR-LIB-14)", () => {
 describe("library search in the database (FR-LIB-02, 03, 04, 09)", () => {
   let db: Db;
   let popularId = "";
+  let hiddenId = "";
+  let singleId = "";
 
   beforeAll(async () => {
     db = await createTestDb();
@@ -145,6 +148,7 @@ describe("library search in the database (FR-LIB-02, 03, 04, 09)", () => {
       { slug: "disco-fever", catalogueId: "DB-003", title: "Disco Fever", style: "Disco", mood: "Party", language: "en", lyrics: null },
       { slug: "island-reggae-extended", catalogueId: "DB-004", title: "Island Reggae Extended", style: "Reggae", mood: "Sunny", language: "en", lyrics: null },
       { slug: "secret-draft", catalogueId: "DB-005", title: "Secret Draft", style: "Reggae", mood: "Sunny", language: "en", lyrics: null, status: "draft" as const },
+      { slug: "hidden-track", catalogueId: "DB-006", title: "Hidden Track", style: "Reggae", mood: "Quiet", language: "en", lyrics: null },
     ];
     const inserted = await db
       .insert(songs)
@@ -158,6 +162,8 @@ describe("library search in the database (FR-LIB-02, 03, 04, 09)", () => {
       .where(eq(songs.slug, "island-reggae-extended"));
     // Noche Latina has the most plays; Disco Fever has fewer; Island Reggae has none.
     popularId = bySlug.get("noche-latina") ?? "";
+    hiddenId = bySlug.get("hidden-track") ?? "";
+    singleId = bySlug.get("island-reggae") ?? "";
     const disco = bySlug.get("disco-fever") ?? "";
     await db.insert(playEvents).values([
       { songId: popularId, sessionId: "s1-abcdefgh", seconds: 31 },
@@ -166,7 +172,15 @@ describe("library search in the database (FR-LIB-02, 03, 04, 09)", () => {
       { songId: disco, sessionId: "s1-abcdefgh", seconds: 31 },
     ]);
     const [set] = await db.insert(collections).values({ title: "Summer", slug: "summer" }).returning({ id: collections.id });
-    await db.insert(collectionSongs).values({ collectionId: set?.id ?? "", songId: bySlug.get("noche-latina") ?? "" });
+    const [singles] = await db
+      .insert(collections)
+      .values({ title: "Singles", slug: "singles" })
+      .returning({ id: collections.id });
+    await db.insert(collectionSongs).values([
+      { collectionId: set?.id ?? "", songId: bySlug.get("noche-latina") ?? "", position: 1 },
+      { collectionId: set?.id ?? "", songId: bySlug.get("hidden-track") ?? "", position: 2 },
+      { collectionId: singles?.id ?? "", songId: bySlug.get("noche-latina") ?? "", position: 1 },
+    ]);
   }, 60_000);
 
   const page = { limit: 24, offset: 0 };
@@ -202,8 +216,16 @@ describe("library search in the database (FR-LIB-02, 03, 04, 09)", () => {
     expect((await searchSongsDb(db, query({ language: ["es"] }), page)).songs.map((s) => s.slug)).toEqual(["noche-latina"]);
     expect((await searchSongsDb(db, query({ mood: ["Party"] }), page)).total).toBe(2);
     expect((await searchSongsDb(db, query({ year: [1999] }), page)).total).toBe(0);
-    expect((await searchSongsDb(db, query({ collection: "summer" }), page)).songs.map((s) => s.slug)).toEqual(["noche-latina"]);
-    expect((await searchSongsDb(db, query({ available: ["cd"] }), page)).total).toBe(0);
+    const byAlbum = await searchSongsDb(db, query({ collection: "summer" }), page);
+    expect(byAlbum.songs.map((song) => song.slug).sort()).toEqual(["disco-fever", "island-reggae", "noche-latina"]);
+    expect((await searchSongsDb(db, query(), page)).songs.map((song) => song.slug)).not.toContain("hidden-track");
+    expect((await searchSongsDb(db, query({ q: "hidden", sort: "relevance" }), page)).total).toBe(0);
+    const albums = await listAlbumsDb(db, "hidden");
+    expect(albums.map((album) => album.slug)).toEqual(["summer"]);
+    expect(await listAlbumsDb(db, "")).toEqual(expect.arrayContaining([expect.objectContaining({ slug: "summer", title: "Summer" })]));
+    expect((await listAlbumsDb(db, "")).map((album) => album.slug)).not.toContain("singles");
+    expect((await albumsForSongDb(db, hiddenId)).map((album) => album.slug)).toEqual(["summer"]);
+    expect(await albumsForSongDb(db, singleId)).toEqual([]);
   });
 
   it("sorts by title and by plays in the last 30 days", async () => {

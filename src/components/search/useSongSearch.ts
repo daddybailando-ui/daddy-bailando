@@ -6,7 +6,9 @@ import type { SongSummary } from "@/lib/types";
 export const SEARCH_MIN_CHARS = 2;
 const DELAY_MS = 200;
 
-type Found = { query: string; songs: SongSummary[]; total: number; failed: boolean };
+export type AlbumHit = { slug: string; title: string; coverKey: string | null };
+
+type Found = { query: string; songs: SongSummary[]; albums: AlbumHit[]; total: number; failed: boolean };
 
 export type SongSearchState = {
   /** The query with spaces tidied. */
@@ -34,11 +36,11 @@ export function useSongSearch(query: string): SongSearchState {
           cache: "no-store",
         });
         if (!response.ok) throw new Error("search failed");
-        const body = (await response.json()) as { songs: SongSummary[]; total: number };
-        setFound({ query: trimmed, songs: body.songs, total: body.total, failed: false });
+        const body = (await response.json()) as { songs: SongSummary[]; albums?: PublicAlbum[]; total: number };
+        setFound({ query: trimmed, songs: body.songs, albums: body.albums ?? [], total: body.total, failed: false });
       } catch (error) {
         if ((error as { name?: string }).name === "AbortError") return;
-        setFound({ query: trimmed, songs: [], total: 0, failed: true });
+        setFound({ query: trimmed, songs: [], albums: [], total: 0, failed: true });
       }
     }, DELAY_MS);
     return () => {

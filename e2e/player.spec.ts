@@ -10,8 +10,8 @@ test.describe("player (FR-PLAY)", () => {
     const player = page.getByRole("region", { name: "Player" });
     await expect(player).toBeVisible({ timeout: 20_000 });
     await expect(player).toContainText("Sample Song 1");
-    await expect(player).toContainText("Preview");
-    await expect(player.getByRole("button", { name: "Pause: Sample Song 1" })).toBeVisible();
+    await expect(player).toContainText("Preview", { timeout: 20_000 });
+    await expect(player.getByRole("button", { name: "Pause: Sample Song 1" })).toBeVisible({ timeout: 20_000 });
 
     await page.locator("header").getByRole("link", { name: "Contact", exact: true }).click();
     // The first visit to a page compiles it in the dev server, which can take a while.
@@ -35,10 +35,38 @@ test.describe("player (FR-PLAY)", () => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto("/");
     await page.getByRole("button", { name: "Play: Sample Song 3" }).first().click();
-    await page.getByRole("button", { name: "Open player" }).click();
-    await expect(page.getByRole("slider", { name: /Waveform/ })).toBeVisible();
-    await expect(page.getByRole("heading", { name: "Queue" })).toBeVisible();
-    await page.keyboard.press("Escape");
+    const bar = page.getByRole("region", { name: "Player" });
+    await expect(bar).toBeVisible({ timeout: 20_000 });
+    await bar.getByRole("button", { name: "Now playing", exact: true }).click();
+    const sheet = page.getByTestId("now-playing");
+    await expect(sheet).toBeVisible();
+    await expect(sheet.getByRole("heading", { name: "Sample Song 3" })).toBeVisible();
+    await expect(sheet.getByText("Daddy Bailando")).toBeVisible();
+    await expect(sheet.getByText("Preview")).toBeVisible({ timeout: 20_000 });
+    await expect(sheet.getByTestId("now-playing-disc")).toBeVisible();
+    await expect(sheet.getByRole("slider", { name: "Song position" })).toBeVisible();
+    await expect(sheet.getByRole("heading", { name: "Queue" })).toBeVisible();
     await expect(page.getByRole("slider", { name: /Waveform/ })).toHaveCount(0);
+    await page.keyboard.press("Escape");
+    await expect(sheet).toHaveCount(0);
+    await expect(bar).toContainText("Sample Song 3");
+  });
+
+  test("now playing opens from the bar title and not from play or next", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto("/");
+    await page.getByRole("button", { name: "Play: Sample Song 1" }).first().click();
+    const bar = page.getByRole("region", { name: "Player" });
+    await expect(bar.getByRole("button", { name: "Pause: Sample Song 1" })).toBeVisible({ timeout: 20_000 });
+    await bar.getByRole("button", { name: "Pause: Sample Song 1" }).click();
+    await expect(page.getByTestId("now-playing")).toHaveCount(0);
+    await bar.getByRole("button", { name: "Previous" }).click();
+    await expect(page.getByTestId("now-playing")).toHaveCount(0);
+    const title = bar.getByRole("button", { name: "Now playing: Sample Song 1" });
+    await title.click();
+    await expect(page.getByTestId("now-playing")).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(page.getByTestId("now-playing")).toHaveCount(0);
+    await expect(title).toBeFocused();
   });
 });

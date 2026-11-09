@@ -11,7 +11,10 @@ test.describe("collection pages (FR-ADM-07)", () => {
     const list = page.getByTestId("collection-songs");
     await expect(list).toBeVisible();
     expect(await list.getByRole("listitem").count()).toBeGreaterThan(0);
-    await expect(page.getByTestId("collection-song-count")).toBeVisible();
+    await expect(page.getByRole("button", { name: /^Play:/ }).first()).toBeVisible();
+    await expect(page.getByRole("button", { name: /^Buy:/ }).first()).toBeVisible();
+    await expect(page.getByRole("button", { name: /^Add to playlist:/ }).first()).toBeVisible();
+    await expect(page.getByTestId("collection-song-count")).toHaveCount(0);
   });
 
   test("an unknown collection returns 404", async ({ request }) => {

@@ -99,8 +99,10 @@
     "unmute": "Activar sonido",
     "queue": "Cola",
     "openPlayer": "Abrir el reproductor",
+    "nowPlaying": "Reproduciendo ahora",
     "close": "Cerrar el reproductor",
     "preview": "Avance",
+    "subscribeFull": "Suscríbete para escuchar la canción completa",
     "buffering": "Cargando",
     "error": "Esta canción no se pudo reproducir. La siguiente empieza en un momento.",
     "repeatOff": "Repetición desactivada",
@@ -130,6 +132,8 @@
     "searchEmpty": "No se encontró ninguna canción. Prueba con otra palabra.",
     "searchFailed": "La búsqueda no está disponible ahora. Inténtalo de nuevo.",
     "seeAll": "{count, plural, one {Ver el resultado} other {Ver los # resultados}}",
+    "albumsTitle": "Álbumes",
+    "singlesLabel": "Sencillos",
     "filters": "Filtros",
     "filtersWithCount": "Filtros ({count})",
     "filtersTitle": "Filtrar canciones",
@@ -172,6 +176,7 @@
     "songs": "Canciones",
     "tags": "Datos de la canción",
     "madeWithAi": "Hecha con IA como herramienta",
+    "onAlbum": "En el álbum {title}",
     "versions": "Versiones",
     "original": "Original",
     "playerLabel": "Reproductor de la canción",
@@ -231,7 +236,7 @@
     "addToPlaylist": "Añadir a una lista",
     "whatsapp": "WhatsApp",
     "facebook": "Facebook",
-    "playFull": "Inicia sesión para escuchar la canción completa"
+    "playFull": "Suscríbete para escuchar la canción completa"
   },
   "notify": {
     "email": "Correo electrónico",
@@ -274,6 +279,7 @@
     "radioTitle": "Archivos listos para radio y TV",
     "radioText": "Archivos limpios con todos los créditos, listos para emitir.",
     "latestTitle": "Últimos lanzamientos",
+    "albumsTitle": "Álbumes",
     "viewCatalogue": "Ver todo el catálogo",
     "popularTitle": "Canciones populares",
     "aboutTitle": "Conoce a Daddy Bailando",
@@ -291,8 +297,8 @@
     "supportText": "Elige un plan para streaming completo y extras, y tu apoyo va directo a la música.",
     "supportCta": "Ver planes",
     "heroEyebrow": "Portal de música de Daddy Bailando",
-    "welcomeMember": "Escucha un adelanto de {seconds} segundos de cada canción. Inicia sesión gratis para oírlas completas y guardar listas.",
-    "welcomeBuy": "Escucha un adelanto de {seconds} segundos de cada canción y compra después los archivos que te gusten."
+    "welcomeMember": "Escucha un adelanto de 30 segundos de cada canción. Suscríbete para oír las canciones y los álbumes completos.",
+    "welcomeBuy": "Escucha un adelanto de 30 segundos de cada canción. Suscríbete para oír las canciones y los álbumes completos."
   },
   "checkout": {
     "title": "Comprar {title}",
@@ -1086,15 +1092,14 @@
     "intro": {
       "playlist": "Inicia sesión para guardar «{song}» en una lista.",
       "buy": "Inicia sesión para comprar «{song}».",
-      "play": "Inicia sesión para escuchar la canción completa."
+      "play": "Inicia sesión para suscribirte y oír las canciones completas."
     },
     "note": "Nunca pedimos contraseña. Cuando hayas iniciado sesión, terminamos lo que empezaste.",
     "close": "Cerrar",
     "resumed": {
       "playlist": "Has iniciado sesión. Elige una lista para {song}.",
       "buy": "Has iniciado sesión. Continúa para comprar {song}.",
-      "play": "Has iniciado sesión. Pulsa reproducir para escuchar la canción completa."
-    }
+      "play": "Has iniciado sesión. Suscríbete para escuchar la canción completa."
   },
   "latestStrip": {
     "label": "Canción más reciente",

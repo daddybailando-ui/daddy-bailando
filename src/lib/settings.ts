@@ -1,11 +1,12 @@
 import { cache } from "react";
+import { PREVIEW_SECONDS } from "@/lib/player/preview-limit";
 import type { SocialKey } from "./social";
 import type { Partner } from "./types";
 
 export type { SocialKey } from "./social";
 
 /** Default preview length in seconds (PRD section 20). The audio worker cuts previews to the saved setting. */
-export const PREVIEW_SECONDS = 30;
+export { PREVIEW_SECONDS };
 
 export type SellerDetails = { name: string; address: string | null; vatId: string | null };
 
@@ -18,7 +19,7 @@ export type SiteSettings = {
   supportUrl: string | null;
   /** Guests hear 30 second previews by default (PRD section 20). */
   guestFullPlay: boolean;
-  /** Signed-in listeners hear whole songs; guests hear the preview. Switch off to keep full play for plans only. */
+  /** Kept for older settings rows. Playback ignores it: full songs need canPlayFull (decision 71). */
   memberFullPlay: boolean;
   /** Buying needs a signed-in listener. Off restores guest checkout (PRD FR-SHOP-01). */
   requireSignInToBuy: boolean;

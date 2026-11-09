@@ -125,8 +125,10 @@
     "unmute": "Unmute",
     "queue": "Queue",
     "openPlayer": "Open player",
+    "nowPlaying": "Now playing",
     "close": "Close player",
     "preview": "Preview",
+    "subscribeFull": "Subscribe to hear the full song",
     "buffering": "Buffering",
     "error": "This song could not play. The next one starts in a moment.",
     "repeatOff": "Repeat is off",
@@ -156,6 +158,8 @@
     "searchEmpty": "No songs found. Try another word.",
     "searchFailed": "Search is not available right now. Please try again.",
     "seeAll": "{count, plural, one {See the result} other {See all # results}}",
+    "albumsTitle": "Albums",
+    "singlesLabel": "Singles",
     "filters": "Filters",
     "filtersWithCount": "Filters ({count})",
     "filtersTitle": "Filter songs",
@@ -198,6 +202,7 @@
     "songs": "Songs",
     "tags": "Song details",
     "madeWithAi": "Made with AI as a tool",
+    "onAlbum": "On the album {title}",
     "versions": "Versions",
     "original": "Original",
     "playerLabel": "Song player",
@@ -257,7 +262,7 @@
     "playlistRow": "Save to a playlist",
     "playlistHint": "Keep songs together and listen on any device.",
     "addToPlaylist": "Add to playlist",
-    "playFull": "Sign in to hear the full song"
+    "playFull": "Subscribe to hear the full song"
   },
   "notify": {
     "email": "Email address",
@@ -318,7 +323,8 @@
     "supportCta": "See plans",
     "heroEyebrow": "Daddy Bailando music portal",
     "welcomeMember": "Hear a {seconds}-second preview of every song. Sign in free to listen in full and keep playlists.",
-    "welcomeBuy": "Hear a {seconds}-second preview of every song, then buy the files you like."
+    "welcomeMember": "Hear a 30-second preview of every song. Subscribe to listen to full songs and albums.",
+    "welcomeBuy": "Hear a 30-second preview of every song. Subscribe to listen to full songs and albums."
   },
   "checkout": {
     "title": "Buy {title}",
@@ -1086,15 +1092,14 @@
     "intro": {
       "playlist": "Sign in to save “{song}” to a playlist.",
       "buy": "Sign in to buy “{song}”.",
-      "play": "Sign in to hear the full song."
+      "play": "Sign in to subscribe and hear full songs."
     },
     "note": "We never ask for a password. Once you are signed in, we finish what you started.",
     "close": "Close",
     "resumed": {
       "playlist": "You are signed in. Choose a playlist for {song}.",
       "buy": "You are signed in. Carry on to buy {song}.",
-      "play": "You are signed in. Press play to hear the full song."
-    }
+      "play": "You are signed in. Subscribe to hear the full song."
   },
   "latestStrip": {
     "label": "Newest song",

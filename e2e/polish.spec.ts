@@ -61,6 +61,8 @@ test.describe("finishing touches", () => {
   test("the home page says what visitors can do", async ({ page }) => {
     await page.goto("/");
     await expect(page.getByTestId("home-welcome")).toContainText("30-second preview", { timeout: 20_000 });
+    await expect(page.getByTestId("home-welcome")).toContainText("Subscribe to listen to full songs and albums");
+    await expect(page.getByTestId("home-welcome")).not.toContainText("Sign in free");
     await expect(page.getByTestId("home-stats")).toHaveCount(0);
   });
 

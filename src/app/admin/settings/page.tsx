@@ -2,6 +2,7 @@ import { DbNotice } from "@/components/admin/DbRequired";
 import { PartnerLogo } from "@/components/ui/Cards";
 import { requireAdmin } from "@/lib/admin/auth";
 import { partnerLogoUrl } from "@/lib/media";
+import { fullPlayTestAccounts } from "@/lib/player/entitlement";
 import { getSiteSettings } from "@/lib/settings";
 
 export const dynamic = "force-dynamic";
@@ -10,6 +11,7 @@ export const dynamic = "force-dynamic";
 export default async function AdminSettingsPage() {
   await requireAdmin("settings");
   const settings = await getSiteSettings();
+  const testAccountCount = fullPlayTestAccounts().size;
   return (
     <div className="flex flex-col gap-6">
       <h1 className="type-h1">Settings and partners</h1>
@@ -19,10 +21,14 @@ export default async function AdminSettingsPage() {
         <dd className="break-all">{settings.siteUrl}</dd>
         <dt className="text-soft">Contact email</dt>
         <dd>{settings.contactEmail ?? "—"}</dd>
-        <dt className="text-soft">Guest full play</dt>
-        <dd>{settings.guestFullPlay ? "on" : "off (previews)"}</dd>
-        <dt className="text-soft">Signed-in listeners hear full songs</dt>
-        <dd>{settings.memberFullPlay ? "on" : "off (previews for everyone)"}</dd>
+        <dt className="text-soft">Full songs</dt>
+        <dd>Active subscription or a paid purchase of that track. Signing in alone plays the 30-second preview.</dd>
+        <dt className="text-soft">FULL_PLAY_TEST_ACCOUNTS</dt>
+        <dd>{testAccountCount === 0 ? "none" : `${testAccountCount} test email${testAccountCount === 1 ? "" : "s"}`}</dd>
+        <dt className="text-soft">Guest full play (not used for audio)</dt>
+        <dd>{settings.guestFullPlay ? "on" : "off"}</dd>
+        <dt className="text-soft">Signed-in full play (not used for audio)</dt>
+        <dd>{settings.memberFullPlay ? "on" : "off"}</dd>
         <dt className="text-soft">Buying needs a sign-in</dt>
         <dd>{settings.requireSignInToBuy ? "on" : "off (guest checkout)"}</dd>
         <dt className="text-soft">Preview seconds</dt>
