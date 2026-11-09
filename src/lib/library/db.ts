@@ -62,13 +62,13 @@ function conditions(query: LibraryQuery): { where: SQL; rank: SQL | null } {
     if (either) parts.push(either);
   }
 
-  if (query.collection) {
-    parts.push(
-  // The collection sidebar opens an album. It does not pour album tracks into this list.
-  // The singles collection is the only collection filter that still narrows the song list.
+  // Album tracks stay out of this list. An album in the address does not pour its tracks in.
+  parts.push(singlesCatalogueCondition());
   if (query.collection === SINGLES_COLLECTION_SLUG) {
     parts.push(
       sql`${outerId} in (select cs.song_id from ${collectionSongs} cs join ${collections} c on c.id = cs.collection_id where c.slug = ${SINGLES_COLLECTION_SLUG})`,
+    );
+  }
 
   return { where: and(...parts) ?? sql`true`, rank: text?.rank ?? null };
 }
@@ -173,18 +173,18 @@ export async function searchSongsDb(
 }
 
 export async function facetsFromDb(db: Db): Promise<LibraryFacets> {
-  const live = and(eq(songs.status, "published"), sql`${songs.parentSongId} is null`);
-  const [totals, styles, moods, languages, years, sets] = await Promise.all([
   const live = and(eq(songs.status, "published"), sql`${songs.parentSongId} is null`, singlesCatalogueCondition());
+  const [totals, styles, moods, languages, years, sets] = await Promise.all([
+    db.select({ total: sql<number>`count(*)::int` }).from(songs).where(live),
     db.selectDistinct({ value: songs.style }).from(songs).where(live),
     db.selectDistinct({ value: songs.mood }).from(songs).where(live),
     db.selectDistinct({ value: songs.language }).from(songs).where(live),
     db.selectDistinct({ value: releaseYear }).from(songs).where(live),
     queryRows<{ slug: string; title: string }>(
       db,
-      sql`select c.slug, c.title from collections c where exists (select 1 from collection_songs cs join songs s on s.id = cs.song_id where cs.collection_id = c.id and s.status = 'published') order by c.title`,
-    ),
       sql`select c.slug, c.title from collections c where c.slug <> ${SINGLES_COLLECTION_SLUG} and exists (select 1 from collection_songs cs join songs s on s.id = cs.song_id where cs.collection_id = c.id and s.status = 'published') order by c.title`,
+    ),
+  ]);
   const text = (rows: Array<{ value: string | null }>) =>
     rows
       .map((row) => row.value)

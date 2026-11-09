@@ -223,6 +223,7 @@ function startTick(): void {
       return;
     }
     setPosition(snapshot.preview ? clampPreviewPosition(true, now) : now);
+    const song = currentSong();
     if (counter?.tick(now) && song) reportPlay(song, counter.heardSeconds);
 
     // No progress for about a second while "playing" means the connection is slow (FR-PLAY-12).
@@ -338,6 +339,7 @@ async function loadCurrent(autoplay: boolean, startAt: number): Promise<void> {
       if (mine !== loadToken) return;
       trackEvent("song_finished", { song: song.catalogueId });
       handleEnded(false);
+    },
     onloaderror: () => {
       if (mine === loadToken) fail();
     },
@@ -355,7 +357,6 @@ async function loadCurrent(autoplay: boolean, startAt: number): Promise<void> {
   else setState({ loading: false });
 }
 
-function handleEnded(): void {
 function handleEnded(fromLimit: boolean): void {
   if (snapshot.previewEnded) return;
   if (snapshot.repeat === "one" && howl && !fromLimit) {
@@ -471,6 +472,7 @@ export const playerActions = {
     const songLimit = snapshot.duration > 0 ? snapshot.duration : currentSong()?.lengthSeconds ?? 0;
     const limit = snapshot.preview ? Math.min(songLimit || PREVIEW_SECONDS, PREVIEW_SECONDS) : songLimit;
     const target = clampPreviewPosition(snapshot.preview, Math.min(seconds, limit));
+    counter?.breakContinuity();
     setPosition(target);
     if (!howl) {
       pendingStartAt = target;

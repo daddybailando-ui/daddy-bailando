@@ -4,14 +4,14 @@ import type { QueuedSong } from "@/lib/types";
 export type RepeatMode = "off" | "all" | "one";
 
 export type QueueState = {
-  items: SongSummary[];
+  items: QueuedSong[];
   index: number;
 };
 
 export const EMPTY_QUEUE: QueueState = { items: [], index: -1 };
 
 /** Playing a library or playlist queues all its songs in order, starting at the chosen song. */
-export function replaceQueue(songs: ReadonlyArray<SongSummary>, startId: string): QueueState {
+export function replaceQueue(songs: ReadonlyArray<QueuedSong>, startId: string): QueueState {
   const items = songs.filter((song) => !song.upcoming);
   const index = items.findIndex((song) => song.id === startId);
   if (index === -1) return EMPTY_QUEUE;
@@ -19,13 +19,13 @@ export function replaceQueue(songs: ReadonlyArray<SongSummary>, startId: string)
 }
 
 /** "Add to queue": at the end. An empty queue gets the song as its current, paused item. */
-export function addToEnd(state: QueueState, song: SongSummary): QueueState {
+export function addToEnd(state: QueueState, song: QueuedSong): QueueState {
   if (state.items.length === 0) return { items: [song], index: 0 };
   return { ...state, items: [...state.items, song] };
 }
 
 /** "Play next": directly after the current song. */
-export function playNext(state: QueueState, song: SongSummary): QueueState {
+export function playNext(state: QueueState, song: QueuedSong): QueueState {
   if (state.items.length === 0) return { items: [song], index: 0 };
   const items = [...state.items];
   items.splice(state.index + 1, 0, song);

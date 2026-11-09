@@ -1100,6 +1100,7 @@
       "playlist": "Has iniciado sesión. Elige una lista para {song}.",
       "buy": "Has iniciado sesión. Continúa para comprar {song}.",
       "play": "Has iniciado sesión. Suscríbete para escuchar la canción completa."
+    }
   },
   "latestStrip": {
     "label": "Canción más reciente",

@@ -90,16 +90,6 @@ export function FilterGroups({ facets }: { facets: LibraryFacets }) {
         onToggle: () => change({ available: toggle(query.available, value) }),
       })),
     },
-    {
-      key: "collection",
-      title: t("groupCollection"),
-      options: facets.collections.map((collection) => ({
-        value: collection.slug,
-        label: collection.title,
-        selected: query.collection === collection.slug,
-        onToggle: () => change({ collection: query.collection === collection.slug ? null : collection.slug }),
-      })),
-    },
   ];
 
   return (
@@ -118,6 +108,22 @@ export function FilterGroups({ facets }: { facets: LibraryFacets }) {
             </div>
           </fieldset>
         ))}
+      {facets.collections.length > 0 ? (
+        <div className="flex min-w-0 flex-col gap-2">
+          <h3 className="mb-2 font-heading text-base font-semibold text-ink">{t("groupCollection")}</h3>
+          <div className="flex flex-wrap gap-2">
+            {facets.collections.map((collection) => (
+              <Link
+                key={collection.slug}
+                href={`/collections/${collection.slug}`}
+                className="inline-flex min-h-8 items-center rounded-pill border border-line bg-raised px-3 text-sm text-soft transition-colors duration-150 hover:border-accent hover:text-accent-hover active:bg-surface"
+              >
+                {collection.title}
+              </Link>
+            ))}
+          </div>
+        </div>
+      ) : null}
       <Switch
         label={t("allVersions")}
         checked={query.allVersions}

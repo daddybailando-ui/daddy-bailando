@@ -124,11 +124,12 @@ export default async function SongPage({ params }: Props) {
 
   const { song } = lookup;
   const summary = summaryOf(song);
-  const [t, format, settings, related] = await Promise.all([
+  const [t, format, settings, related, albums] = await Promise.all([
     getTranslations("song"),
     getFormatter(),
     getSiteSettings(),
     getRelatedSongs(song),
+    albumsForSong(song.id),
   ]);
 
   const pageUrl = absoluteUrl(settings.siteUrl, localePath(locale, `/songs/${song.slug}`));
@@ -263,6 +264,13 @@ export default async function SongPage({ params }: Props) {
               ))}
             </ul>
             <h1 className="type-h1">{song.title}</h1>
+            {albums[0] ? (
+              <p>
+                <Link href={`/collections/${albums[0].slug}`} className="text-accent-hover underline-offset-4 hover:underline">
+                  {t("onAlbum", { title: albums[0].title })}
+                </Link>
+              </p>
+            ) : null}
             {creditsLine ? <p className="text-soft">{creditsLine}</p> : null}
             <p className="type-small">
               <Link
@@ -292,8 +300,7 @@ export default async function SongPage({ params }: Props) {
             </section>
           ) : (
             <SongPlayerBlock
-              song={summary}
-              fullPlay={settings.guestFullPlay}
+              song={{ ...summary, albumTitle: albums[0]?.title ?? null }}
               previewSeconds={settings.previewSeconds}
             />
           )}
@@ -307,7 +314,7 @@ export default async function SongPage({ params }: Props) {
             shortUrl={shortUrl}
           />
         </div>
-              song={{ ...summary, albumTitle: albums[0]?.title ?? null }}
+      </div>
       {song.youtubeId ? <YouTubeBlock videoId={song.youtubeId} title={song.title} coverKey={song.coverKey} /> : null}
 
       <Tabs items={tabs} label={t("tabsLabel")} />

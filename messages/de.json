@@ -1100,6 +1100,7 @@
       "playlist": "Du bist angemeldet. Wähle eine Playlist für {song}.",
       "buy": "Du bist angemeldet. Mach weiter mit dem Kauf von {song}.",
       "play": "Du bist angemeldet. Abonniere, um den ganzen Song zu hören."
+    }
   },
   "latestStrip": {
     "label": "Neuester Song",

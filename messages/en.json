@@ -305,6 +305,7 @@
     "radioTitle": "Broadcast-ready files for radio and TV",
     "radioText": "Clean files with full credits, ready to air.",
     "latestTitle": "Latest releases",
+    "albumsTitle": "Albums",
     "viewCatalogue": "View full catalogue",
     "popularTitle": "Popular songs",
     "aboutTitle": "Meet Daddy Bailando",
@@ -1100,6 +1101,7 @@
       "playlist": "You are signed in. Choose a playlist for {song}.",
       "buy": "You are signed in. Carry on to buy {song}.",
       "play": "You are signed in. Subscribe to hear the full song."
+    }
   },
   "latestStrip": {
     "label": "Newest song",

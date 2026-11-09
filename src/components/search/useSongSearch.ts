@@ -36,7 +36,7 @@ export function useSongSearch(query: string): SongSearchState {
           cache: "no-store",
         });
         if (!response.ok) throw new Error("search failed");
-        const body = (await response.json()) as { songs: SongSummary[]; albums?: PublicAlbum[]; total: number };
+        const body = (await response.json()) as { songs: SongSummary[]; albums?: AlbumHit[]; total: number };
         setFound({ query: trimmed, songs: body.songs, albums: body.albums ?? [], total: body.total, failed: false });
       } catch (error) {
         if ((error as { name?: string }).name === "AbortError") return;

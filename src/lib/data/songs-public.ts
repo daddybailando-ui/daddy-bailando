@@ -25,6 +25,13 @@ export async function searchSongs(
   return searchSongsDb(db, query, { limit, offset });
 }
 
+/** Albums for the home page, the song library and search. Empty in sample mode. */
+export async function searchAlbums(q = ""): Promise<PublicAlbum[]> {
+  const db = getDb();
+  if (!db) return [];
+  return listAlbumsDb(db, q);
+}
+
 export async function getLibraryFacets(): Promise<LibraryFacets> {
   const db = getDb();
   if (!db) return facetsFromMemory(samples());

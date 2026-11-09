@@ -6,8 +6,8 @@ import { Cover } from "@/components/ui/Cover";
 import { Breadcrumb } from "@/components/ui/Misc";
 import { Link } from "@/i18n/navigation";
 import { isLocale } from "@/i18n/routing";
-import { getPublicCollection } from "@/lib/data/collections";
 import { isAlbumCollection, withAlbumCover } from "@/lib/catalogue/singles";
+import { getPublicCollection } from "@/lib/data/collections";
 import { coverShareUrl } from "@/lib/media";
 import { DEFAULT_SHARE_IMAGE_PATH } from "@/lib/page-metadata";
 import { pageAlternates } from "@/lib/site-paths";
@@ -66,13 +66,16 @@ export default async function CollectionPage({ params }: Props) {
     getSiteSettings(),
   ]);
   const url = absoluteUrl(settings.siteUrl, localePath(locale, `/collections/${collection.slug}`));
+  const album = isAlbumCollection(collection.slug);
+  const tracks = album
+    ? withAlbumCover(collection.coverKey, collection.songs).map((item) => ({ ...item, albumTitle: collection.title }))
+    : collection.songs;
 
   return (
     <div className="container-page flex flex-col gap-8 pb-14 pt-6 lg:gap-12 lg:pt-10">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
-  const queued = album ? tracks.map((item) => ({ ...item, albumTitle: collection.title })) : tracks;
           __html: jsonLdString(
             breadcrumbJsonLd([
               { name: song("home"), url: absoluteUrl(settings.siteUrl, localePath(locale, "/")) },
@@ -96,7 +99,11 @@ export default async function CollectionPage({ params }: Props) {
         <div className="flex min-w-0 flex-col gap-3">
           <p className="type-small text-soft">{t("label")}</p>
           <h1 className="type-h1">{collection.title}</h1>
-          <p className="type-lead text-soft">{t("songCount", { count: collection.songs.length })}</p>
+          {album ? null : (
+            <p className="type-lead text-soft" data-testid="collection-song-count">
+              {t("songCount", { count: collection.songs.length })}
+            </p>
+          )}
           {collection.description ? (
             <p className="measure whitespace-pre-line text-lg leading-relaxed text-ink">{collection.description}</p>
           ) : null}
@@ -116,18 +123,18 @@ export default async function CollectionPage({ params }: Props) {
           {t("songsHeading")}
         </h2>
         <ol className="flex flex-col gap-1" data-testid="collection-songs">
-          {collection.songs.map((item, index) => (
+          {tracks.map((item, index) => (
             <li key={item.id} className="flex items-center gap-3">
               <span className="type-numbers w-7 shrink-0 text-right text-soft" aria-hidden="true">
                 {index + 1}
               </span>
               <div className="min-w-0 flex-1">
-                <PlayableSongRow song={item} songs={collection.songs} locale={locale} />
+                <PlayableSongRow song={item} songs={tracks} locale={locale} />
               </div>
-          {queued.map((item, index) => (
-            <li key={item.id} className="flex items-center gap-3">
-              <span className="type-numbers w-7 shrink-0 text-right text-soft" aria-hidden="true">
-                {index + 1}
-              </span>
-              <div className="min-w-0 flex-1">
-                <PlayableSongRow song={item} songs={queued} locale={locale} />
+            </li>
+          ))}
+        </ol>
+      </section>
+    </div>
+  );
+}

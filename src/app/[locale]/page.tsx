@@ -130,6 +130,17 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
         </section>
       ) : null}
 
+      {albums.length > 0 ? (
+        <section aria-labelledby="albums-title" className="container-page pb-16 lg:pb-24" data-testid="home-albums">
+          <SectionHeader id="albums-title" title={t("albumsTitle")} />
+          <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3">
+            {albums.map((album) => (
+              <AlbumCard key={album.slug} slug={album.slug} title={album.title} coverKey={album.coverKey} />
+            ))}
+          </div>
+        </section>
+      ) : null}
+
       {popular.length > 0 ? (
         <section aria-labelledby="popular-title" className="container-page pb-16 lg:pb-24" data-testid="home-popular">
           <SectionHeader id="popular-title" title={t("popularTitle")} />

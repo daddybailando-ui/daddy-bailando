@@ -15,11 +15,11 @@ import { useTranslations } from "next-intl";
 import { Spinner } from "@/components/ui/Button";
 import { iconSwapVariants, playerBarVariants } from "@/lib/motion";
 import { Cover } from "@/components/ui/Cover";
-import { Link } from "@/i18n/navigation";
 import { cn } from "@/lib/cn";
 import { formatDuration } from "@/lib/money";
 import { nextIndex } from "@/lib/player/queue";
 import { playerActions, type PlayerSnapshot } from "@/lib/player/store";
+import type { SongSummary } from "@/lib/types";
 import { PreviewUpsell } from "./PreviewUpsell";
 import { usePlayer, usePlayerPosition } from "./usePlayer";
 
@@ -192,6 +192,8 @@ export function MiniBar({ onOpen }: { onOpen: (opener: HTMLElement) => void }) {
           className={cn(iconClass, "hidden lg:flex")}
           aria-label={t("queue")}
           onClick={(event) => onOpen(event.currentTarget)}
+        >
+          <ListMusic className="size-5" strokeWidth={1.5} aria-hidden="true" />
         </button>
       </div>
       <p className="sr-only" aria-live="polite">

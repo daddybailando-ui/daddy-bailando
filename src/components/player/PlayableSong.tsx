@@ -7,13 +7,13 @@ import { Reveal } from "@/components/motion/Reveal";
 import { SongCard, SongRow, type SongLabels } from "@/components/ui/Song";
 import { useToast } from "@/components/ui/Toast";
 import { playerActions, type PlaySource } from "@/lib/player/store";
-import type { SongSummary } from "@/lib/types";
+import type { QueuedSong } from "@/lib/types";
 import { usePlayer } from "./usePlayer";
 
 type PlayableProps = {
-  song: SongSummary;
+  song: QueuedSong;
   /** When set, playing this song queues the whole list in order (FR-PLAY-05). */
-  songs?: ReadonlyArray<SongSummary>;
+  songs?: ReadonlyArray<QueuedSong>;
   locale: string;
   source?: PlaySource;
   priority?: boolean;

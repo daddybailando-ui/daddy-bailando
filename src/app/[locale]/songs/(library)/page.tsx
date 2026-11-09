@@ -10,7 +10,7 @@ import { SongGridSkeleton } from "@/components/library/SongGridSkeleton";
 import { pageMetadata } from "@/lib/page-metadata";
 import { absoluteUrl, breadcrumbJsonLd, jsonLdString, localePath } from "@/lib/seo";
 import { getSiteSettings } from "@/lib/settings";
-import { searchSongs, getLibraryFacets } from "@/lib/data/songs-public";
+import { searchAlbums, searchSongs, getLibraryFacets } from "@/lib/data/songs-public";
 import { PAGE_SIZE, activeFilterCount, parseLibraryQuery, toQueryString, type LibraryQuery } from "@/lib/library/params";
 
 type Props = {
@@ -42,11 +42,12 @@ export default async function SongsPage({ params, searchParams }: Props) {
   const { locale } = await params;
   setRequestLocale(locale);
   const query = parseLibraryQuery(await searchParams);
-  const [t, all, facets, settings] = await Promise.all([
+  const [t, all, facets, settings, albums] = await Promise.all([
     getTranslations("library"),
     getTranslations(),
     getLibraryFacets(),
     getSiteSettings(),
+    searchAlbums(),
   ]);
   const breadcrumb = breadcrumbJsonLd([
     { name: all("song.home"), url: absoluteUrl(settings.siteUrl, localePath(locale, "/")) },
@@ -63,6 +64,19 @@ export default async function SongsPage({ params, searchParams }: Props) {
         </header>
 
         <LibraryControls facets={facets} />
+
+        {albums.length > 0 ? (
+          <section aria-labelledby="library-albums" className="flex flex-col gap-4" data-testid="library-albums">
+            <h2 id="library-albums" className="type-h2">
+              {t("albumsTitle")}
+            </h2>
+            <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-4">
+              {albums.map((album) => (
+                <AlbumCard key={album.slug} slug={album.slug} title={album.title} coverKey={album.coverKey} />
+              ))}
+            </div>
+          </section>
+        ) : null}
 
         <div className="grid gap-8 lg:grid-cols-[260px_minmax(0,1fr)]">
           <LibrarySidebar facets={facets} />
