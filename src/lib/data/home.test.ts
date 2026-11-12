@@ -56,6 +56,13 @@ describe("home data in the database (FR-HOME-05 to FR-HOME-09)", () => {
     expect(latest.map((song) => song.slug)).toEqual(["newest", "middle", "old-one"]);
   });
 
+  it("keeps album tracks out of the singles list (FR-HOME-08)", async () => {
+    await db.update(songs).set({ catalogueRole: "album_track" }).where(eq(songs.slug, "old-one"));
+    const latest = await latestSongsDb(db, 6, true);
+    expect(latest.map((song) => song.slug)).toEqual(["newest", "middle"]);
+    await db.update(songs).set({ catalogueRole: "single" }).where(eq(songs.slug, "old-one"));
+  });
+
   it("limits the latest list to the count asked for", async () => {
     expect(await latestSongsDb(db, 2)).toHaveLength(2);
   });

@@ -1,4 +1,4 @@
-import { sql, type SQL } from "drizzle-orm";
+import { eq, type SQL } from "drizzle-orm";
 import { songs } from "@/lib/db/schema";
 
 /** Songs that are not on an album live in this collection (decision 65). It is not shown as an album. */
@@ -10,25 +10,12 @@ export function isAlbumCollection(slug: string): boolean {
 }
 
 /**
- * A song may appear in the singles lists when it is not only an album track.
- * A recording that is both a single and an album track stays one row and appears once, as the single.
+ * Public lists (the song grid, home lists and search) show a row only when it is stored as a single.
+ * A recording that is also on an album stays one row and appears once, as the single, with its own cover.
+ * An album track stays off those lists even when "all versions" is on. Album pages read the collection, not this flag.
  */
 export function singlesCatalogueCondition(): SQL {
-  const songId = sql`${songs.id}`;
-  return sql`not (
-    exists (
-      select 1 from collection_songs album_track
-      join collections album on album.id = album_track.collection_id
-      where album_track.song_id = ${songId}
-        and album.slug <> ${SINGLES_COLLECTION_SLUG}
-    )
-    and not exists (
-      select 1 from collection_songs single_track
-      join collections single_collection on single_collection.id = single_track.collection_id
-      where single_track.song_id = ${songId}
-        and single_collection.slug = ${SINGLES_COLLECTION_SLUG}
-    )
-  )`;
+  return eq(songs.catalogueRole, "single");
 }
 
 /** Album pages show the album cover on every track. The stored cover and the audio file are unchanged. */

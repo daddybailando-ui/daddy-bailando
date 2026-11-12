@@ -160,6 +160,7 @@ describe("library search in the database (FR-LIB-02, 03, 04, 09)", () => {
       .update(songs)
       .set({ parentSongId: parent ?? null, versionLabel: "Extended" })
       .where(eq(songs.slug, "island-reggae-extended"));
+    await db.update(songs).set({ catalogueRole: "album_track" }).where(eq(songs.slug, "hidden-track"));
     // Noche Latina has the most plays; Disco Fever has fewer; Island Reggae has none.
     popularId = bySlug.get("noche-latina") ?? "";
     hiddenId = bySlug.get("hidden-track") ?? "";
@@ -191,6 +192,7 @@ describe("library search in the database (FR-LIB-02, 03, 04, 09)", () => {
     expect(result.songs.find((song) => song.slug === "island-reggae")?.versionCount).toBe(2);
     const all = await searchSongsDb(db, query({ allVersions: true }), page);
     expect(all.total).toBe(4);
+    expect(all.songs.map((song) => song.slug)).not.toContain("hidden-track");
   });
 
   it("finds songs by title, style and lyrics, and survives typos", async () => {

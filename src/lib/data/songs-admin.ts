@@ -73,6 +73,17 @@ async function replaceChildren(db: Db, songId: string, input: SongInput): Promis
   }
 }
 
+/** A version follows its parent. A new song with no parent is a single until it is filed as an album track. */
+async function roleForParent(db: Db, parentSongId: string | null): Promise<"single" | "album_track" | null> {
+  if (!parentSongId) return null;
+  const [parent] = await db
+    .select({ catalogueRole: songs.catalogueRole })
+    .from(songs)
+    .where(eq(songs.id, parentSongId))
+    .limit(1);
+  return parent?.catalogueRole === "album_track" ? "album_track" : "single";
+}
+
 function rowValues(input: SongInput) {
   return {
     title: input.title,
@@ -102,11 +113,18 @@ function rowValues(input: SongInput) {
 /** Creates a song. Always starts as a draft; publishing goes through setStatus so the rules apply. */
 export async function createSong(db: Db, actor: Actor, input: SongInput): Promise<SongRow> {
   const slug = await uniqueSlug(db, slugify([input.title, input.versionLabel].filter(Boolean).join(" ")));
+  const catalogueRole = (await roleForParent(db, input.parentSongId ?? null)) ?? "single";
   const created = await db.transaction(async (tx) => {
     const catalogueNumber = await nextCatalogueNumber(tx as unknown as Db);
     const [row] = await tx
       .insert(songs)
-      .values({ ...rowValues(input), slug, catalogueId: formatCatalogueId(catalogueNumber), status: "draft" })
+      .values({
+        ...rowValues(input),
+        slug,
+        catalogueId: formatCatalogueId(catalogueNumber),
+        status: "draft",
+        catalogueRole,
+      })
       .returning();
     if (!row) throw new Error("Song insert failed");
     await replaceChildren(tx as unknown as Db, row.id, input);
@@ -121,8 +139,12 @@ export async function createSong(db: Db, actor: Actor, input: SongInput): Promis
 export async function updateSong(db: Db, actor: Actor, id: string, input: SongInput): Promise<SongRow> {
   const [current] = await db.select().from(songs).where(eq(songs.id, id)).limit(1);
   if (!current) throw new Error("Song not found");
+  const versionRole = await roleForParent(db, input.parentSongId ?? null);
   await db.transaction(async (tx) => {
-    await tx.update(songs).set(rowValues(input)).where(eq(songs.id, id));
+    await tx
+      .update(songs)
+      .set(versionRole ? { ...rowValues(input), catalogueRole: versionRole } : rowValues(input))
+      .where(eq(songs.id, id));
     await replaceChildren(tx as unknown as Db, id, input);
   });
   await writeAudit(db, actor, "song.update", id, { title: input.title });

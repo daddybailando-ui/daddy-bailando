@@ -38,6 +38,7 @@ function textCondition(q: string): { where: SQL; rank: SQL } | null {
 function conditions(query: LibraryQuery): { where: SQL; rank: SQL | null } {
   const parts: SQL[] = [eq(songs.status, "published")];
 
+  // Versions of a single stay singles. Album tracks stay out of this list even when all versions is on.
   if (!query.allVersions) parts.push(sql`${songs.parentSongId} is null`);
 
   const text = textCondition(query.q);
@@ -62,7 +63,7 @@ function conditions(query: LibraryQuery): { where: SQL; rank: SQL | null } {
     if (either) parts.push(either);
   }
 
-  // Album tracks stay out of this list. An album in the address does not pour its tracks in.
+  // The stored role decides the list. An album address does not pour its tracks in.
   parts.push(singlesCatalogueCondition());
   if (query.collection === SINGLES_COLLECTION_SLUG) {
     parts.push(

@@ -32,6 +32,8 @@ const tsvector = customType<{ data: string }>({
 });
 
 export const songStatus = pgEnum("song_status", ["draft", "scheduled", "published"]);
+/** A single belongs on the public lists. An album track belongs on its album page (FR-LIB-01, FR-HOME-08). */
+export const catalogueRoleKind = pgEnum("catalogue_role", ["single", "album_track"]);
 export const endingType = pgEnum("ending_type", ["fade", "cold"]);
 export const orderStatus = pgEnum("order_status", [
   "created",
@@ -94,6 +96,8 @@ export const songs = pgTable(
     parentSongId: uuid("parent_song_id").references((): AnyPgColumn => songs.id, {
       onDelete: "set null",
     }),
+    /** Public lists show singles. Album tracks stay on the album page, including when all versions is on. */
+    catalogueRole: catalogueRoleKind("catalogue_role").default("single").notNull(),
     /** Postgres full-text vector over title (A), style (B) and lyrics (C). */
     searchVector: tsvector("search_vector").generatedAlwaysAs(
       sql`setweight(to_tsvector('simple', coalesce(title, '')), 'A') || setweight(to_tsvector('simple', coalesce(style, '')), 'B') || setweight(to_tsvector('simple', coalesce(lyrics, '')), 'C')`,
