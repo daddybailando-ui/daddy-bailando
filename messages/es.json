@@ -888,6 +888,7 @@
     "sentTitle": "Revisa tu correo",
     "sentText": "Enviamos un enlace de acceso a {email}. Ábrelo en este dispositivo.",
     "failed": "No pudimos iniciar tu sesión. Inténtalo de nuevo.",
+    "rateLimit": "Se enviaron demasiados correos de acceso, así que este no se entregó. Espera cerca de una hora y pide un enlace nuevo desde el mismo sitio.",
     "callbackError": "Ese enlace de acceso no funcionó o ha caducado. Inténtalo de nuevo.",
     "unavailable": "El inicio de sesión aún no está activado. Puedes seguir explorando y comprando canciones.",
     "privacyNote": "Solo guardamos tu nombre, tu correo y tu foto. Nunca pedimos una contraseña."

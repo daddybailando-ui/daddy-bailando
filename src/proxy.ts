@@ -1,7 +1,10 @@
 import createMiddleware from "next-intl/middleware";
-import type { NextRequest } from "next/server";
+import { NextResponse, type NextRequest } from "next/server";
 import { routing } from "./i18n/routing";
 import { updateSession } from "./lib/supabase/session";
+
+/** Supabase email links use this shape. A link that opens the site root still reaches the callback. */
+const AUTH_CODE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 const intlMiddleware = createMiddleware(routing);
 
@@ -10,6 +13,13 @@ const ACCOUNT_PAGE = /^(?:\/(?:de|es|fr))?\/(?:account|signin|stations)(?:\/|$)/
 
 export default async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
+  const code = request.nextUrl.searchParams.get("code");
+  if (code && AUTH_CODE.test(code) && !pathname.startsWith("/auth/")) {
+    const url = request.nextUrl.clone();
+    url.pathname = "/auth/callback";
+    if (!url.searchParams.has("next")) url.searchParams.set("next", pathname);
+    return NextResponse.redirect(url);
+  }
   // Admin and auth callbacks are not localized: refresh the Supabase session and keep them out of search.
   if (pathname === "/admin" || pathname.startsWith("/admin/") || pathname.startsWith("/auth/")) {
     const response = await updateSession(request);

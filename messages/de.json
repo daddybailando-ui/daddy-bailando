@@ -888,6 +888,7 @@
     "sentTitle": "Schau in dein Postfach",
     "sentText": "Wir haben einen Anmelde-Link an {email} geschickt. Öffne ihn auf diesem Gerät.",
     "failed": "Die Anmeldung hat nicht geklappt. Bitte versuche es noch einmal.",
+    "rateLimit": "Es wurden zu viele Anmelde-E-Mails gesendet, deshalb ist diese nicht angekommen. Warte etwa eine Stunde und fordere den Link dann erneut auf derselben Seite an.",
     "callbackError": "Dieser Anmelde-Link hat nicht funktioniert oder ist abgelaufen. Bitte versuche es noch einmal.",
     "unavailable": "Die Anmeldung ist noch nicht freigeschaltet. Du kannst trotzdem Songs ansehen und kaufen.",
     "privacyNote": "Wir speichern nur deinen Namen, deine E-Mail-Adresse und dein Bild. Ein Passwort verlangen wir nie."

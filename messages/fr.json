@@ -888,6 +888,7 @@
     "sentTitle": "Vérifiez votre messagerie",
     "sentText": "Nous avons envoyé un lien de connexion à {email}. Ouvrez-le sur cet appareil.",
     "failed": "Nous n'avons pas pu vous connecter. Veuillez réessayer.",
+    "rateLimit": "Trop d'e-mails de connexion ont été envoyés, donc celui-ci n'est pas parti. Attendez environ une heure, puis demandez un nouveau lien depuis le même site.",
     "callbackError": "Ce lien de connexion n'a pas fonctionné ou a expiré. Veuillez réessayer.",
     "unavailable": "La connexion n'est pas encore activée. Vous pouvez toujours parcourir et acheter des chansons.",
     "privacyNote": "Nous ne conservons que votre nom, votre adresse e-mail et votre photo. Nous ne demandons jamais de mot de passe."

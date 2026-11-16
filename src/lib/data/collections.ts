@@ -46,13 +46,13 @@ function sampleCollection(): PublicCollection {
   };
 }
 
-/** The collection's own cover when set, else the cover of its first song that has one. */
-export function collectionCover(
-  coverKey: string | null,
-  songList: ReadonlyArray<Pick<SongSummary, "coverKey">>,
-): string | null {
-  if (coverKey && COVER_KEY.test(coverKey)) return coverKey;
-  return songList.find((song) => song.coverKey)?.coverKey ?? null;
+/**
+ * The album's own cover (FR-ADM-07). A missing cover stays empty, so another album's
+ * artwork is not borrowed. The page then shows the generated title card (decision 48).
+ */
+export function collectionCover(coverKey: string | null): string | null {
+  if (!coverKey || !COVER_KEY.test(coverKey)) return null;
+  return coverKey;
 }
 
 /** Published, released songs of a collection in the order set in the admin (FR-ADM-07). */
@@ -71,7 +71,7 @@ export async function getCollectionDb(db: Db, slug: string): Promise<PublicColle
     slug: row.slug,
     title: row.title,
     description: row.description,
-    coverKey: collectionCover(row.coverKey, songList),
+    coverKey: collectionCover(row.coverKey),
     songs: songList,
   };
 }
@@ -89,13 +89,13 @@ export type PublicAlbum = { slug: string; title: string; coverKey: string | null
 
 const SONG_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-type AlbumRow = { slug: string; title: string; cover_key: string | null; song_cover: string | null };
+type AlbumRow = { slug: string; title: string; cover_key: string | null };
 
 function toAlbum(row: AlbumRow): PublicAlbum {
   return {
     slug: row.slug,
     title: row.title,
-    coverKey: collectionCover(row.cover_key, [{ coverKey: row.song_cover }]),
+    coverKey: collectionCover(row.cover_key),
   };
 }
 
@@ -117,14 +117,7 @@ export async function listAlbumsDb(db: Db, q = ""): Promise<PublicAlbum[]> {
     : sql``;
   const rows = await queryRows<AlbumRow>(
     db,
-    sql`select c.slug, c.title, c.cover_key,
-      (
-        select s.cover_key from collection_songs cs
-        join songs s on s.id = cs.song_id
-        where cs.collection_id = c.id and s.status = 'published' and s.cover_key is not null
-        order by cs.position
-        limit 1
-      ) as song_cover
+    sql`select c.slug, c.title, c.cover_key
       from collections c
       where c.slug <> ${SINGLES_COLLECTION_SLUG}
         and exists (
@@ -143,14 +136,7 @@ export async function albumsForSongDb(db: Db, songId: string): Promise<PublicAlb
   if (!SONG_ID.test(songId)) return [];
   const rows = await queryRows<AlbumRow>(
     db,
-    sql`select c.slug, c.title, c.cover_key,
-      (
-        select s.cover_key from collection_songs cs
-        join songs s on s.id = cs.song_id
-        where cs.collection_id = c.id and s.status = 'published' and s.cover_key is not null
-        order by cs.position
-        limit 1
-      ) as song_cover
+    sql`select c.slug, c.title, c.cover_key
       from collections c
       join collection_songs member on member.collection_id = c.id
       where member.song_id = ${songId}

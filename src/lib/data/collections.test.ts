@@ -52,7 +52,7 @@ describe("collections (FR-ADM-07)", () => {
 
     const page = await getCollectionDb(db, "caribbean-sunrise");
     expect(page?.songs.map((song) => song.title)).toEqual(["Bravo", "Alpha"]);
-    expect(page?.coverKey).toBe("covers/bravo");
+    expect(page?.coverKey).toBeNull();
     expect(collectionOmitsSongCount("Caribbean Sunrise Hits 1")).toBe(true);
 
     const rows = await listAdminCollections(db);
@@ -60,7 +60,7 @@ describe("collections (FR-ADM-07)", () => {
   });
 
   it("takes the cover from a song in the collection, never from the request", async () => {
-    const song = await makeSong(db, "Delta", true, "covers/delta");
+    const song = await makeSong(db, "Delta", true, "covers/11111111-1111-4111-8111-111111111111");
     const outsider = await makeSong(db, "Echo", true, "covers/echo");
     const created = await createCollection(db, actor, { title: "Cover Rules" });
 
@@ -77,7 +77,7 @@ describe("collections (FR-ADM-07)", () => {
       songIds: [song.id],
       coverSongId: song.id,
     });
-    expect((await getCollectionDb(db, "cover-rules"))?.coverKey).toBe("covers/delta");
+    expect((await getCollectionDb(db, "cover-rules"))?.coverKey).toBe("covers/11111111-1111-4111-8111-111111111111");
   });
 
   it("rejects unknown songs, makes unique addresses and deletes without touching songs", async () => {

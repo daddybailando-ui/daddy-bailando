@@ -13,3 +13,4 @@ test-results
 worker/node_modules
 worker/dist
 .lighthouseci
+.env*

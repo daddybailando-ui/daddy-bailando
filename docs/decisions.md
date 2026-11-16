@@ -86,6 +86,8 @@
 
 68. The Supabase pooler on port 5432 (session mode) allows 15 clients. `next build` was filling that limit and pages then waited until the static page timeout, so the production deploy never finished. `getDb` sends that pooler address to port 6543 (transaction mode), which is the pooled connection from decision 1. Two queries must not share one transaction-mode connection, or the pooler never answers, so the pool sends one query at a time. A build uses one connection per worker, and a query that cannot get a connection fails after 20 seconds instead of holding the page. Public pages stay static (PRD section 6, decision 40). The direct migrate URL is not changed.
 
+73. An album does not borrow another album's cover (owner, 2026-11-15, FR-ADM-07). Decision 53 let a collection with no cover of its own show the first song that had one. Power Hits Volume 2 has no artwork, and the first published track on it was Amore Mio, whose picture is the Caribbean Sunrise cover, so Volume 2 looked like a second Caribbean Sunrise. A collection now shows only the cover stored on the collection. When that is empty, the album card and the album page use the generated title card (decision 48). A song keeps its own cover on its row and on its song page.
+
 ## Open items that block content, not code
 
 - Carl: lyrics credit per song, final prices and plans, PayPal account for sales, support button, partner stations, first 20 songs, portrait or character, missing platform links, seller address and VAT id, download expiry/limit confirmation (defaults 7 days / 5 downloads).

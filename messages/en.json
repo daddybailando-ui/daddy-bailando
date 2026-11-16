@@ -915,6 +915,7 @@
     "sentTitle": "Check your email",
     "sentText": "We sent a sign-in link to {email}. Open it on this device.",
     "failed": "We could not sign you in. Please try again.",
+    "rateLimit": "Too many sign-in emails were sent, so this one was not delivered. Wait about an hour, then request a new link from the same site.",
     "callbackError": "That sign-in link did not work or has expired. Please try again.",
     "unavailable": "Sign-in is not switched on yet. You can still browse and buy songs.",
     "privacyNote": "We keep only your name, email address and picture. We never ask for a password."

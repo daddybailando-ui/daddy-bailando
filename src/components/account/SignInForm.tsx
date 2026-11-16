@@ -8,6 +8,12 @@ import { SuccessCheck } from "@/components/ui/Misc";
 import { createSupabaseBrowserClient } from "@/lib/supabase/browser";
 
 type Status = "idle" | "google" | "sending" | "sent" | "error";
+type Failure = "rate" | "generic";
+
+function failureOf(error: { message?: string; code?: string } | null): Failure {
+  const detail = `${error?.code ?? ""} ${error?.message ?? ""}`.toLowerCase();
+  return detail.includes("rate limit") || detail.includes("over_email_send_rate_limit") ? "rate" : "generic";
+}
 
 /**
  * Listener sign-in: Google or an email link, no passwords (FR-ACC-01). `next` is a same-site path
@@ -28,6 +34,7 @@ export function SignInForm({
   const [email, setEmail] = useState("");
   const [emailError, setEmailError] = useState<string | undefined>();
   const [status, setStatus] = useState<Status>("idle");
+  const [failure, setFailure] = useState<Failure>("generic");
 
   const redirectTo = () => `${window.location.origin}/auth/callback?next=${encodeURIComponent(next)}`;
 
@@ -57,7 +64,12 @@ export function SignInForm({
     try {
       const supabase = createSupabaseBrowserClient();
       const { error } = await supabase.auth.signInWithOtp({ email: address, options: { emailRedirectTo: redirectTo() } });
-      setStatus(error ? "error" : "sent");
+      if (error) {
+        setFailure(failureOf(error));
+        setStatus("error");
+      } else {
+        setStatus("sent");
+      }
     } catch {
       setStatus("error");
     }
@@ -113,7 +125,7 @@ export function SignInForm({
 
       {status === "error" ? (
         <p role="alert" className="type-small text-error">
-          {t("failed")}
+          {failure === "rate" ? t("rateLimit") : t("failed")}
         </p>
       ) : null}
     </div>
