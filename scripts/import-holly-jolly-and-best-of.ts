@@ -5,6 +5,7 @@ import { promisify } from "node:util";
 import { HeadObjectCommand, S3Client } from "@aws-sdk/client-s3";
 import { and, eq, inArray, sql } from "drizzle-orm";
 import { genreFromAudioTag, titleFromAudioFileName } from "../src/lib/catalogue/audio-genre";
+import { catalogueCredits } from "../src/lib/catalogue/credits";
 import { createSong, queueProcessing, setStatus } from "../src/lib/data/songs-admin";
 import { slugify } from "../src/lib/data/slug";
 import { requireDb } from "../src/lib/db/client";
@@ -279,12 +280,7 @@ for (const album of albums) {
           formats: ["m4a", "mp3"],
           releaseAt: /^\d{4}$/.test(file.tags.year) ? `${file.tags.year}-01-01T00:00:00.000Z` : "",
           rightsHolder: file.tags.label || "Carl Bausch Music",
-          credits: [
-            file.tags.artist ? { role: "Artist", name: file.tags.artist } : { role: "Artist", name: "Daddy Bailando" },
-            file.tags.composer ? { role: "Music and production", name: file.tags.composer } : null,
-            file.tags.lyric ? { role: "Lyrics", name: file.tags.lyric } : null,
-            file.tags.producer ? { role: "Producer", name: file.tags.producer } : null,
-          ].filter((credit): credit is { role: string; name: string } => Boolean(credit)),
+          credits: catalogueCredits({ lyric: file.tags.lyric }),
         }),
       );
       songId = created.id;

@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { isKarlHeinzMohr } from "@/lib/catalogue/credits";
 
 const optionalText = z
   .string()
@@ -62,7 +63,18 @@ export const songInputSchema = z.object({
         name: z.string().trim().min(1).max(120),
       }),
     )
-    .default([]),
+    .default([])
+    .superRefine((credits, context) => {
+      credits.forEach((credit, index) => {
+        if (isKarlHeinzMohr(credit.name) && credit.role.toLowerCase() !== "composer") {
+          context.addIssue({
+            code: "custom",
+            message: "Karl-Heinz Mohr may only be credited as Composer",
+            path: [index, "name"],
+          });
+        }
+      });
+    }),
   platformLinks: z
     .array(
       z.object({

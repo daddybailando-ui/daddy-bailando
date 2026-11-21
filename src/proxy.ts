@@ -9,7 +9,7 @@ const AUTH_CODE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}
 const intlMiddleware = createMiddleware(routing);
 
 /** Listener pages that depend on the sign-in state (with or without a language prefix). */
-const ACCOUNT_PAGE = /^(?:\/(?:de|es|fr))?\/(?:account|signin|stations)(?:\/|$)/;
+const ACCOUNT_PAGE = /^(?:\/(?:de|es|fr))?\/(?:account|signin|stations|reset-password)(?:\/|$)/;
 
 export default async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
@@ -20,7 +20,14 @@ export default async function proxy(request: NextRequest) {
     if (!url.searchParams.has("next")) url.searchParams.set("next", pathname);
     return NextResponse.redirect(url);
   }
-  // Admin and auth callbacks are not localized: refresh the Supabase session and keep them out of search.
+  // The sign-in return must be the first thing that reads the one-time code. Refreshing the
+  // session here can clear the cookie that code belongs to, and the link then looks expired.
+  if (pathname.startsWith("/auth/callback") || pathname.startsWith("/auth/confirm")) {
+    const response = NextResponse.next();
+    response.headers.set("X-Robots-Tag", "noindex, nofollow");
+    return response;
+  }
+  // Admin and the rest of auth are not localized: refresh the Supabase session and keep them out of search.
   if (pathname === "/admin" || pathname.startsWith("/admin/") || pathname.startsWith("/auth/")) {
     const response = await updateSession(request);
     response.headers.set("X-Robots-Tag", "noindex, nofollow");

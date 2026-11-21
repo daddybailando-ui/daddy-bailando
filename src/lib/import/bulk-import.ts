@@ -2,6 +2,7 @@ import { and, isNull, sql } from "drizzle-orm";
 import type { Db } from "@/lib/db/client";
 import { songs } from "@/lib/db/schema";
 import { createSong, queueProcessing, writeAudit, type Actor } from "@/lib/data/songs-admin";
+import { catalogueCredits, isKarlHeinzMohr } from "@/lib/catalogue/credits";
 import { songInputSchema, songFormats, type SongInput } from "@/lib/validation/song";
 import { parseCsv } from "./csv";
 

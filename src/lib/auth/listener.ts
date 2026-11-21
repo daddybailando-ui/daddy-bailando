@@ -27,6 +27,9 @@ export async function getListener(locale = "en"): Promise<AccountRow | null> {
   const supabase = await createSupabaseServerClient();
   const { data, error } = await supabase.auth.getUser();
   if (error || !data.user) return null;
+  // An unverified password signup has no session in practice. If one appears, it still cannot
+  // reach playlists, orders or the account page until the email code has been accepted.
+  if (data.user.email_confirmed_at === null) return null;
   const existing = await getAccountByAuthId(db, data.user.id);
   if (existing) return existing;
   const identity = identityFromUser(data.user);

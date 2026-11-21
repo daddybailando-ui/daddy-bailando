@@ -4,6 +4,7 @@ import path from "node:path";
 import { promisify } from "node:util";
 import { and, eq, inArray, sql } from "drizzle-orm";
 import { genreFromAudioTag } from "../src/lib/catalogue/audio-genre";
+import { catalogueCredits } from "../src/lib/catalogue/credits";
 import { createSong, queueProcessing, setStatus } from "../src/lib/data/songs-admin";
 import { slugify } from "../src/lib/data/slug";
 import { requireDb } from "../src/lib/db/client";

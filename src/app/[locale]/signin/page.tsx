@@ -4,13 +4,14 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { SignInForm } from "@/components/account/SignInForm";
 import { getPathname } from "@/i18n/navigation";
 import { isLocale } from "@/i18n/routing";
+import { emailOtpType, emailTokenHash } from "@/lib/auth/callback";
 import { getListener } from "@/lib/auth/listener";
 import { safeNextPath } from "@/lib/auth/next";
 import { supabaseConfigured } from "@/lib/supabase/server";
 
 type Props = {
   params: Promise<{ locale: string }>;
-  searchParams: Promise<{ error?: string; next?: string }>;
+  searchParams: Promise<{ error?: string; next?: string; token_hash?: string; type?: string }>;
 };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -36,6 +37,9 @@ export default async function SignInPage({ params, searchParams }: Props) {
   const [t, query] = await Promise.all([getTranslations("signin"), searchParams]);
   const configured = supabaseConfigured();
   const next = safeNextPath(query.next, getPathname({ href: "/account", locale }));
+  const tokenHash = emailTokenHash(query.token_hash ?? null);
+  const linkType = emailOtpType(query.type ?? null);
+  const confirm = tokenHash && linkType ? { tokenHash, type: linkType } : null;
 
   return (
     <div className="container-page section flex justify-center">
@@ -45,7 +49,7 @@ export default async function SignInPage({ params, searchParams }: Props) {
           <p className="text-soft">{t("intro")}</p>
         </header>
         {configured ? (
-          <SignInForm next={next} callbackFailed={query.error === "callback"} />
+          <SignInForm next={next} callbackFailed={query.error === "callback"} confirm={confirm} />
         ) : (
           <p role="status" className="text-soft" data-testid="signin-unavailable">
             {t("unavailable")}
