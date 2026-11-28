@@ -20,7 +20,7 @@ export type PublicCollection = {
   title: string;
   description: string | null;
   coverKey: string | null;
-  songs: SongSummary[];
+  songs: Array<SongSummary & { purchaseAvailable: boolean }>;
 };
 
 export const SAMPLE_COLLECTION_SLUG = "sample-collection";
@@ -42,7 +42,7 @@ function sampleCollection(): PublicCollection {
     title: "Sample collection",
     description: "Placeholder songs used while the site runs without a database.",
     coverKey: null,
-    songs: SAMPLE_SONGS.slice(0, 6),
+    songs: SAMPLE_SONGS.slice(0, 6).map((song) => ({ ...song, purchaseAvailable: false })),
   };
 }
 
@@ -60,19 +60,24 @@ export async function getCollectionDb(db: Db, slug: string): Promise<PublicColle
   const [row] = await db.select().from(collections).where(eq(collections.slug, slug)).limit(1);
   if (!row) return null;
   const rows = await db
-    .select(summaryColumns)
+    .select({ ...summaryColumns, masterKeys: songs.masterKeys })
     .from(collectionSongs)
     .innerJoin(songs, eq(songs.id, collectionSongs.songId))
     .where(and(eq(collectionSongs.collectionId, row.id), eq(songs.status, "published")))
     .orderBy(asc(collectionSongs.position), asc(songs.title));
-  const songList = rows.map(toSummary);
   return {
     id: row.id,
     slug: row.slug,
     title: row.title,
     description: row.description,
     coverKey: collectionCover(row.coverKey),
-    songs: songList,
+    songs: rows.map((row) => ({
+      ...toSummary(row),
+      purchaseAvailable:
+        row.priceCents > 0 &&
+        !row.upcoming &&
+        row.formats.some((format) => Boolean(row.masterKeys[format])),
+    })),
   };
 }
 

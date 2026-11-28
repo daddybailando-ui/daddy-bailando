@@ -55,13 +55,12 @@ export function CheckoutDialog({
   const [email, setEmail] = useState(accountEmail ?? "");
   const [consent, setConsent] = useState(false);
   const [errors, setErrors] = useState<Errors>({});
-  const [busy, setBusy] = useState<ProviderName | "default" | null>(null);
+  const [busy, setBusy] = useState<ProviderName | null>(null);
+  const [unavailable, setUnavailable] = useState(providers.length === 0);
 
   const totals = computeTotals(song.priceCents, vat.ratePercent, vat.includesVat);
-  // With no keys yet one button remains, so the flow can still be tried; the server then says "soon".
-  const buttons: ReadonlyArray<ProviderName | "default"> = providers.length > 0 ? providers : ["default"];
 
-  async function submit(provider: ProviderName | "default") {
+  async function submit(provider: ProviderName) {
     if (busy) return;
     const next: Errors = {};
     if (!EMAIL.test(email.trim())) next.email = t("emailError");
@@ -72,11 +71,10 @@ export function CheckoutDialog({
     setBusy(provider);
     trackEvent("buy_pressed", { song: song.catalogueId, format });
     const result = await startCheckout({
-      songId: song.id,
-      format,
+      items: [{ songId: song.id, format }],
       email: email.trim(),
       consent: true,
-      provider: provider === "default" ? undefined : provider,
+      provider,
       locale,
     });
     if (result.ok) {
@@ -94,20 +92,22 @@ export function CheckoutDialog({
       setErrors({ email: t("emailError") });
       return;
     }
+    if (result.reason === "unavailable") {
+      setUnavailable(true);
+      return;
+    }
     const message =
-      result.reason === "unavailable"
-        ? songT("checkoutSoon")
-        : result.reason === "limited"
-          ? t("limited")
-          : result.reason === "not_for_sale"
-            ? t("notForSale")
-            : songT("checkoutFailed");
+      result.reason === "limited"
+        ? t("limited")
+        : result.reason === "not_for_sale"
+          ? t("notForSale")
+          : songT("checkoutFailed");
     toast.show(message, "error");
   }
 
   function onSubmit(event: FormEvent) {
     event.preventDefault();
-    const first = buttons[0];
+    const first = providers[0];
     if (first) void submit(first);
   }
 
@@ -121,10 +121,20 @@ export function CheckoutDialog({
       description={t("description")}
       closeLabel={common("close")}
     >
-      <form onSubmit={onSubmit} noValidate className="flex flex-col gap-5" data-testid="checkout-form">
+      <form
+        onSubmit={onSubmit}
+        noValidate
+        className="flex flex-col gap-5"
+        data-testid="checkout-form"
+      >
         <div className="flex items-center gap-3">
           <span className="size-14 shrink-0 overflow-hidden rounded-input">
-            <Cover coverKey={song.coverKey} title={song.title} sizes="56px" className="rounded-input" />
+            <Cover
+              coverKey={song.coverKey}
+              title={song.title}
+              sizes="56px"
+              className="rounded-input"
+            />
           </span>
           <p className="min-w-0 text-soft">
             <span className="block truncate font-heading font-semibold text-ink">{song.title}</span>
@@ -149,76 +159,105 @@ export function CheckoutDialog({
           </FormField>
         ) : null}
 
-        <FormField label={t("email")} htmlFor={ids.email} hint={t("emailHint")} error={errors.email} required>
-          <Input
-            id={ids.email}
-            type="email"
-            name="email"
-            autoComplete="email"
-            inputMode="email"
-            value={email}
-            onChange={(event) => setEmail(event.target.value)}
-            readOnly={accountEmail !== null}
-            invalid={Boolean(errors.email)}
-            aria-describedby={errors.email ? `${ids.email}-error` : `${ids.email}-hint`}
-            disabled={busy !== null}
-            maxLength={254}
-          />
-        </FormField>
-
-        <div>
-          <Checkbox
-            id={ids.consent}
-            checked={consent}
-            onCheckedChange={setConsent}
-            invalid={Boolean(errors.consent)}
-            disabled={busy !== null}
-            label={t.rich("consent", {
-              terms: (chunks) => (
-                <Link href="/terms" target="_blank" className="underline underline-offset-4 hover:text-accent-hover">
-                  {chunks}
-                </Link>
-              ),
-            })}
-          />
-          {errors.consent ? (
-            <p role="alert" className="type-small text-error">
-              {errors.consent}
-            </p>
-          ) : null}
-        </div>
-
         <div className="flex items-baseline justify-between gap-3 border-t border-line pt-4">
           <span className="text-soft">{t("total")}</span>
           <span className="text-right">
             <PriceTag cents={totals.totalCents} locale={locale} className="text-xl" />
             <span className="type-small block text-soft">
-              {vat.includesVat ? t("vatIncluded", { rate: vat.ratePercent }) : t("vatAdded", { rate: vat.ratePercent })}
+              {vat.includesVat
+                ? t("vatIncluded", { rate: vat.ratePercent })
+                : t("vatAdded", { rate: vat.ratePercent })}
             </span>
           </span>
         </div>
 
-        <div className="flex flex-col gap-3">
-          {buttons.map((provider, index) => (
-            <Button
-              key={provider}
-              type={index === 0 ? "submit" : "button"}
-              variant={index === 0 ? "primary" : "secondary"}
-              size="lg"
-              loading={busy === provider}
-              disabled={busy !== null && busy !== provider}
-              onClick={index === 0 ? undefined : () => void submit(provider)}
-              className="w-full"
+        {unavailable ? (
+          <>
+            <p
+              role="status"
+              className="rounded-card border border-warning p-4 text-warning"
+              data-testid="checkout-unavailable"
             >
-              {provider === "stripe" ? t("payStripe") : provider === "paypal" ? t("payPaypal") : t("pay")}
+              {t("unavailable")}
+            </p>
+            <Button type="button" variant="secondary" onClick={onClose}>
+              {common("close")}
             </Button>
-          ))}
-        </div>
+          </>
+        ) : (
+          <>
+            <FormField
+              label={t("email")}
+              htmlFor={ids.email}
+              hint={t("emailHint")}
+              error={errors.email}
+              required
+            >
+              <Input
+                id={ids.email}
+                type="email"
+                name="email"
+                autoComplete="email"
+                inputMode="email"
+                value={email}
+                onChange={(event) => setEmail(event.target.value)}
+                readOnly={accountEmail !== null}
+                invalid={Boolean(errors.email)}
+                aria-describedby={errors.email ? `${ids.email}-error` : `${ids.email}-hint`}
+                disabled={busy !== null}
+                maxLength={254}
+              />
+            </FormField>
 
-        <p className="type-small flex items-start gap-2 text-soft">
-          <Lock className="mt-0.5 size-4 shrink-0" strokeWidth={1.5} aria-hidden="true" />
-          {t("secure")}
-        </p>
+            <div>
+              <Checkbox
+                id={ids.consent}
+                checked={consent}
+                onCheckedChange={setConsent}
+                invalid={Boolean(errors.consent)}
+                disabled={busy !== null}
+                label={t.rich("consent", {
+                  terms: (chunks) => (
+                    <Link
+                      href="/terms"
+                      target="_blank"
+                      className="underline underline-offset-4 hover:text-accent-hover"
+                    >
+                      {chunks}
+                    </Link>
+                  ),
+                })}
+              />
+              {errors.consent ? (
+                <p role="alert" className="type-small text-error">
+                  {errors.consent}
+                </p>
+              ) : null}
+            </div>
+
+            <div className="flex flex-col gap-3">
+              {providers.map((provider, index) => (
+                <Button
+                  key={provider}
+                  type={index === 0 ? "submit" : "button"}
+                  variant={index === 0 ? "primary" : "secondary"}
+                  size="lg"
+                  loading={busy === provider}
+                  disabled={busy !== null && busy !== provider}
+                  onClick={index === 0 ? undefined : () => void submit(provider)}
+                  className="w-full"
+                >
+                  {provider === "stripe" ? t("payStripe") : t("payPaypal")}
+                </Button>
+              ))}
+            </div>
+
+            <p className="type-small flex items-start gap-2 text-soft">
+              <Lock className="mt-0.5 size-4 shrink-0" strokeWidth={1.5} aria-hidden="true" />
+              {t("secure")}
+            </p>
+          </>
+        )}
       </form>
     </Dialog>
   );

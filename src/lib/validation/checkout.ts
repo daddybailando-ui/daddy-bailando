@@ -6,8 +6,20 @@ import { locales } from "@/i18n/routing";
  * user id and no file path here on purpose: the server decides all of those.
  */
 export const checkoutSchema = z.object({
-  songId: z.string().min(1).max(64),
-  format: z.enum(["m4a", "mp3", "wav"]),
+  items: z
+    .array(
+      z.object({
+        songId: z.string().min(1).max(64),
+        format: z.enum(["m4a", "mp3", "wav"]),
+      }),
+    )
+    .min(1)
+    .max(50)
+    .superRefine((items, context) => {
+      if (new Set(items.map((item) => item.songId)).size !== items.length) {
+        context.addIssue({ code: "custom", message: "A song can only appear once in a purchase", path: [] });
+      }
+    }),
   email: z
     .string()
     .trim()

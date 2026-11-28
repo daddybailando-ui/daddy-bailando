@@ -40,6 +40,10 @@ export function AuthDialog({
   // This component only exists in the browser (it loads after a click), so the screen can be asked at once.
   const [phone] = useState(() => window.matchMedia(PHONE_QUERY).matches);
   const next = `${window.location.pathname}${window.location.search}`;
+  const intro =
+    action.type === "buy-many"
+      ? t("intro.buy-many", { count: action.items.length })
+      : t(`intro.${action.type}`, { song: action.song.title });
 
   function change(value: boolean) {
     if (!value && !started.current) onAbandon();
@@ -94,7 +98,7 @@ export function AuthDialog({
               >
                 <RadixDialog.Title className="type-h3 pr-12">{t("title")}</RadixDialog.Title>
                 <RadixDialog.Description className="mt-2 text-soft">
-                  {t(`intro.${action.type}`, { song: action.song.title })}
+                  {intro}
                 </RadixDialog.Description>
                 <div className="mt-6">
                   <SignInForm

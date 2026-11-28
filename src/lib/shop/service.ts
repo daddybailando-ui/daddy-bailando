@@ -1,4 +1,4 @@
-import { and, eq, lte, or, isNull, sql } from "drizzle-orm";
+import { and, eq, inArray, lte, or, isNull, sql } from "drizzle-orm";
 import {
   applyPaymentEvent,
   attachProviderOrder,
@@ -19,8 +19,8 @@ import type { SiteSettings } from "@/lib/settings";
 import { computeTotals } from "./pricing";
 
 export type CheckoutRequest = {
-  songId: string;
-  format: string;
+  accountId: string;
+  items: ReadonlyArray<{ songId: string; format: string }>;
   email: string;
   locale: string;
 };
@@ -36,9 +36,9 @@ export function deliveryFrom(settings: Pick<SiteSettings, "downloadExpiryDays" |
 }
 
 /**
- * Starts a purchase (FR-SHOP-03). Everything that matters is decided here: the price and the file
- * come from the database, the browser only names the song and the format. The order is saved as
- * "created" and the visitor is sent to the provider's payment page.
+ * Starts a purchase (FR-SHOP-03). Everything that matters is decided here: prices and files come
+ * from the database, the browser only names songs and formats. The order is saved as "created"
+ * and the visitor is sent to the provider's payment page.
  */
 export async function startCheckout(
   db: Db,
@@ -46,8 +46,16 @@ export async function startCheckout(
   provider: PaymentProvider,
   settings: ShopSettings,
 ): Promise<CheckoutOutcome> {
-  if (!isUuid(request.songId)) return { ok: false, reason: "not_found" };
-  const [song] = await db
+  if (
+    request.items.length === 0 ||
+    request.items.length > 50 ||
+    new Set(request.items.map((item) => item.songId)).size !== request.items.length
+  ) {
+    return { ok: false, reason: "not_for_sale" };
+  }
+  if (request.items.some((item) => !isUuid(item.songId))) return { ok: false, reason: "not_found" };
+
+  const found = await db
     .select({
       id: songs.id,
       slug: songs.slug,
@@ -59,23 +67,43 @@ export async function startCheckout(
       releaseAt: songs.releaseAt,
     })
     .from(songs)
-    .where(and(eq(songs.id, request.songId), eq(songs.status, "published"), or(isNull(songs.releaseAt), lte(songs.releaseAt, sql`now()`))))
-    .limit(1);
-  if (!song) return { ok: false, reason: "not_found" };
-  // A song can only be sold in a format that is offered and whose file is ready (FR-SHOP-15).
-  if (!song.formats.includes(request.format) || !song.masterKeys[request.format] || song.priceCents <= 0) {
-    return { ok: false, reason: "not_for_sale" };
-  }
+    .where(
+      and(
+        inArray(songs.id, request.items.map((item) => item.songId)),
+        eq(songs.status, "published"),
+        or(isNull(songs.releaseAt), lte(songs.releaseAt, sql`now()`)),
+      ),
+    );
+  if (found.length !== request.items.length) return { ok: false, reason: "not_found" };
 
-  const totals = computeTotals(song.priceCents, settings.vatRatePercent, settings.pricesIncludeVat);
+  const songsById = new Map(found.map((song) => [song.id, song]));
+  const lines = request.items.map((item) => {
+    const song = songsById.get(item.songId);
+    if (!song) return null;
+    // A song can only be sold in a format that is offered and whose file is ready (FR-SHOP-15).
+    if (!song.formats.includes(item.format) || !song.masterKeys[item.format] || song.priceCents <= 0) return null;
+    return { song, format: item.format, totals: computeTotals(song.priceCents, settings.vatRatePercent, settings.pricesIncludeVat) };
+  });
+  if (lines.some((line) => line === null)) return { ok: false, reason: "not_for_sale" };
+  const validLines = lines.filter((line) => line !== null);
+  const totalCents = validLines.reduce((sum, line) => sum + line.totals.totalCents, 0);
+  const vatCents = validLines.reduce((sum, line) => sum + line.totals.vatCents, 0);
+  const firstSong = validLines[0]?.song;
+  if (!firstSong) return { ok: false, reason: "not_for_sale" };
+
+  const orderItems = validLines.map((line) => ({
+    songId: line.song.id,
+    format: line.format,
+    priceCents: line.totals.totalCents,
+  }));
   const { orderId, orderToken } = await createPendingOrder(db, {
     provider: provider.name,
     email: request.email,
     locale: request.locale,
-    songId: song.id,
-    format: request.format,
-    amountCents: totals.totalCents,
-    vatCents: totals.vatCents,
+    accountId: request.accountId,
+    items: orderItems,
+    amountCents: totalCents,
+    vatCents,
   });
 
   try {
@@ -83,12 +111,16 @@ export async function startCheckout(
       orderRef: orderId,
       email: request.email.trim().toLowerCase(),
       locale: request.locale,
-      lines: [{ title: song.title, format: request.format, amountCents: totals.totalCents }],
-      totalCents: totals.totalCents,
+      lines: validLines.map((line) => ({
+        title: line.song.title,
+        format: line.format,
+        amountCents: line.totals.totalCents,
+      })),
+      totalCents,
       currency: "EUR",
       successUrl: absoluteUrl(settings.siteUrl, localePath(request.locale, `/orders/${orderToken}`)),
-      // FR-SHOP-17: a cancelled payment returns to the song page with a clear message and no order.
-      cancelUrl: absoluteUrl(settings.siteUrl, localePath(request.locale, `/songs/${song.slug}?checkout=cancelled`)),
+      // FR-SHOP-17: a cancelled payment returns with a clear message and no paid order.
+      cancelUrl: absoluteUrl(settings.siteUrl, localePath(request.locale, `/songs/${firstSong.slug}?checkout=cancelled`)),
     });
     await attachProviderOrder(db, orderId, created.providerOrderId);
     return { ok: true, url: created.redirectUrl, orderId };

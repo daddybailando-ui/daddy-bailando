@@ -49,6 +49,30 @@ describe("pending sign-in action", () => {
     const raw = JSON.stringify({ savedAt: 1, action: { type: "buy", song, format: "exe" } });
     expect(parsePending(raw, 2)).toEqual({ type: "buy", song });
   });
+
+  it("restores multi-song purchases with their selected formats", () => {
+    const secondSong = { ...song, id: "2c0f4e9a-0000-4000-8000-000000000002", slug: "sunny-song", title: "Sunny Song" };
+    const items = [
+      { song, format: "m4a" },
+      { song: secondSong, format: "mp3" },
+    ];
+    const raw = JSON.stringify({ savedAt: 1000, action: { type: "buy-many", items } });
+
+    expect(parsePending(raw, 2000)).toEqual({ type: "buy-many", items });
+  });
+
+  it("preserves whether the pending multi-song action came from the cart", () => {
+    const raw = JSON.stringify({ savedAt: 1000, action: { type: "buy-many", items: [{ song, format: "m4a" }], source: "cart" } });
+    expect(parsePending(raw, 2000)).toEqual({ type: "buy-many", items: [{ song, format: "m4a" }], source: "cart" });
+  });
+
+  it("rejects duplicated songs and unsupported formats in multi-song purchases", () => {
+    const duplicated = [{ song, format: "m4a" }, { song, format: "mp3" }];
+    const unsupported = [{ song, format: "wav" }];
+
+    expect(parsePending(JSON.stringify({ savedAt: 1000, action: { type: "buy-many", items: duplicated } }), 2000)).toBeNull();
+    expect(parsePending(JSON.stringify({ savedAt: 1000, action: { type: "buy-many", items: unsupported } }), 2000)).toBeNull();
+  });
 });
 
 describe("return address after sign-in", () => {

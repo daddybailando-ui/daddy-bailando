@@ -48,7 +48,8 @@
     "searchShortcutWindows": "Ctrl K",
     "searchShortcutMac": "⌘ K",
     "account": "Account",
-    "accountMenu": "{name}, account menu"
+    "accountMenu": "{name}, account menu",
+    "cartCount": "{count, plural, =0 {Shopping cart, empty} one {Shopping cart, # item} other {Shopping cart, # items}}"
   },
   "menu": {
     "platforms": "Listen and follow",
@@ -107,6 +108,8 @@
     "addToQueue": "Add to queue",
     "playNext": "Play next",
     "buy": "Buy",
+    "addToCart": "Add to cart",
+    "addedToCart": "Added to your cart",
     "upcoming": "Coming soon",
     "versions": "{count} versions",
     "addedToQueue": "Added to the queue",
@@ -218,6 +221,8 @@
       "wav": "WAV (lossless)"
     },
     "buy": "Buy",
+    "addToCart": "Add to cart",
+    "addedToCart": "Added to your cart",
     "orderCd": "Order the CD",
     "cdHint": "A pressed CD, sent to your door.",
     "licence": "Licence this song",
@@ -329,7 +334,11 @@
   },
   "checkout": {
     "title": "Buy {title}",
-    "description": "Pay once and download the file. No account needed.",
+    "description": "Sign in, pay once and download your files.",
+    "cartTitle": "Your cart",
+    "cartDescription": "Choose a format for each song, then pay once for your selection.",
+    "formatForSong": "Format for {title}",
+    "removeItem": "Remove {title} from your cart",
     "format": "Format",
     "email": "Email address",
     "emailHint": "Your receipt and download link are sent here.",
@@ -343,6 +352,7 @@
     "payPaypal": "Pay with PayPal",
     "pay": "Continue to payment",
     "secure": "You pay on the payment provider's secure page. We never see your card details.",
+    "unavailable": "Payments are temporarily unavailable. Please try again later.",
     "redirecting": "Taking you to the payment page",
     "cancelled": "Payment cancelled. You have not been charged.",
     "failedNotice": "The payment did not go through. You have not been charged.",
@@ -967,6 +977,7 @@
     "nav": {
       "overview": "Overview",
       "orders": "Orders",
+      "downloads": "Downloads",
       "playlists": "Playlists"
     },
     "signedInAs": "Signed in as {email}",
@@ -994,6 +1005,19 @@
       "refunded": "Refunded",
       "disputed": "Under review"
     }
+  },
+  "accountDownloads": {
+    "metaTitle": "Your downloads",
+    "title": "Your downloads",
+    "intro": "Songs you have bought are ready to download here.",
+    "empty": "No purchased downloads yet.",
+    "browse": "Browse songs",
+    "download": "Download",
+    "downloadsLeft": "{count, plural, one {# download left} other {# downloads left}}",
+    "validUntil": "valid until {date}",
+    "linkEnded": "This link has ended. Open the order to get a new one.",
+    "downloadUnavailable": "The download is not ready yet. Open the order for details.",
+    "openOrder": "Open order"
   },
   "playlists": {
     "title": "Add “{song}” to a playlist",
@@ -1052,6 +1076,14 @@
     "metaDescriptionNoCount": "{title} by Daddy Bailando. Listen and buy the files.",
     "songCount": "{count, plural, one {# song} other {# songs}}",
     "songsHeading": "Songs in this collection",
+    "purchaseHint": "Select tracks to buy together, or buy all available tracks.",
+    "selectedTotal": "Selected total",
+    "buySelected": "Buy selected",
+    "buyAll": "Buy all",
+    "unavailableTracks": "{count, plural, one {# track is not available to buy and is marked below.} other {# tracks are not available to buy and are marked below.}}",
+    "unavailableTrack": "Not available to buy",
+    "selectTrack": "Select {title} to buy",
+    "formatForSong": "Format for {title}",
     "viewInLibrary": "Filter the song library by this collection"
   },
   "stations": {
@@ -1134,6 +1166,7 @@
     "intro": {
       "playlist": "Sign in to save “{song}” to a playlist.",
       "buy": "Sign in to buy “{song}”.",
+      "buy-many": "Sign in to buy {count, plural, one {# selected song} other {# selected songs}}.",
       "play": "Sign in to subscribe and hear full songs."
     },
     "note": "Your password stays with the sign-in service. Once you are signed in, we finish what you started.",
@@ -1141,6 +1174,7 @@
     "resumed": {
       "playlist": "You are signed in. Choose a playlist for {song}.",
       "buy": "You are signed in. Carry on to buy {song}.",
+      "buy-many": "You are signed in. Continue to buy {count, plural, one {# selected song} other {# selected songs}}.",
       "play": "You are signed in. Subscribe to hear the full song."
     }
   },

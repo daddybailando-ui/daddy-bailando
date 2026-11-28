@@ -9,65 +9,49 @@ async function clickUntil(page: Page, click: () => Promise<void>, done: () => Pr
 }
 
 test.describe("shop checkout (FR-SHOP)", () => {
-  test("Buy on a song page opens the checkout dialog", async ({ page, isMobile }) => {
-    test.skip(isMobile, "phones use the sticky bar; dialog is the same");
+  test("Buy on a song page requires sign-in", async ({ page, isMobile }) => {
+    test.skip(isMobile, "the song-page purchase control uses the same sign-in gate");
     await page.goto("/songs/sample-song-1");
     const buy = page.getByRole("region", { name: "Listen, buy and licence" }).getByRole("button", { name: "Buy" });
+    const dialog = page.getByRole("dialog", { name: "Sign in to continue" });
     await clickUntil(
       page,
       () => buy.click(),
-      () => expect(page.getByTestId("checkout-form")).toBeVisible({ timeout: 2000 }),
+      () => expect(dialog).toBeVisible({ timeout: 2000 }),
     );
-    await expect(page.getByRole("heading", { name: /Buy Sample Song 1/ })).toBeVisible();
-    await expect(page.getByLabel(/Email/i)).toBeVisible();
-    await expect(page.getByRole("button", { name: /Continue to payment|Pay with/i })).toBeVisible();
+    await expect(dialog.getByText("Sign in to buy “Sample Song 1”.")).toBeVisible();
   });
 
-  test("Buy on the featured card opens the same dialog", async ({ page }) => {
+  test("Buy on the featured card requires sign-in", async ({ page }) => {
     await page.goto("/");
     const card = page.locator("article[aria-labelledby='featured-title']");
     await expect(card.getByRole("button", { name: "Buy" })).toBeVisible({ timeout: 20_000 });
+    const dialog = page.getByRole("dialog", { name: "Sign in to continue" });
     await clickUntil(
       page,
       () => card.getByRole("button", { name: "Buy" }).click(),
-      () => expect(page.getByTestId("checkout-form")).toBeVisible({ timeout: 2000 }),
+      () => expect(dialog).toBeVisible({ timeout: 2000 }),
     );
-    await expect(page.getByRole("heading", { name: /Buy Sample Song 1/ })).toBeVisible();
+    await expect(dialog.getByText(/Sign in to buy/)).toBeVisible();
   });
 
-  test("requires a valid email and the consent box", async ({ page, isMobile }) => {
-    test.skip(isMobile, "same dialog as desktop");
-    await page.goto("/songs/sample-song-1");
-    const buy = page.getByRole("region", { name: "Listen, buy and licence" }).getByRole("button", { name: "Buy" });
-    await clickUntil(
-      page,
-      () => buy.click(),
-      () => expect(page.getByTestId("checkout-form")).toBeVisible({ timeout: 2000 }),
-    );
-    const form = page.getByTestId("checkout-form");
-    await form.getByRole("button", { name: /Continue to payment|Pay with/i }).click();
-    await expect(form.getByText("Enter a valid email address.")).toBeVisible();
-    await expect(form.getByText("Please confirm to continue.")).toBeVisible();
+  test("a multi-song cart requires sign-in and preserves the selection", async ({ page }) => {
+    await page.goto("/songs");
+    const addToCart = page.getByRole("button", { name: /^Add to cart:/ });
+    await expect(addToCart.first()).toBeVisible({ timeout: 20_000 });
+    await addToCart.nth(0).click();
+    await addToCart.nth(1).click();
 
-    await form.getByLabel(/Email/i).fill("buyer@example.com");
-    await form.getByRole("button", { name: /Continue to payment|Pay with/i }).click();
-    await expect(form.getByText("Please confirm to continue.")).toBeVisible();
-  });
+    const cartButton = page.getByRole("button", { name: "Shopping cart, 2 items" });
+    await expect(cartButton).toBeEnabled();
+    await cartButton.click();
 
-  test("sample mode shows that buying opens soon after a valid form", async ({ page, isMobile }) => {
-    test.skip(isMobile, "same dialog as desktop");
-    await page.goto("/songs/sample-song-1");
-    const buy = page.getByRole("region", { name: "Listen, buy and licence" }).getByRole("button", { name: "Buy" });
-    await clickUntil(
-      page,
-      () => buy.click(),
-      () => expect(page.getByTestId("checkout-form")).toBeVisible({ timeout: 2000 }),
-    );
-    const form = page.getByTestId("checkout-form");
-    await form.getByLabel(/Email/i).fill("buyer@example.com");
-    await form.locator('button[role="checkbox"]').click();
-    await form.getByRole("button", { name: /Continue to payment|Pay with/i }).click();
-    await expect(page.getByRole("status").filter({ hasText: "Buying opens soon" })).toBeVisible({ timeout: 10_000 });
+    const dialog = page.getByRole("dialog", { name: "Sign in to continue" });
+    await expect(dialog).toBeVisible({ timeout: 20_000 });
+    await expect(dialog.getByText("Sign in to buy 2 selected songs.")).toBeVisible();
+    await expect
+      .poll(() => page.evaluate(() => JSON.parse(window.localStorage.getItem("db.pendingAction") ?? "null")?.action))
+      .toMatchObject({ type: "buy-many", items: [{}, {}] });
   });
 
   test("cancelled payment returns to the song with a clear notice (FR-SHOP-17)", async ({ page }) => {

@@ -2,8 +2,7 @@ import type { ProviderName } from "@/lib/payments/types";
 import type { SongFormat } from "@/lib/types";
 
 export type CheckoutRequest = {
-  songId: string;
-  format: SongFormat;
+  items: ReadonlyArray<{ songId: string; format: SongFormat }>;
   email: string;
   consent: true;
   provider?: ProviderName;

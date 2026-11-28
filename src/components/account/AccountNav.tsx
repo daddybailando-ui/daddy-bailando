@@ -5,6 +5,7 @@ import { cn } from "@/lib/cn";
 const ITEMS = [
   { key: "overview", href: "/account" },
   { key: "playlists", href: "/account/playlists" },
+  { key: "downloads", href: "/account/downloads" },
   { key: "orders", href: "/account/orders" },
 ] as const;
 

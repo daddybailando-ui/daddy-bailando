@@ -17,6 +17,7 @@ test.describe("server-side gate for signed-out visitors", () => {
     for (const [path, next] of [
       ["/account", "%2Faccount"],
       ["/account/playlists", "%2Faccount%2Fplaylists"],
+      ["/account/downloads", "%2Faccount%2Fdownloads"],
       ["/account/orders", "%2Faccount%2Forders"],
     ] as const) {
       await page.goto(path);

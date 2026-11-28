@@ -20,8 +20,8 @@ export type PendingOrderInput = {
   provider: ProviderName;
   email: string;
   locale: string;
-  songId: string;
-  format: string;
+  accountId: string | null;
+  items: ReadonlyArray<{ songId: string; format: string; priceCents: number }>;
   /** What the buyer pays (cents), already decided on the server. */
   amountCents: number;
   vatCents: number;
@@ -47,13 +47,16 @@ export async function createPendingOrder(db: Db, input: PendingOrderInput): Prom
       currency: "EUR",
       vatCents: input.vatCents,
       locale: input.locale,
+      accountId: input.accountId,
     });
-    await tx.insert(orderItems).values({
-      orderId,
-      songId: input.songId,
-      format: input.format,
-      priceCents: input.amountCents,
-    });
+    await tx.insert(orderItems).values(
+      input.items.map((item) => ({
+        orderId,
+        songId: item.songId,
+        format: item.format,
+        priceCents: item.priceCents,
+      })),
+    );
   });
   return { orderId, orderToken };
 }
@@ -365,16 +368,22 @@ export type ConsumeResult =
   | { ok: true; key: string; filename: string; orderId: string; downloadsLeft: number }
   | { ok: false; reason: "invalid" | "expired" | "used" | "cancelled" | "unavailable" };
 
+export type DownloadFile = { key: string; filename: string };
+
 function safeFilename(title: string, format: string): string {
   const clean = title.replace(/[^\p{L}\p{N} ._()-]+/gu, "").trim().slice(0, 80) || "song";
   return `Daddy Bailando - ${clean}.${format}`;
 }
 
 /**
- * Checks a personal download link and uses up one of its downloads (FR-SHOP-09). The count goes
- * down in one conditional update, so two quick clicks cannot both use the last download.
+ * Checks a personal download link and uses up one of its downloads (FR-SHOP-09). When provided,
+ * prepareFile runs before the count is decremented so signing failures do not spend a download.
  */
-export async function consumeDownload(db: Db, token: string): Promise<ConsumeResult> {
+export async function consumeDownload(
+  db: Db,
+  token: string,
+  prepareFile?: (file: DownloadFile) => Promise<boolean>,
+): Promise<ConsumeResult> {
   const [row] = await db
     .select({
       id: downloadTokens.id,
@@ -399,6 +408,8 @@ export async function consumeDownload(db: Db, token: string): Promise<ConsumeRes
   if (row.downloadsLeft <= 0) return { ok: false, reason: "used" };
   const key = row.masterKeys[row.format];
   if (!key) return { ok: false, reason: "unavailable" };
+  const filename = safeFilename(row.title, row.format);
+  if (prepareFile && !(await prepareFile({ key, filename }))) return { ok: false, reason: "unavailable" };
 
   const [used] = await db
     .update(downloadTokens)
@@ -413,7 +424,7 @@ export async function consumeDownload(db: Db, token: string): Promise<ConsumeRes
     )
     .returning({ downloadsLeft: downloadTokens.downloadsLeft });
   if (!used) return { ok: false, reason: "used" };
-  return { ok: true, key, filename: safeFilename(row.title, row.format), orderId: row.orderId, downloadsLeft: used.downloadsLeft };
+  return { ok: true, key, filename, orderId: row.orderId, downloadsLeft: used.downloadsLeft };
 }
 
 /** Download links that went wrong still give the visitor the way to the order page. */

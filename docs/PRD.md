@@ -443,7 +443,8 @@ download
 Legal 1 Server
 /signin, /account,
 /account/playlists,
-/account/orders
+/account/orders,
+/account/downloads
 Account 2 Server, signed in
 /stations Private station
 area
@@ -782,7 +783,7 @@ ID Requirement
 FR-ACC-01 Sign in with Google (one tap) and an email link.
 Only name, email and profile picture are stored; no
 passwords
-FR-ACC-02 Account page: profile, orders with download links,
+FR-ACC-02 Account page: profile, orders, purchased downloads,
 playlists, delete my account and data
 FR-ACC-03 Playlists: create, rename, reorder, delete, play all.
 Private by default; sharing links are Later
@@ -873,19 +874,24 @@ Page 25 of 44
 === PAGE 26 ===
 9. Shop, payments and downloads (FR-SHOP-01 to 20)
 ID Requirement
-FR-SHOP-01 Buy from a song page, card, row, the player sheet
-or the featured card. No account needed
-FR-SHOP-02 Checkout dialog: email, format choice (as offered
-for the song), a required checkbox that confirms
-the terms and the digital download rules, and the
-price including or excluding VAT as set in settings.
-Wording is supplied by the lawyer
+FR-SHOP-01 Buy from a song page, card, row, the player sheet,
+the featured card or a collection. Sign-in is required
+for every purchase
+FR-SHOP-02 One checkout can include up to 50 distinct songs.
+The listener can choose formats per song; a collection
+offers individual track selection or all tracks with
+ready-to-buy files. Checkout shows one combined total,
+the account email and a required checkbox confirming
+the terms and digital download rules. Wording is
+supplied by the lawyer
 FR-SHOP-03 The server creates the PayPal order with the price
 from the database, never from the browser
 FR-SHOP-04 PayPal opens; the visitor pays with PayPal or a card
 inside PayPal. No card data touches the portal
 FR-SHOP-05 After approval the server captures the payment
-and saves the order only if the capture is complete
+and saves the order only if the capture is complete.
+Each purchased track appears under Downloads in the
+listener's account and on the confirmed order page
 FR-SHOP-06 A webhook endpoint verifies PayPal's signature
 and handles PAYMENT.CAPTURE.COMPLETED,
 PAYMENT.CAPTURE.DENIED,
@@ -901,7 +907,7 @@ minute
 FR-SHOP-09 Download link: personal, expires after 7 days,
 limited to 5 downloads (proposals). The original file
 is served from private storage through a signed
-address
+address. A signing failure does not consume an attempt
 Daddy Bailando Streaming Portal: Build PRD v2
 Page 26 of 44
 === PAGE 27 ===

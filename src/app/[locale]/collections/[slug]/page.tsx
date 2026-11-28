@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
+import { AlbumTrackPurchases } from "@/components/collection/AlbumTrackPurchases";
 import { PlayableSongRow } from "@/components/player/PlayableSong";
 import { Cover } from "@/components/ui/Cover";
 import { Breadcrumb } from "@/components/ui/Misc";
@@ -118,23 +119,31 @@ export default async function CollectionPage({ params }: Props) {
         </div>
       </header>
 
-      <section aria-labelledby="collection-songs" className="flex flex-col gap-3">
-        <h2 id="collection-songs" className="type-h2">
-          {t("songsHeading")}
-        </h2>
-        <ol className="flex flex-col gap-1" data-testid="collection-songs">
-          {tracks.map((item, index) => (
-            <li key={item.id} className="flex items-center gap-3">
-              <span className="type-numbers w-7 shrink-0 text-right text-soft" aria-hidden="true">
-                {index + 1}
-              </span>
-              <div className="min-w-0 flex-1">
-                <PlayableSongRow song={item} songs={tracks} locale={locale} />
-              </div>
-            </li>
-          ))}
-        </ol>
-      </section>
+      {album ? (
+        <AlbumTrackPurchases
+          tracks={tracks}
+          locale={locale}
+          vat={{ includesVat: settings.pricesIncludeVat, ratePercent: settings.vatRatePercent }}
+        />
+      ) : (
+        <section aria-labelledby="collection-songs" className="flex flex-col gap-3">
+          <h2 id="collection-songs" className="type-h2">
+            {t("songsHeading")}
+          </h2>
+          <ol className="flex flex-col gap-1" data-testid="collection-songs">
+            {tracks.map((item, index) => (
+              <li key={item.id} className="flex items-center gap-3">
+                <span className="type-numbers w-7 shrink-0 text-right text-soft" aria-hidden="true">
+                  {index + 1}
+                </span>
+                <div className="min-w-0 flex-1">
+                  <PlayableSongRow song={item} songs={tracks} locale={locale} />
+                </div>
+              </li>
+            ))}
+          </ol>
+        </section>
+      )}
     </div>
   );
 }

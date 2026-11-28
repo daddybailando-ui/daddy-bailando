@@ -34,14 +34,17 @@ export async function GET(request: Request, context: { params: Promise<{ token: 
   // Check storage before using up a download, so a missing setup costs the buyer nothing.
   if (!storageConfigured()) return problemRedirect(request, token, "unavailable");
 
-  const result = await consumeDownload(db, token);
+  let url: string | null = null;
+  const result = await consumeDownload(db, token, async ({ key, filename }) => {
+    try {
+      url = await signedDownloadUrl(key, { expiresInSeconds: 60, downloadName: filename });
+      return true;
+    } catch (error) {
+      console.error("[download] could not sign the address", error);
+      return false;
+    }
+  });
   if (!result.ok) return problemRedirect(request, token, result.reason);
-
-  try {
-    const url = await signedDownloadUrl(result.key, { expiresInSeconds: 60, downloadName: result.filename });
-    return NextResponse.redirect(url, { status: 302, headers: noStore });
-  } catch (error) {
-    console.error("[download] could not sign the address", error);
-    return problemRedirect(request, token, "unavailable");
-  }
+  if (!url) throw new Error("Download address was not prepared");
+  return NextResponse.redirect(url, { status: 302, headers: noStore });
 }

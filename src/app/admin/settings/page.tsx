@@ -30,7 +30,7 @@ export default async function AdminSettingsPage() {
         <dt className="text-soft">Signed-in full play (not used for audio)</dt>
         <dd>{settings.memberFullPlay ? "on" : "off"}</dd>
         <dt className="text-soft">Buying needs a sign-in</dt>
-        <dd>{settings.requireSignInToBuy ? "on" : "off (guest checkout)"}</dd>
+        <dd>on (required for profile downloads)</dd>
         <dt className="text-soft">Preview seconds</dt>
         <dd className="type-numbers">{settings.previewSeconds}</dd>
         <dt className="text-soft">Download expiry / limit</dt>

@@ -19,14 +19,16 @@ type PlayableProps = {
   priority?: boolean;
   /** Search words to mark in the title. */
   highlight?: string;
+  /** Album pages disable purchases for tracks without a released, sale-ready master. */
+  purchaseAvailable?: boolean;
   /** Position in the list: staggers the entrance when the card scrolls into view. */
   motionIndex?: number;
 };
 
-function useSongBindings({ song, songs, source = "other" }: PlayableProps) {
+function useSongBindings({ song, songs, source = "other", purchaseAvailable = true }: PlayableProps) {
   const t = useTranslations("songs");
   const toast = useToast();
-  const { openCheckout } = useCheckout();
+  const { openCheckout, addToCart } = useCheckout();
   const { openPlaylistPicker } = usePlaylistPicker();
   const player = usePlayer();
   const current = player.queue[player.index];
@@ -39,6 +41,7 @@ function useSongBindings({ song, songs, source = "other" }: PlayableProps) {
     playNext: t("playNext"),
     addToPlaylist: t("addToPlaylist"),
     buy: t("buy"),
+    addToCart: t("addToCart"),
     upcoming: t("upcoming"),
     versions: (count) => t("versions", { count }),
   };
@@ -59,7 +62,16 @@ function useSongBindings({ song, songs, source = "other" }: PlayableProps) {
         toast.show(t("playingNext"), "success");
       },
       onPlaylist: () => openPlaylistPicker(song),
-      onBuy: () => openCheckout(song),
+      onBuy: () => {
+        if (purchaseAvailable) openCheckout(song);
+      },
+      buyDisabled: !purchaseAvailable,
+      onAddToCart: () => {
+        const format = song.formats[0];
+        if (!purchaseAvailable || !format) return;
+        addToCart(song, format);
+        toast.show(t("addedToCart"), "success");
+      },
     },
   };
 }

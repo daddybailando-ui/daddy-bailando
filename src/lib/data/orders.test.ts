@@ -50,8 +50,8 @@ describe("orders, payments and downloads (FR-SHOP-05 to 11)", () => {
       provider: "stripe",
       email: options.email ?? `Buyer${counter}@Example.com`,
       locale: "en",
-      songId: options.song ?? songId,
-      format: options.format ?? "m4a",
+      accountId: null,
+      items: [{ songId: options.song ?? songId, format: options.format ?? "m4a", priceCents: 149 }],
       amountCents: 149,
       vatCents: 24,
     });
@@ -209,6 +209,20 @@ describe("orders, payments and downloads (FR-SHOP-05 to 11)", () => {
     expect(result).toEqual({ ok: false, reason: "invalid" });
   });
 
+  it("does not use a download when preparing its signed address fails", async () => {
+    const order = await paidOrder();
+    const token = (await getOrderByToken(db, order.orderToken))?.items[0]?.download?.token ?? "";
+    await expect(
+      consumeDownload(db, token, async () => {
+        throw new Error("signing failed");
+      }),
+    ).rejects.toThrow("signing failed");
+    expect((await getOrderByToken(db, order.orderToken))?.items[0]?.download?.downloadsLeft).toBe(5);
+    expect(await consumeDownload(db, token, async () => false)).toEqual({ ok: false, reason: "unavailable" });
+    expect((await getOrderByToken(db, order.orderToken))?.items[0]?.download?.downloadsLeft).toBe(5);
+    expect(await consumeDownload(db, token)).toMatchObject({ ok: true, downloadsLeft: 4 });
+  });
+
   it("names the file with the artist and the song", async () => {
     const order = await paidOrder({ format: "mp3" });
     const token = (await getOrderByToken(db, order.orderToken))?.items[0]?.download?.token ?? "";
@@ -273,8 +287,8 @@ describe("orders, payments and downloads (FR-SHOP-05 to 11)", () => {
       provider: "stripe",
       email: "abandoned@example.com",
       locale: "en",
-      songId,
-      format: "m4a",
+      accountId: null,
+      items: [{ songId, format: "m4a", priceCents: 199 }],
       amountCents: 199,
       vatCents: 32,
     });

@@ -9,8 +9,8 @@ Names of every setting are in `.env.example`. Real values go into the host's set
 - [ ] Supabase project (EU region), `DATABASE_URL` (pooled), `DATABASE_MIGRATE_URL` (direct), the two public keys and the service role key.
 - [ ] `ADMIN_ALLOWED_EMAILS` holds Carl, David and Laszlo; each has set up two-step verification.
 - [ ] Cloudflare R2: private and public buckets, access keys, `NEXT_PUBLIC_MEDIA_BASE_URL` pointing at the public bucket only.
-- [ ] Stripe account with live keys and webhook (`/api/webhooks/stripe`); PayPal live app and webhook id (`/api/webhooks/paypal`). Sandbox keys stay on staging (FR-SHOP-18).
-- [ ] `LINK_SECRET` is a long random value, created once and never changed (changing it breaks every issued link).
+- [ ] Stripe live `STRIPE_SECRET_KEY` and `STRIPE_WEBHOOK_SECRET` are set in Production. Configure `https://<site-host>/api/webhooks/stripe` for `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `checkout.session.async_payment_failed`, `checkout.session.expired`, `charge.refunded` and `charge.dispute.created`. The current hosted Checkout flow does not use `STRIPE_PUBLISHABLE_KEY`. Redeploy after changing provider variables so availability is rebuilt into the site. Sandbox keys stay on staging (FR-SHOP-18).
+- [ ] `LINK_SECRET` is a long random value, created once and never changed (changing it breaks every issued link); production checkout is disabled without it.
 - [ ] Resend domain verified (SPF, DKIM), `MAIL_FROM` and `MAIL_TO_CARL` set.
 - [ ] Turnstile keys, Upstash Redis URL and token, Plausible domain.
 - [ ] `SITE_URL` is the final address (`https://daddybailando.com`).
@@ -44,7 +44,7 @@ Names of every setting are in `.env.example`. Real values go into the host's set
 ## 5. Private test link for Carl
 
 1. Deploy to staging with `NOINDEX=true`, sandbox payment keys and the staging database. Every page then sends `X-Robots-Tag: noindex` and `robots.txt` blocks everything.
-2. Send Carl the staging address. He checks: browse and search, play and queue, buy a song in each payment provider's sandbox and download it, expired link and new link, licence request, station registration, contact form, language change, mobile menu.
+2. Send Carl the staging address. He checks: browse and search, play and queue, sign in and buy several songs in one payment, buy all/select tracks on an album, download from the order confirmation and profile Downloads section, expired link and new link, licence request, station registration, contact form, language change, mobile menu.
 3. Carl approves in writing (email is enough).
 
 ## 6. Automated checks (all must be green)

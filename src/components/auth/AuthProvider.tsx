@@ -59,7 +59,7 @@ type Flags = { authEnabled: boolean; requireSignInToBuy: boolean; memberFullPlay
 /** Which actions need an account. Playlists always do; buying and full play follow the site settings. */
 export function needsSignIn(action: PendingAction, flags: Flags): boolean {
   if (!flags.authEnabled) return false;
-  if (action.type === "buy") return flags.requireSignInToBuy;
+  if (action.type === "buy" || action.type === "buy-many") return flags.requireSignInToBuy;
   if (action.type === "play") return flags.memberFullPlay;
   return true;
 }

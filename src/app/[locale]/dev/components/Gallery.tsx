@@ -24,6 +24,7 @@ const labels: SongLabels = {
   playNext: "Play next",
   addToPlaylist: "Add to playlist",
   buy: "Buy",
+  addToCart: "Add to cart",
   upcoming: "Coming soon",
   versions: (count) => `${count} versions`,
 };
@@ -61,6 +62,7 @@ export function ComponentGallery({ locale }: { locale: string }) {
       onPlayNext: () => toast.show("Play next"),
       onPlaylist: () => toast.show("Add to playlist"),
       onBuy: () => toast.show("Buy pressed"),
+      onAddToCart: () => toast.show("Added to cart", "success"),
     };
   }
 

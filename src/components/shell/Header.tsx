@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { Menu, Search, User } from "lucide-react";
+import { Menu, Search, ShoppingCart, User } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Link, usePathname } from "@/i18n/navigation";
 import { Button } from "@/components/ui/Button";
@@ -10,6 +10,7 @@ import { cn } from "@/lib/cn";
 import { DESKTOP_NAV_LINKS, isActivePath } from "@/lib/nav";
 import type { SocialKey } from "@/lib/social";
 import { useAuth } from "@/components/auth/AuthProvider";
+import { useCheckout } from "@/components/checkout/CheckoutProvider";
 import { AccountMenu } from "./AccountMenu";
 import { LanguageMenu } from "./LanguageMenu";
 import { Logo } from "./Logo";
@@ -30,6 +31,7 @@ export function Header({
 }) {
   const t = useTranslations();
   const auth = useAuth();
+  const checkout = useCheckout();
   const pathname = usePathname();
   const { menuOpen, setMenuOpen, searchOpen, setSearchOpen, sheetOpen } = useShell();
   const [scrolled, setScrolled] = useState(false);
@@ -157,6 +159,22 @@ export function Header({
             <div className="hidden lg:block">
               <LanguageMenu />
             </div>
+
+            <button
+              type="button"
+              onClick={checkout.openCart}
+              disabled={checkout.cartCount === 0}
+              aria-label={t("nav.cartCount", { count: checkout.cartCount })}
+              className="relative flex size-12 items-center justify-center rounded-pill text-soft transition-colors duration-150 hover:bg-raised hover:text-ink active:bg-surface disabled:cursor-not-allowed disabled:opacity-45"
+            >
+              <ShoppingCart className="size-6" strokeWidth={1.5} aria-hidden="true" />
+              <span
+                aria-hidden="true"
+                className="absolute right-0.5 top-0.5 flex min-w-5 items-center justify-center rounded-pill bg-accent px-1 text-[0.6875rem] font-semibold leading-5 text-on-accent"
+              >
+                {checkout.cartCount}
+              </span>
+            </button>
 
             {auth.ready && auth.signedIn ? (
               <AccountMenu name={auth.name} email={auth.email} avatarUrl={auth.avatarUrl} />

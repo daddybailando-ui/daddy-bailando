@@ -1,14 +1,16 @@
 "use client";
 
-import { ListMusic } from "lucide-react";
+import { ListMusic, ShoppingCart } from "lucide-react";
 import { useId, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { usePlaylistPicker } from "@/components/playlist/PlaylistProvider";
+import { useCheckout } from "@/components/checkout/CheckoutProvider";
 import { PlatformIcon } from "@/components/shell/PlatformIcon";
 import { Button } from "@/components/ui/Button";
 import { FormField, Select } from "@/components/ui/Field";
 import { PriceTag } from "@/components/ui/Misc";
 import { trackEvent } from "@/lib/analytics";
+import { useToast } from "@/components/ui/Toast";
 import { SOCIAL_ORDER, type SocialKey } from "@/lib/social";
 import type { SongFormat, SongSummary } from "@/lib/types";
 import { ShareButton } from "./ShareButton";
@@ -70,6 +72,8 @@ export function ListenBuyPanel({ song, cdPriceCents, cdOrdersOpen, platforms, pa
   const firstFormat = song.formats[0];
   const [format, setFormat] = useState<SongFormat | undefined>(firstFormat);
   const { buy } = useBuy(song);
+  const { addToCart } = useCheckout();
+  const toast = useToast();
   const { openPlaylistPicker } = usePlaylistPicker();
   const canBuy = !song.upcoming && format !== undefined;
 
@@ -99,6 +103,19 @@ export function ListenBuyPanel({ song, cdPriceCents, cdOrdersOpen, platforms, pa
             ) : null}
             <div className="ml-auto flex items-center gap-4">
               <PriceTag cents={song.priceCents} locale={locale} className="text-2xl" />
+              <Button
+                variant="secondary"
+                size="lg"
+                disabled={!format}
+                onClick={() => {
+                  if (!format) return;
+                  addToCart(song, format);
+                  toast.show(t("addedToCart"), "success");
+                }}
+              >
+                <ShoppingCart className="size-5" strokeWidth={1.5} aria-hidden="true" />
+                {t("addToCart")}
+              </Button>
               <Button size="lg" onClick={() => format && buy(format)}>
                 {t("buy")}
               </Button>

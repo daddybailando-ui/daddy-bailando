@@ -18,19 +18,25 @@ export function PendingActionRunner() {
   const toast = useToast();
   const { signedIn, pending, claimPending } = useAuth();
   const { openPlaylistPicker } = usePlaylistPicker();
-  const { openCheckout } = useCheckout();
+  const { openCheckout, openCheckoutMany } = useCheckout();
   const router = useRouter();
 
   useEffect(() => {
     if (!signedIn || !pending) return;
     const action = claimPending();
     if (!action) return;
-    toast.show(t(`resumed.${action.type}`, { song: action.song.title }), "success");
+    toast.show(
+      action.type === "buy-many"
+        ? t("resumed.buy-many", { count: action.items.length })
+        : t(`resumed.${action.type}`, { song: action.song.title }),
+      "success",
+    );
     if (action.type === "playlist") openPlaylistPicker(action.song);
     if (action.type === "buy") openCheckout(action.song, action.format);
+    if (action.type === "buy-many") openCheckoutMany(action.items, action.source);
     // Signing in does not unlock the song. Continue to the subscribe page.
     if (action.type === "play") router.push("/subscribe");
-  }, [signedIn, pending, claimPending, toast, t, openPlaylistPicker, openCheckout, router]);
+  }, [signedIn, pending, claimPending, toast, t, openPlaylistPicker, openCheckout, openCheckoutMany, router]);
 
   return null;
 }

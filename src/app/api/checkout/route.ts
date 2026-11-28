@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { requireSessionApi } from "@/lib/auth/session";
+import { upsertAccount } from "@/lib/data/accounts";
 import { getDb } from "@/lib/db/client";
 import { isSameOrigin } from "@/lib/http";
 import { configuredProviders, getProvider } from "@/lib/payments";
@@ -15,8 +16,8 @@ export const dynamic = "force-dynamic";
 const noStore = { "Cache-Control": "no-store" };
 
 /**
- * Starts a purchase (FR-SHOP-03). The browser sends the song, the format, the email and the consent;
- * the price, the file and the account are decided here. Answers with the payment page address.
+ * Starts a purchase (FR-SHOP-03). The browser sends songs, formats and consent; the price, files,
+ * email and account are decided here. Answers with the payment page address.
  * 503 means buying is not switched on yet (no database, no provider keys or no link secret).
  */
 export async function POST(request: Request) {
@@ -50,18 +51,32 @@ export async function POST(request: Request) {
   const provider = getProvider(name);
   if (!provider.configured()) return NextResponse.json({ error: "unavailable" }, { status: 503, headers: noStore });
 
-  const settings = await getSiteSettings();
-  // Buying needs a verified session while the setting is on and sign-in is set up. The receipt goes to
-  // the account's own address, never to one typed into the request.
-  let email = parsed.data.email;
-  if (settings.requireSignInToBuy && supabaseConfigured()) {
-    const auth = await requireSessionApi();
-    if (auth instanceof Response) return auth;
-    if (auth.email) email = auth.email;
+  if (!supabaseConfigured()) {
+    return NextResponse.json({ error: "unavailable" }, { status: 503, headers: noStore });
   }
+  const auth = await requireSessionApi();
+  if (auth instanceof Response) return auth;
+  if (!auth.email) return NextResponse.json({ error: "unauthorized" }, { status: 401, headers: noStore });
+
+  const settings = await getSiteSettings();
+  const account = await upsertAccount(
+    db,
+    {
+      authUserId: auth.id,
+      email: auth.email,
+      name: auth.name,
+      avatarUrl: auth.avatarUrl,
+    },
+    parsed.data.locale,
+  );
   const result = await startCheckout(
     db,
-    { songId: parsed.data.songId, format: parsed.data.format, email, locale: parsed.data.locale },
+    {
+      accountId: account.id,
+      items: parsed.data.items,
+      email: account.email,
+      locale: parsed.data.locale,
+    },
     provider,
     settings,
   );

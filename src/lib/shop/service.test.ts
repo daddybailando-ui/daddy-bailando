@@ -2,7 +2,7 @@ import { eq } from "drizzle-orm";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 import { getOrderById, getOrderByToken } from "@/lib/data/orders";
 import type { Db } from "@/lib/db/client";
-import { downloadTokens, orders, songs } from "@/lib/db/schema";
+import { accounts, downloadTokens, orders, songs } from "@/lib/db/schema";
 import { createTestDb } from "@/lib/db/test-db";
 import {
   WebhookSignatureError,
@@ -49,9 +49,13 @@ describe("checkout, confirmation, webhooks and refunds (FR-SHOP-03 to 07, FR-SHO
   let upcomingId: string;
   let draftId: string;
   let noMasterId: string;
+  let secondSongId: string;
+  let accountId: string;
 
   beforeAll(async () => {
     db = await createTestDb();
+    const [account] = await db.insert(accounts).values({ email: "buyer@example.com" }).returning({ id: accounts.id });
+    accountId = account?.id ?? "";
     const base = { rightsHolder: "Daddy Bailando", lengthSeconds: 200, style: "Reggae" };
     const inserted = await db
       .insert(songs)
@@ -60,6 +64,7 @@ describe("checkout, confirmation, webhooks and refunds (FR-SHOP-03 to 07, FR-SHO
         { ...base, slug: "next-summer", catalogueId: "DB-002", title: "Next Summer", status: "published", releaseAt: new Date(Date.now() + 30 * 86_400_000), masterKeys: { m4a: "masters/b.m4a" } },
         { ...base, slug: "secret", catalogueId: "DB-003", title: "Secret", status: "draft", masterKeys: { m4a: "masters/c.m4a" } },
         { ...base, slug: "no-master", catalogueId: "DB-004", title: "No Master", status: "published", masterKeys: { m4a: "masters/d.m4a" }, formats: ["m4a", "wav"] },
+        { ...base, slug: "summer-dance", catalogueId: "DB-005", title: "Summer Dance", status: "published", priceCents: 299, masterKeys: { m4a: "masters/e.m4a" } },
       ])
       .returning({ id: songs.id, slug: songs.slug });
     const id = (slug: string) => inserted.find((row) => row.slug === slug)?.id ?? "";
@@ -67,11 +72,12 @@ describe("checkout, confirmation, webhooks and refunds (FR-SHOP-03 to 07, FR-SHO
     upcomingId = id("next-summer");
     draftId = id("secret");
     noMasterId = id("no-master");
+    secondSongId = id("summer-dance");
   }, 60_000);
 
-  const request = (overrides: Partial<{ songId: string; format: string; email: string; locale: string }> = {}) => ({
-    songId,
-    format: "m4a",
+  const request = (overrides: Partial<{ items: Array<{ songId: string; format: string }>; email: string; locale: string }> = {}) => ({
+    accountId,
+    items: [{ songId, format: "m4a" }],
     email: "Buyer@Example.com",
     locale: "de",
     ...overrides,
@@ -85,6 +91,7 @@ describe("checkout, confirmation, webhooks and refunds (FR-SHOP-03 to 07, FR-SHO
 
     const order = await getOrderById(db, result.orderId);
     expect(order).toMatchObject({ status: "created", amountCents: 149, vatCents: 24, email: "buyer@example.com", locale: "de" });
+    expect(order?.items).toMatchObject([{ songId, format: "m4a", priceCents: 149 }]);
     expect(order?.providerOrderId).toMatch(/^cs_\d+$/);
     expect(created[0]).toMatchObject({ totalCents: 149, currency: "EUR", locale: "de", orderRef: result.orderId });
     expect(created[0]?.lines).toEqual([{ title: "Island Reggae", format: "m4a", amountCents: 149 }]);
@@ -100,14 +107,53 @@ describe("checkout, confirmation, webhooks and refunds (FR-SHOP-03 to 07, FR-SHO
     expect(created[0]?.cancelUrl).toBe("https://example.com/songs/island-reggae?checkout=cancelled");
   });
 
+  it("checks out several songs once using database prices and creates one line per song", async () => {
+    const { provider, created } = fakeProvider();
+    const result = await startCheckout(
+      db,
+      request({ items: [{ songId, format: "m4a" }, { songId: secondSongId, format: "m4a" }] }),
+      provider,
+      SETTINGS,
+    );
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+
+    const order = await getOrderById(db, result.orderId);
+    expect(order).toMatchObject({ amountCents: 448, vatCents: 72 });
+    expect(order?.items.map((item) => [item.title, item.priceCents])).toEqual([
+      ["Island Reggae", 149],
+      ["Summer Dance", 299],
+    ]);
+    expect(created[0]?.lines).toEqual([
+      { title: "Island Reggae", format: "m4a", amountCents: 149 },
+      { title: "Summer Dance", format: "m4a", amountCents: 299 },
+    ]);
+    expect(created[0]?.totalCents).toBe(448);
+  });
+
+  it("rejects the whole multi-song purchase if any selected song is unavailable", async () => {
+    const before = (await db.select().from(orders)).length;
+    const { provider, created } = fakeProvider();
+    expect(
+      await startCheckout(
+        db,
+        request({ items: [{ songId, format: "m4a" }, { songId: noMasterId, format: "wav" }] }),
+        provider,
+        SETTINGS,
+      ),
+    ).toEqual({ ok: false, reason: "not_for_sale" });
+    expect(created).toHaveLength(0);
+    expect((await db.select().from(orders)).length).toBe(before);
+  });
+
   it("refuses songs that cannot be bought: unknown, unpublished, upcoming, format not offered or file not ready", async () => {
     const { provider } = fakeProvider();
-    expect(await startCheckout(db, request({ songId: "sample-1" }), provider, SETTINGS)).toEqual({ ok: false, reason: "not_found" });
-    expect(await startCheckout(db, request({ songId: "00000000-0000-4000-8000-000000000000" }), provider, SETTINGS)).toEqual({ ok: false, reason: "not_found" });
-    expect(await startCheckout(db, request({ songId: draftId }), provider, SETTINGS)).toEqual({ ok: false, reason: "not_found" });
-    expect(await startCheckout(db, request({ songId: upcomingId }), provider, SETTINGS)).toEqual({ ok: false, reason: "not_found" });
-    expect(await startCheckout(db, request({ format: "wav" }), provider, SETTINGS)).toEqual({ ok: false, reason: "not_for_sale" });
-    expect(await startCheckout(db, request({ songId: noMasterId, format: "wav" }), provider, SETTINGS)).toEqual({ ok: false, reason: "not_for_sale" });
+    expect(await startCheckout(db, request({ items: [{ songId: "sample-1", format: "m4a" }] }), provider, SETTINGS)).toEqual({ ok: false, reason: "not_found" });
+    expect(await startCheckout(db, request({ items: [{ songId: "00000000-0000-4000-8000-000000000000", format: "m4a" }] }), provider, SETTINGS)).toEqual({ ok: false, reason: "not_found" });
+    expect(await startCheckout(db, request({ items: [{ songId: draftId, format: "m4a" }] }), provider, SETTINGS)).toEqual({ ok: false, reason: "not_found" });
+    expect(await startCheckout(db, request({ items: [{ songId: upcomingId, format: "m4a" }] }), provider, SETTINGS)).toEqual({ ok: false, reason: "not_found" });
+    expect(await startCheckout(db, request({ items: [{ songId, format: "wav" }] }), provider, SETTINGS)).toEqual({ ok: false, reason: "not_for_sale" });
+    expect(await startCheckout(db, request({ items: [{ songId: noMasterId, format: "wav" }] }), provider, SETTINGS)).toEqual({ ok: false, reason: "not_for_sale" });
   });
 
   it("leaves no order behind when the provider cannot create one (FR-SHOP-17)", async () => {

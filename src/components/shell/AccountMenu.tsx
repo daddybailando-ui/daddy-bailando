@@ -29,7 +29,7 @@ export function AccountMenu({
   const picture = safeAvatarUrl(avatarUrl);
   const signOutTarget = locale === "en" ? "/" : `/${locale}`;
 
-  function go(href: "/account" | "/account/playlists" | "/account/orders") {
+  function go(href: "/account" | "/account/playlists" | "/account/downloads" | "/account/orders") {
     router.push(href);
   }
 
@@ -59,6 +59,9 @@ export function AccountMenu({
           </DropdownMenu.Item>
           <DropdownMenu.Item className={ITEM} onSelect={() => go("/account/playlists")}>
             {t("account.nav.playlists")}
+          </DropdownMenu.Item>
+          <DropdownMenu.Item className={ITEM} onSelect={() => go("/account/downloads")}>
+            {t("account.nav.downloads")}
           </DropdownMenu.Item>
           <DropdownMenu.Item className={ITEM} onSelect={() => go("/account/orders")}>
             {t("account.nav.orders")}

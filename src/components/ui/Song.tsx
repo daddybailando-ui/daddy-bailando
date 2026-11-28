@@ -1,6 +1,6 @@
 "use client";
 
-import { ListMusic, ListPlus, ListStart, Pause, Play } from "lucide-react";
+import { ListMusic, ListPlus, ListStart, Pause, Play, ShoppingCart } from "lucide-react";
 import { AnimatePresence, m } from "motion/react";
 import { cardGlowVariants, cardVariants, iconSwapVariants } from "@/lib/motion";
 import { Spinner } from "./Button";
@@ -19,6 +19,7 @@ export type SongLabels = {
   playNext: string;
   addToPlaylist: string;
   buy: string;
+  addToCart: string;
   upcoming: string;
   versions: (count: number) => string;
 };
@@ -32,6 +33,8 @@ export type SongActions = {
   onPlayNext: () => void;
   onPlaylist: () => void;
   onBuy: () => void;
+  onAddToCart: () => void;
+  buyDisabled?: boolean;
 };
 
 type SongViewProps = {
@@ -188,9 +191,19 @@ export function SongCard({
             <PriceTag cents={song.priceCents} locale={locale} className="text-base sm:text-lg" />
             <button
               type="button"
+              onClick={actions.onAddToCart}
+              aria-label={`${labels.addToCart}: ${song.title}`}
+              disabled={actions.buyDisabled || song.formats.length === 0}
+              className="flex size-10 items-center justify-center rounded-input text-soft transition-colors duration-150 hover:bg-raised hover:text-ink disabled:cursor-not-allowed disabled:opacity-45"
+            >
+              <ShoppingCart className="size-5" strokeWidth={1.5} aria-hidden="true" />
+            </button>
+            <button
+              type="button"
               onClick={actions.onBuy}
               aria-label={`${labels.buy}: ${song.title}`}
-              className="min-h-10 rounded-input border border-accent px-3 font-heading sm:px-4 text-[0.9375rem] font-medium text-accent-hover transition-colors duration-150 hover:bg-accent hover:text-on-accent active:bg-accent-press active:text-on-accent"
+              disabled={actions.buyDisabled}
+              className="min-h-10 rounded-input border border-accent px-3 font-heading sm:px-4 text-[0.9375rem] font-medium text-accent-hover transition-colors duration-150 hover:bg-accent hover:text-on-accent active:bg-accent-press active:text-on-accent disabled:cursor-not-allowed disabled:opacity-45"
             >
               {labels.buy}
             </button>
@@ -256,9 +269,19 @@ export function SongRow({
           <QueueButtons song={song} labels={labels} actions={actions} compact />
           <button
             type="button"
+            onClick={actions.onAddToCart}
+            aria-label={`${labels.addToCart}: ${song.title}`}
+            disabled={actions.buyDisabled || song.formats.length === 0}
+            className="flex size-10 shrink-0 items-center justify-center rounded-input text-soft transition-colors duration-150 hover:bg-raised hover:text-ink disabled:cursor-not-allowed disabled:opacity-45"
+          >
+            <ShoppingCart className="size-5" strokeWidth={1.5} aria-hidden="true" />
+          </button>
+          <button
+            type="button"
             onClick={actions.onBuy}
             aria-label={`${labels.buy}: ${song.title}`}
-            className="min-h-10 shrink-0 rounded-input border border-accent px-4 font-heading text-[0.9375rem] font-medium text-accent-hover transition-colors duration-150 hover:bg-accent hover:text-on-accent active:bg-accent-press active:text-on-accent"
+            disabled={actions.buyDisabled}
+            className="min-h-10 shrink-0 rounded-input border border-accent px-4 font-heading text-[0.9375rem] font-medium text-accent-hover transition-colors duration-150 hover:bg-accent hover:text-on-accent active:bg-accent-press active:text-on-accent disabled:cursor-not-allowed disabled:opacity-45"
           >
             {labels.buy}
           </button>

@@ -42,6 +42,7 @@
     "logoLabel": "Daddy Bailando, Startseite",
     "account": "Konto",
     "accountMenu": "{name}, Kontomenü",
+    "cartCount": "{count, plural, =0 {Warenkorb, leer} one {Warenkorb, # Artikel} other {Warenkorb, # Artikel}}",
     "searchShortcutWindows": "Strg K",
     "searchShortcutMac": "⌘ K"
   },
@@ -81,6 +82,8 @@
     "addToQueue": "Zur Warteschlange",
     "playNext": "Als Nächstes",
     "buy": "Kaufen",
+    "addToCart": "In den Warenkorb",
+    "addedToCart": "Zum Warenkorb hinzugefügt",
     "upcoming": "Demnächst",
     "versions": "{count} Versionen",
     "addedToQueue": "Zur Warteschlange hinzugefügt",
@@ -192,6 +195,8 @@
       "wav": "WAV (verlustfrei)"
     },
     "buy": "Kaufen",
+    "addToCart": "In den Warenkorb",
+    "addedToCart": "Zum Warenkorb hinzugefügt",
     "orderCd": "CD bestellen",
     "cdHint": "Eine gepresste CD, direkt zu dir nach Hause.",
     "licence": "Diesen Song lizenzieren",
@@ -302,7 +307,11 @@
   },
   "checkout": {
     "title": "{title} kaufen",
-    "description": "Einmal bezahlen und die Datei herunterladen. Kein Konto nötig.",
+    "description": "Melde dich an, bezahle einmal und lade deine Dateien herunter.",
+    "cartTitle": "Dein Warenkorb",
+    "cartDescription": "Wähle für jeden Song ein Format und bezahle deine Auswahl einmal.",
+    "formatForSong": "Format für {title}",
+    "removeItem": "{title} aus dem Warenkorb entfernen",
     "format": "Format",
     "email": "E-Mail-Adresse",
     "emailHint": "Hierhin schicken wir Beleg und Download-Link.",
@@ -316,6 +325,7 @@
     "payPaypal": "Mit PayPal bezahlen",
     "pay": "Weiter zur Zahlung",
     "secure": "Du zahlst auf der sicheren Seite des Zahlungsanbieters. Wir sehen deine Kartendaten nie.",
+    "unavailable": "Zahlungen sind vorübergehend nicht verfügbar. Bitte versuche es später erneut.",
     "redirecting": "Du wirst zur Zahlungsseite weitergeleitet",
     "cancelled": "Zahlung abgebrochen. Es wurde nichts abgebucht.",
     "failedNotice": "Die Zahlung ist nicht durchgegangen. Es wurde nichts abgebucht.",
@@ -940,6 +950,7 @@
     "nav": {
       "overview": "Übersicht",
       "orders": "Bestellungen",
+      "downloads": "Downloads",
       "playlists": "Playlists"
     },
     "signedInAs": "Angemeldet als {email}",
@@ -967,6 +978,19 @@
       "refunded": "Erstattet",
       "disputed": "In Prüfung"
     }
+  },
+  "accountDownloads": {
+    "metaTitle": "Deine Downloads",
+    "title": "Deine Downloads",
+    "intro": "Hier kannst du deine gekauften Songs herunterladen.",
+    "empty": "Du hast noch keine Downloads gekauft.",
+    "browse": "Songs ansehen",
+    "download": "Herunterladen",
+    "downloadsLeft": "{count, plural, one {# Download übrig} other {# Downloads übrig}}",
+    "validUntil": "gültig bis {date}",
+    "linkEnded": "Dieser Link ist abgelaufen. Öffne die Bestellung, um einen neuen anzufordern.",
+    "downloadUnavailable": "Der Download ist noch nicht verfügbar. Öffne die Bestellung für weitere Informationen.",
+    "openOrder": "Bestellung öffnen"
   },
   "playlists": {
     "title": "„{song}“ zu einer Playlist hinzufügen",
@@ -1025,6 +1049,14 @@
     "metaDescriptionNoCount": "{title} von Daddy Bailando. Anhören und die Dateien kaufen.",
     "songCount": "{count, plural, one {# Song} other {# Songs}}",
     "songsHeading": "Songs in dieser Sammlung",
+    "purchaseHint": "Wähle Songs für einen gemeinsamen Kauf oder kaufe alle verfügbaren Songs.",
+    "selectedTotal": "Ausgewählt gesamt",
+    "buySelected": "Auswahl kaufen",
+    "buyAll": "Alle kaufen",
+    "unavailableTracks": "{count, plural, one {# Song kann nicht gekauft werden und ist unten markiert.} other {# Songs können nicht gekauft werden und sind unten markiert.}}",
+    "unavailableTrack": "Nicht kaufbar",
+    "selectTrack": "{title} zum Kauf auswählen",
+    "formatForSong": "Format für {title}",
     "viewInLibrary": "Die Songliste nach dieser Sammlung filtern"
   },
   "stations": {
@@ -1133,6 +1165,7 @@
     "intro": {
       "playlist": "Melde dich an, um „{song}“ in einer Playlist zu speichern.",
       "buy": "Melde dich an, um „{song}“ zu kaufen.",
+      "buy-many": "Melde dich an, um {count, plural, one {# ausgewählten Song} other {# ausgewählte Songs}} zu kaufen.",
       "play": "Melde dich an, um zu abonnieren und ganze Songs zu hören."
     },
     "note": "Dein Passwort bleibt beim Anmeldedienst. Nach der Anmeldung führen wir zu Ende, was du begonnen hast.",
@@ -1140,6 +1173,7 @@
     "resumed": {
       "playlist": "Du bist angemeldet. Wähle eine Playlist für {song}.",
       "buy": "Du bist angemeldet. Mach weiter mit dem Kauf von {song}.",
+      "buy-many": "Du bist angemeldet. Kaufe jetzt {count, plural, one {# ausgewählten Song} other {# ausgewählte Songs}}.",
       "play": "Du bist angemeldet. Abonniere, um den ganzen Song zu hören."
     }
   },

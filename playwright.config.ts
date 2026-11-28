@@ -25,10 +25,8 @@ export default defineConfig({
       ADMIN_DEV_BYPASS: "1",
       DATABASE_URL: "",
       NEXT_PUBLIC_SUPABASE_URL: "",
-      // Sign-in is not set up in the tests, so the gate is forced on to exercise the dialog; buying stays open
-      // to guests here so the checkout tests run as before.
+      // Sign-in is not set up in the tests, so the gate is forced on and visitors are signed out.
       AUTH_GATE_FORCE: "1",
-      REQUIRE_SIGN_IN_TO_BUY: "0",
     },
   },
   projects: [

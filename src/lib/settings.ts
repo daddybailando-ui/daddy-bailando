@@ -21,7 +21,7 @@ export type SiteSettings = {
   guestFullPlay: boolean;
   /** Kept for older settings rows. Playback ignores it: full songs need canPlayFull (decision 71). */
   memberFullPlay: boolean;
-  /** Buying needs a signed-in listener. Off restores guest checkout (PRD FR-SHOP-01). */
+  /** Legacy setting retained for stored rows; checkout always requires a signed-in listener. */
   requireSignInToBuy: boolean;
   previewSeconds: number;
   adsEnabled: boolean;
@@ -52,8 +52,7 @@ export const DEFAULT_SETTINGS: SiteSettings = {
   supportUrl: null,
   guestFullPlay: false,
   memberFullPlay: true,
-  // REQUIRE_SIGN_IN_TO_BUY=0 switches guest checkout on without touching the database (the tests use it).
-  requireSignInToBuy: process.env.REQUIRE_SIGN_IN_TO_BUY !== "0",
+  requireSignInToBuy: true,
   previewSeconds: PREVIEW_SECONDS,
   adsEnabled: false,
   cdOrdersOpen: false,
@@ -76,6 +75,7 @@ export const getSiteSettings = cache(async (): Promise<SiteSettings> => {
   return {
     ...DEFAULT_SETTINGS,
     ...overrides,
+    requireSignInToBuy: true,
     social: { ...DEFAULT_SETTINGS.social, ...(overrides.social ?? {}) },
   };
 });
