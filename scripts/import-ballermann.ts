@@ -11,6 +11,7 @@ import { requireDb } from "../src/lib/db/client";
 import { audioJobs, collectionSongs, collections, songs } from "../src/lib/db/schema";
 import { PublishBlockedError } from "../src/lib/data/publish";
 import { putObject } from "../src/lib/storage/r2";
+import { selectAlbumDownloadFormats } from "../src/lib/shop/album-formats";
 import { songInputSchema } from "../src/lib/validation/song";
 
 /**
@@ -119,6 +120,9 @@ const existing = await db
     title: songs.title,
     lengthSeconds: songs.lengthSeconds,
     role: songs.catalogueRole,
+    originalKey: songs.originalKey,
+    formats: songs.formats,
+    masterKeys: songs.masterKeys,
   })
   .from(songs);
 
@@ -135,6 +139,7 @@ await putObject("private", coverKey, await readFile(path.join(ROOT, coverFile)),
 const skipped: string[] = [];
 const linked: string[] = [];
 const createdIds: string[] = [];
+const processingIds = new Set<string>();
 const rightsAsk = ["santo domingo", "amaretto one for you one for me", "pina colada rum cake"];
 
 for (const [number, title] of [...list.entries()].sort((a, b) => a[0] - b[0])) {
@@ -163,6 +168,28 @@ for (const [number, title] of [...list.entries()].sort((a, b) => a[0] - b[0])) {
         target: [collectionSongs.collectionId, collectionSongs.songId],
         set: { position: number, updatedAt: sql`now()` },
       });
+    if (!selectAlbumDownloadFormats([same])) {
+      if (same.originalKey) {
+        const [pending] = await db
+          .select({ id: audioJobs.id })
+          .from(audioJobs)
+          .where(
+            and(
+              eq(audioJobs.songId, songId),
+              eq(audioJobs.kind, "masters"),
+              inArray(audioJobs.status, ["queued", "running"]),
+            ),
+          )
+          .limit(1);
+        if (!pending) await db.insert(audioJobs).values({ songId, kind: "masters" });
+      } else {
+        const audioKey = `imports/ballermann-15/${songId}.m4a`;
+        await putObject("private", audioKey, await readFile(path.join(ROOT, file.name)), "audio/mp4");
+        await queueProcessing(db, ACTOR, songId, "audio", audioKey);
+        await queueProcessing(db, ACTOR, songId, "cover", coverKey);
+      }
+      processingIds.add(songId);
+    }
     linked.push(`${number}. ${same.title} (already on the site, left as ${same.role})`);
     continue;
   }
@@ -193,6 +220,7 @@ for (const [number, title] of [...list.entries()].sort((a, b) => a[0] - b[0])) {
   await putObject("private", audioKey, await readFile(path.join(ROOT, file.name)), "audio/mp4");
   await queueProcessing(db, ACTOR, created.id, "audio", audioKey);
   await queueProcessing(db, ACTOR, created.id, "cover", coverKey);
+  processingIds.add(created.id);
   await db
     .insert(collectionSongs)
     .values({ collectionId, songId: created.id, position: number })
@@ -209,7 +237,7 @@ console.log(`linked ${linked.length}, created ${createdIds.length}, skipped ${sk
 for (const line of linked) console.log(`  link ${line}`);
 for (const line of skipped) console.log(`  skip ${line}`);
 
-if (createdIds.length > 0) {
+if (processingIds.size > 0) {
   const worker = spawn(process.execPath, ["--env-file=../.env.local", "./node_modules/tsx/dist/cli.mjs", "src/index.ts"], {
     cwd: path.join(process.cwd(), "worker"),
     stdio: "inherit",
@@ -224,15 +252,24 @@ if (createdIds.length > 0) {
       .from(audioJobs)
       .where(
         and(
-          inArray(audioJobs.songId, createdIds),
-          inArray(audioJobs.kind, ["audio", "cover"]),
+          inArray(audioJobs.songId, [...processingIds]),
+          inArray(audioJobs.kind, ["audio", "cover", "masters"]),
           inArray(audioJobs.status, ["queued", "running"]),
         ),
       );
     open = row?.total ?? 0;
-    console.log(`audio and cover jobs still running: ${open}`);
+    console.log(`audio, cover, and master jobs still running: ${open}`);
   }
   worker.kill();
+  if (open > 0) throw new Error("Audio and master processing timed out; songs were not published.");
+
+  const processed = await db.select().from(songs).where(inArray(songs.id, [...processingIds]));
+  const missingMasters = processed.filter((song) => !selectAlbumDownloadFormats([song]));
+  if (missingMasters.length > 0) {
+    throw new Error(
+      `Master processing did not produce a download file for: ${missingMasters.map((song) => song.title).join(", ")}`,
+    );
+  }
 
   const ready = await db.select().from(songs).where(inArray(songs.id, createdIds));
   for (const song of ready) {

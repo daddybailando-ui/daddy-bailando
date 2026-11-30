@@ -17,9 +17,10 @@ import { getSiteSettings } from "@/lib/settings";
 
 type Props = { params: Promise<{ locale: string; slug: string }> };
 
-// FR-ADM-07, decision 53: like song pages, collection pages are built on first visit and rebuilt when the
-// catalogue changes (lib/revalidate.ts). They use no cookies or search parameters.
+// FR-ADM-07, decision 53: collection pages are rebuilt on catalogue changes and periodically because
+// the audio worker updates downloadable masters outside the request that can trigger on-demand revalidation.
 export const dynamic = "force-static";
+export const revalidate = 60;
 export function generateStaticParams() {
   return [];
 }
