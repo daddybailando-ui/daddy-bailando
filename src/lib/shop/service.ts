@@ -16,6 +16,7 @@ import { collectionSongs, collections, songs } from "@/lib/db/schema";
 import { WebhookSignatureError, type PaymentProvider, type ProviderName } from "@/lib/payments/types";
 import { absoluteUrl, localePath } from "@/lib/seo";
 import type { SiteSettings } from "@/lib/settings";
+import { selectAlbumDownloadFormats } from "./album-formats";
 import { computeTotals } from "./pricing";
 import { ALBUM_PRICE_CENTS, allocatePrice, PURCHASE_CURRENCY, SINGLE_PRICE_CENTS } from "./prices";
 
@@ -99,14 +100,12 @@ export async function startCheckout(
     ) {
       return { ok: false, reason: "not_for_sale" };
     }
-    const format = (["m4a", "mp3", "wav"] as const).find((candidate) =>
-      albumTracks.every((track) => track.formats.includes(candidate) && Boolean(track.masterKeys[candidate])),
-    );
-    if (!format) return { ok: false, reason: "not_for_sale" };
+    const formats = selectAlbumDownloadFormats(albumTracks);
+    if (!formats) return { ok: false, reason: "not_for_sale" };
 
     purchaseAlbum = { slug: albumRow.slug, title: albumRow.title };
-    const allocations = allocatePrice(ALBUM_PRICE_CENTS, albumTracks.length);
-    validLines = albumTracks.map((song, index) => ({
+    const allocations = allocatePrice(ALBUM_PRICE_CENTS, formats.length);
+    validLines = formats.map(({ track: song, format }, index) => ({
       song,
       format,
       priceCents: allocations[index] ?? 0,

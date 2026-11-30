@@ -52,6 +52,8 @@ describe("checkout, confirmation, webhooks and refunds (FR-SHOP-03 to 07, FR-SHO
   let secondSongId: string;
   let albumTrackId: string;
   let secondAlbumTrackId: string;
+  let mixedAlbumTrackIds: string[];
+  let missingMasterAlbumSlug: string;
   let accountId: string;
 
   beforeAll(async () => {
@@ -104,6 +106,61 @@ describe("checkout, confirmation, webhooks and refunds (FR-SHOP-03 to 07, FR-SHO
       { collectionId: album?.id ?? "", songId: albumTrackId },
       { collectionId: album?.id ?? "", songId: secondAlbumTrackId, position: 1 },
     ]);
+    const mixedTracks = await db
+      .insert(songs)
+      .values([
+        {
+          ...base,
+          slug: "mixed-wav-track",
+          catalogueId: "DB-008",
+          title: "Mixed WAV Track",
+          status: "published",
+          formats: ["wav", "m4a", "mp3"],
+          masterKeys: { wav: "masters/wav.wav", m4a: "masters/wav.m4a", mp3: "masters/wav.mp3" },
+        },
+        {
+          ...base,
+          slug: "mixed-m4a-track",
+          catalogueId: "DB-009",
+          title: "Mixed M4A Track",
+          status: "published",
+          formats: ["m4a", "mp3"],
+          masterKeys: { m4a: "masters/m4a.m4a", mp3: "masters/m4a.mp3" },
+        },
+        {
+          ...base,
+          slug: "mixed-mp3-track",
+          catalogueId: "DB-010",
+          title: "Mixed MP3 Track",
+          status: "published",
+          formats: ["mp3"],
+          masterKeys: { mp3: "masters/mp3.mp3" },
+        },
+      ])
+      .returning({ id: songs.id });
+    mixedAlbumTrackIds = mixedTracks.map((track) => track.id);
+    const [mixedAlbum] = await db.insert(collections).values({ slug: "mixed-format-album", title: "Mixed Format Album" }).returning({ id: collections.id });
+    await db.insert(collectionSongs).values(
+      mixedTracks.map((track, index) => ({ collectionId: mixedAlbum?.id ?? "", songId: track.id, position: index })),
+    );
+    const [missingMasterTrack] = await db
+      .insert(songs)
+      .values({
+        ...base,
+        slug: "album-missing-master",
+        catalogueId: "DB-011",
+        title: "Album Missing Master",
+        status: "published",
+        formats: ["wav", "m4a", "mp3"],
+        masterKeys: {},
+      })
+      .returning({ id: songs.id });
+    const [missingMasterAlbum] = await db
+      .insert(collections)
+      .values({ slug: "missing-master-album", title: "Missing Master Album" })
+      .returning({ id: collections.id });
+    missingMasterAlbumSlug = "missing-master-album";
+    await db.insert(collectionSongs).values({ collectionId: missingMasterAlbum?.id ?? "", songId: missingMasterTrack?.id ?? "" });
   }, 60_000);
 
   const request = (overrides: Partial<{ items: Array<{ songId: string; format: string }>; email: string; locale: string }> = {}) => ({
@@ -203,6 +260,69 @@ describe("checkout, confirmation, webhooks and refunds (FR-SHOP-03 to 07, FR-SHO
       paidOrderId: result.orderId,
     });
     expect(await db.select().from(downloadTokens).where(eq(downloadTokens.orderId, result.orderId))).toHaveLength(2);
+  });
+
+  it("selects the best master per track and delivers every mixed-format album track", async () => {
+    const { provider, created } = fakeProvider();
+    const result = await startCheckout(
+      db,
+      { accountId, kind: "album", albumSlug: "mixed-format-album", email: "Buyer@Example.com", locale: "en" },
+      provider,
+      SETTINGS,
+    );
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+
+    const order = await getOrderById(db, result.orderId);
+    expect(order?.items.map((item) => [item.songId, item.format])).toEqual([
+      [mixedAlbumTrackIds[0], "wav"],
+      [mixedAlbumTrackIds[1], "m4a"],
+      [mixedAlbumTrackIds[2], "mp3"],
+    ]);
+    expect(created[0]).toMatchObject({
+      totalCents: 990,
+      currency: "EUR",
+      lines: [{ title: "Mixed Format Album", format: "album download", amountCents: 990 }],
+    });
+
+    const albumPayment: PaymentEvent = {
+      eventId: "evt_mixed_album_paid",
+      rawType: "checkout.session.completed",
+      type: "paid",
+      providerOrderId: order?.providerOrderId ?? null,
+      captureId: "pi_mixed_album_paid",
+      orderRef: result.orderId,
+      amountCents: 990,
+    };
+    const webhookProvider = fakeProvider({ verifyWebhook: async () => albumPayment }).provider;
+    expect(await handleWebhook(db, webhookProvider, "{}", new Headers(), DELIVERY)).toMatchObject({
+      status: 200,
+      paidOrderId: result.orderId,
+    });
+    const tokens = await db.select().from(downloadTokens).where(eq(downloadTokens.orderId, result.orderId));
+    expect(tokens).toHaveLength(3);
+    expect(tokens).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ songId: mixedAlbumTrackIds[0], format: "wav" }),
+        expect.objectContaining({ songId: mixedAlbumTrackIds[1], format: "m4a" }),
+        expect.objectContaining({ songId: mixedAlbumTrackIds[2], format: "mp3" }),
+      ]),
+    );
+  });
+
+  it("refuses an album when any track has no available download master", async () => {
+    const before = (await db.select().from(orders)).length;
+    const { provider, created } = fakeProvider();
+    expect(
+      await startCheckout(
+        db,
+        { accountId, kind: "album", albumSlug: missingMasterAlbumSlug, email: "Buyer@Example.com", locale: "en" },
+        provider,
+        SETTINGS,
+      ),
+    ).toEqual({ ok: false, reason: "not_for_sale" });
+    expect(created).toHaveLength(0);
+    expect((await db.select().from(orders)).length).toBe(before);
   });
 
   it("rejects the whole multi-song purchase if any selected song is unavailable", async () => {

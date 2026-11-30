@@ -80,6 +80,39 @@ describe("collections (FR-ADM-07)", () => {
     expect((await getCollectionDb(db, "cover-rules"))?.coverKey).toBe("covers/11111111-1111-4111-8111-111111111111");
   });
 
+  it("allows mixed ready masters but disables album purchase when any track has no master", async () => {
+    const wav = await makeSong(db, "WAV Track", true, null);
+    const mp3 = await makeSong(db, "MP3 Track", true, null);
+    const missing = await makeSong(db, "Track Without Master", true, null);
+    await db
+      .update(songs)
+      .set({ formats: ["wav"], masterKeys: { wav: "masters/wav.wav" } })
+      .where(eq(songs.id, wav.id));
+    await db
+      .update(songs)
+      .set({ formats: ["mp3"], masterKeys: { mp3: "masters/mp3.mp3" } })
+      .where(eq(songs.id, mp3.id));
+    await db
+      .update(songs)
+      .set({ formats: ["wav", "m4a", "mp3"], masterKeys: {} })
+      .where(eq(songs.id, missing.id));
+
+    const album = await createCollection(db, actor, { title: "Mixed Masters" });
+    await updateCollection(db, actor, album.id, {
+      title: album.title,
+      songIds: [wav.id, mp3.id],
+      coverSongId: null,
+    });
+    expect((await getCollectionDb(db, album.slug))?.albumPurchaseAvailable).toBe(true);
+
+    await updateCollection(db, actor, album.id, {
+      title: album.title,
+      songIds: [wav.id, missing.id],
+      coverSongId: null,
+    });
+    expect((await getCollectionDb(db, album.slug))?.albumPurchaseAvailable).toBe(false);
+  });
+
   it("rejects unknown songs, makes unique addresses and deletes without touching songs", async () => {
     const first = await createCollection(db, actor, { title: "Same Name" });
     const second = await createCollection(db, actor, { title: "Same Name" });

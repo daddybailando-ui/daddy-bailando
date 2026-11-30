@@ -5,7 +5,8 @@ import { queryRows } from "@/lib/db/query";
 import { collectionSongs, collections, songs } from "@/lib/db/schema";
 import { summaryColumns, toSummary } from "@/lib/library/db";
 import { SAMPLE_SONGS } from "@/lib/sample-data";
-import type { SongFormat, SongSummary } from "@/lib/types";
+import type { SongSummary } from "@/lib/types";
+import { selectAlbumDownloadFormats } from "@/lib/shop/album-formats";
 import { writeAudit, type Actor } from "./songs-admin";
 import { slugify } from "./slug";
 import type { CollectionCreateInput, CollectionUpdateInput } from "@/lib/validation/collection";
@@ -21,7 +22,6 @@ export type PublicCollection = {
   description: string | null;
   coverKey: string | null;
   albumPurchaseAvailable: boolean;
-  albumFormat: SongFormat | null;
   songs: SongSummary[];
 };
 
@@ -45,7 +45,6 @@ function sampleCollection(): PublicCollection {
     description: "Placeholder songs used while the site runs without a database.",
     coverKey: null,
     albumPurchaseAvailable: false,
-    albumFormat: null,
     songs: SAMPLE_SONGS.slice(0, 6),
   };
 }
@@ -71,25 +70,22 @@ export async function getCollectionDb(db: Db, slug: string): Promise<PublicColle
     .orderBy(asc(collectionSongs.position), asc(songs.title));
   const publicRows = rows.filter((track) => track.status === "published");
   const now = Date.now();
-  const albumFormat = (["m4a", "mp3", "wav"] as const).find(
-    (format) =>
-      rows.length > 0 &&
-      rows.every(
-        (track) =>
-          track.status === "published" &&
-          (track.releaseAt === null || track.releaseAt.getTime() <= now) &&
-          track.formats.includes(format) &&
-          Boolean(track.masterKeys[format]),
-      ),
-  ) ?? null;
+  const tracksAreAvailable =
+    rows.length > 0 &&
+    rows.every(
+      (track) =>
+        track.status === "published" &&
+        (track.releaseAt === null || track.releaseAt.getTime() <= now),
+    );
+  const albumPurchaseAvailable =
+    isAlbumCollection(row.slug) && tracksAreAvailable && selectAlbumDownloadFormats(rows) !== null;
   return {
     id: row.id,
     slug: row.slug,
     title: row.title,
     description: row.description,
     coverKey: collectionCover(row.coverKey),
-    albumPurchaseAvailable: isAlbumCollection(row.slug) && albumFormat !== null,
-    albumFormat: isAlbumCollection(row.slug) ? albumFormat : null,
+    albumPurchaseAvailable,
     songs: publicRows.map(toSummary),
   };
 }
