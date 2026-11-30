@@ -16,7 +16,6 @@ export type OrderEmailContext = {
   siteUrl: string;
   seller: SellerDetails;
   vatRatePercent: number;
-  pricesIncludeVat: boolean;
   delivery: DeliverySettings;
 };
 
@@ -65,11 +64,14 @@ export function buildOrderEmail(kind: OrderEmailKind, order: OrderView, ctx: Ord
     };
   }
 
-  const rows = order.items.map((item) => ({
-    label: `${item.title} (${item.format.toUpperCase()})`,
-    value: money(item.priceCents),
-  }));
-  const vatLabel = ctx.pricesIncludeVat
+  const rows = order.album
+    ? [{ label: t("albumPurchaseLine", { title: order.album.title }), value: money(order.amountCents) }]
+    : order.items.map((item) => ({
+        label: `${item.title} (${item.format.toUpperCase()})`,
+        value: money(item.priceCents),
+      }));
+  const itemsTotal = order.items.reduce((total, item) => total + item.priceCents, 0);
+  const vatLabel = order.amountCents === itemsTotal
     ? t("vatIncluded", { rate: ctx.vatRatePercent })
     : t("vat", { rate: ctx.vatRatePercent });
 
@@ -119,7 +121,6 @@ export async function sendOrderEmail(db: Db, orderId: string, kind: OrderEmailKi
     siteUrl: settings.siteUrl,
     seller: settings.seller,
     vatRatePercent: settings.vatRatePercent,
-    pricesIncludeVat: settings.pricesIncludeVat,
     delivery: { expiryDays: settings.downloadExpiryDays, limit: settings.downloadLimit },
   });
   const { html, text } = renderEmail(content, tokens);

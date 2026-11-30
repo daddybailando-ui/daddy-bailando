@@ -1,4 +1,4 @@
-import { and, eq, inArray, lte, or, isNull, sql } from "drizzle-orm";
+import { and, asc, eq, inArray, lte, or, isNull, ne, sql } from "drizzle-orm";
 import {
   applyPaymentEvent,
   attachProviderOrder,
@@ -12,22 +12,28 @@ import {
   type OrderView,
 } from "@/lib/data/orders";
 import type { Db } from "@/lib/db/client";
-import { songs } from "@/lib/db/schema";
+import { collectionSongs, collections, songs } from "@/lib/db/schema";
 import { WebhookSignatureError, type PaymentProvider, type ProviderName } from "@/lib/payments/types";
 import { absoluteUrl, localePath } from "@/lib/seo";
 import type { SiteSettings } from "@/lib/settings";
 import { computeTotals } from "./pricing";
+import { ALBUM_PRICE_CENTS, allocatePrice, PURCHASE_CURRENCY, SINGLE_PRICE_CENTS } from "./prices";
 
-export type CheckoutRequest = {
+type CheckoutRequestBase = {
   accountId: string;
-  items: ReadonlyArray<{ songId: string; format: string }>;
   email: string;
   locale: string;
 };
 
+export type CheckoutRequest = CheckoutRequestBase &
+  (
+    | { kind: "songs"; items: ReadonlyArray<{ songId: string; format: string }> }
+    | { kind: "album"; albumSlug: string }
+  );
+
 export type CheckoutOutcome =
   | { ok: true; url: string; orderId: string }
-  | { ok: false; reason: "not_found" | "not_for_sale" | "failed" };
+  | { ok: false; reason: "not_found" | "not_for_sale" | "album_only" | "failed" };
 
 export type ShopSettings = Pick<SiteSettings, "siteUrl" | "pricesIncludeVat" | "vatRatePercent">;
 
@@ -46,55 +52,136 @@ export async function startCheckout(
   provider: PaymentProvider,
   settings: ShopSettings,
 ): Promise<CheckoutOutcome> {
-  if (
-    request.items.length === 0 ||
-    request.items.length > 50 ||
-    new Set(request.items.map((item) => item.songId)).size !== request.items.length
-  ) {
-    return { ok: false, reason: "not_for_sale" };
-  }
-  if (request.items.some((item) => !isUuid(item.songId))) return { ok: false, reason: "not_found" };
+  const vatRate = settings.vatRatePercent;
+  let purchaseAlbum: { slug: string; title: string } | null = null;
+  let validLines: Array<{
+    song: { id: string; slug: string; title: string };
+    format: string;
+    priceCents: number;
+  }>;
+  let providerLines: Array<{ title: string; format: string; amountCents: number }>;
+  let totalCents: number;
+  let vatCents: number;
 
-  const found = await db
-    .select({
-      id: songs.id,
-      slug: songs.slug,
-      title: songs.title,
-      priceCents: songs.priceCents,
-      formats: songs.formats,
-      masterKeys: songs.masterKeys,
-      status: songs.status,
-      releaseAt: songs.releaseAt,
-    })
-    .from(songs)
-    .where(
-      and(
-        inArray(songs.id, request.items.map((item) => item.songId)),
-        eq(songs.status, "published"),
-        or(isNull(songs.releaseAt), lte(songs.releaseAt, sql`now()`)),
-      ),
+  if (request.kind === "album") {
+    if (!/^[a-z0-9][a-z0-9-]{0,199}$/.test(request.albumSlug) || request.albumSlug === "singles") {
+      return { ok: false, reason: "not_found" };
+    }
+    const [albumRow] = await db
+      .select({ id: collections.id, slug: collections.slug, title: collections.title })
+      .from(collections)
+      .where(eq(collections.slug, request.albumSlug))
+      .limit(1);
+    if (!albumRow) return { ok: false, reason: "not_found" };
+
+    const albumTracks = await db
+      .select({
+        id: songs.id,
+        slug: songs.slug,
+        title: songs.title,
+        status: songs.status,
+        releaseAt: songs.releaseAt,
+        formats: songs.formats,
+        masterKeys: songs.masterKeys,
+      })
+      .from(collectionSongs)
+      .innerJoin(songs, eq(songs.id, collectionSongs.songId))
+      .where(eq(collectionSongs.collectionId, albumRow.id))
+      .orderBy(asc(collectionSongs.position), asc(songs.title));
+    const now = Date.now();
+    if (
+      albumTracks.length === 0 ||
+      albumTracks.some(
+        (track) =>
+          track.status !== "published" ||
+          (track.releaseAt !== null && track.releaseAt.getTime() > now),
+      )
+    ) {
+      return { ok: false, reason: "not_for_sale" };
+    }
+    const format = (["m4a", "mp3", "wav"] as const).find((candidate) =>
+      albumTracks.every((track) => track.formats.includes(candidate) && Boolean(track.masterKeys[candidate])),
     );
-  if (found.length !== request.items.length) return { ok: false, reason: "not_found" };
+    if (!format) return { ok: false, reason: "not_for_sale" };
 
-  const songsById = new Map(found.map((song) => [song.id, song]));
-  const lines = request.items.map((item) => {
-    const song = songsById.get(item.songId);
-    if (!song) return null;
-    // A song can only be sold in a format that is offered and whose file is ready (FR-SHOP-15).
-    if (!song.formats.includes(item.format) || !song.masterKeys[item.format] || song.priceCents <= 0) return null;
-    return { song, format: item.format, totals: computeTotals(song.priceCents, settings.vatRatePercent, settings.pricesIncludeVat) };
-  });
-  if (lines.some((line) => line === null)) return { ok: false, reason: "not_for_sale" };
-  const validLines = lines.filter((line) => line !== null);
-  const totalCents = validLines.reduce((sum, line) => sum + line.totals.totalCents, 0);
-  const vatCents = validLines.reduce((sum, line) => sum + line.totals.vatCents, 0);
+    purchaseAlbum = { slug: albumRow.slug, title: albumRow.title };
+    const allocations = allocatePrice(ALBUM_PRICE_CENTS, albumTracks.length);
+    validLines = albumTracks.map((song, index) => ({
+      song,
+      format,
+      priceCents: allocations[index] ?? 0,
+    }));
+    providerLines = [{ title: albumRow.title, format: "album download", amountCents: ALBUM_PRICE_CENTS }];
+    totalCents = ALBUM_PRICE_CENTS;
+    vatCents = computeTotals(ALBUM_PRICE_CENTS, vatRate, true).vatCents;
+  } else {
+    if (
+      request.items.length === 0 ||
+      request.items.length > 50 ||
+      new Set(request.items.map((item) => item.songId)).size !== request.items.length
+    ) {
+      return { ok: false, reason: "not_for_sale" };
+    }
+    if (request.items.some((item) => !isUuid(item.songId))) return { ok: false, reason: "not_found" };
+
+    const songIds = request.items.map((item) => item.songId);
+    const [found, albumMembers] = await Promise.all([
+      db
+        .select({
+          id: songs.id,
+          slug: songs.slug,
+          title: songs.title,
+          formats: songs.formats,
+          masterKeys: songs.masterKeys,
+          status: songs.status,
+          releaseAt: songs.releaseAt,
+          catalogueRole: songs.catalogueRole,
+        })
+        .from(songs)
+        .where(
+          and(
+            inArray(songs.id, songIds),
+            eq(songs.status, "published"),
+            or(isNull(songs.releaseAt), lte(songs.releaseAt, sql`now()`)),
+          ),
+        ),
+      db
+        .select({ songId: collectionSongs.songId })
+        .from(collectionSongs)
+        .innerJoin(collections, eq(collections.id, collectionSongs.collectionId))
+        .where(and(inArray(collectionSongs.songId, songIds), ne(collections.slug, "singles"))),
+    ]);
+    if (found.some((song) => song.catalogueRole === "album_track") || albumMembers.length > 0) {
+      return { ok: false, reason: "album_only" };
+    }
+    if (found.length !== request.items.length) return { ok: false, reason: "not_found" };
+
+    const songsById = new Map(found.map((song) => [song.id, song]));
+    const lines = request.items.map((item) => {
+      const song = songsById.get(item.songId);
+      if (!song) return null;
+      if (!song.formats.includes(item.format) || !song.masterKeys[item.format]) return null;
+      return { song, format: item.format, priceCents: SINGLE_PRICE_CENTS };
+    });
+    if (lines.some((line) => line === null)) return { ok: false, reason: "not_for_sale" };
+    validLines = lines.filter((line) => line !== null);
+    if (validLines.length === 0) return { ok: false, reason: "not_for_sale" };
+    const itemTotals = validLines.map(() => computeTotals(SINGLE_PRICE_CENTS, vatRate, true));
+    totalCents = itemTotals.reduce((sum, totals) => sum + totals.totalCents, 0);
+    vatCents = itemTotals.reduce((sum, totals) => sum + totals.vatCents, 0);
+    providerLines = validLines.map((line) => ({
+      title: line.song.title,
+      format: line.format,
+      amountCents: line.priceCents,
+    }));
+  }
+
   const firstSong = validLines[0]?.song;
   if (!firstSong) return { ok: false, reason: "not_for_sale" };
-
   const orderItems = validLines.map((line) => ({
     songId: line.song.id,
     format: line.format,
-    priceCents: line.totals.totalCents,
+    priceCents: line.priceCents,
   }));
   const { orderId, orderToken } = await createPendingOrder(db, {
     provider: provider.name,
@@ -104,6 +191,8 @@ export async function startCheckout(
     items: orderItems,
     amountCents: totalCents,
     vatCents,
+    albumSlug: purchaseAlbum?.slug ?? null,
+    albumTitle: purchaseAlbum?.title ?? null,
   });
 
   try {
@@ -111,16 +200,20 @@ export async function startCheckout(
       orderRef: orderId,
       email: request.email.trim().toLowerCase(),
       locale: request.locale,
-      lines: validLines.map((line) => ({
-        title: line.song.title,
-        format: line.format,
-        amountCents: line.totals.totalCents,
-      })),
+      lines: providerLines,
       totalCents,
-      currency: "EUR",
+      currency: PURCHASE_CURRENCY,
       successUrl: absoluteUrl(settings.siteUrl, localePath(request.locale, `/orders/${orderToken}`)),
       // FR-SHOP-17: a cancelled payment returns with a clear message and no paid order.
-      cancelUrl: absoluteUrl(settings.siteUrl, localePath(request.locale, `/songs/${firstSong.slug}?checkout=cancelled`)),
+      cancelUrl: absoluteUrl(
+        settings.siteUrl,
+        localePath(
+          request.locale,
+          purchaseAlbum
+            ? `/collections/${purchaseAlbum.slug}?checkout=cancelled`
+            : `/songs/${firstSong.slug}?checkout=cancelled`,
+        ),
+      ),
     });
     await attachProviderOrder(db, orderId, created.providerOrderId);
     return { ok: true, url: created.redirectUrl, orderId };

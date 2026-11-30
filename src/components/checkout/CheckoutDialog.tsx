@@ -58,7 +58,7 @@ export function CheckoutDialog({
   const [busy, setBusy] = useState<ProviderName | null>(null);
   const [unavailable, setUnavailable] = useState(providers.length === 0);
 
-  const totals = computeTotals(song.priceCents, vat.ratePercent, vat.includesVat);
+  const totals = computeTotals(song.priceCents, vat.ratePercent, true);
 
   async function submit(provider: ProviderName) {
     if (busy) return;
@@ -71,6 +71,7 @@ export function CheckoutDialog({
     setBusy(provider);
     trackEvent("buy_pressed", { song: song.catalogueId, format });
     const result = await startCheckout({
+      kind: "songs",
       items: [{ songId: song.id, format }],
       email: email.trim(),
       consent: true,
@@ -99,6 +100,8 @@ export function CheckoutDialog({
     const message =
       result.reason === "limited"
         ? t("limited")
+        : result.reason === "album_only"
+          ? t("albumOnly")
         : result.reason === "not_for_sale"
           ? t("notForSale")
           : songT("checkoutFailed");
@@ -164,9 +167,7 @@ export function CheckoutDialog({
           <span className="text-right">
             <PriceTag cents={totals.totalCents} locale={locale} className="text-xl" />
             <span className="type-small block text-soft">
-              {vat.includesVat
-                ? t("vatIncluded", { rate: vat.ratePercent })
-                : t("vatAdded", { rate: vat.ratePercent })}
+              {t("vatIncluded", { rate: vat.ratePercent })}
             </span>
           </span>
         </div>

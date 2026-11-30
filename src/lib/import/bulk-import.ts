@@ -4,6 +4,7 @@ import { songs } from "@/lib/db/schema";
 import { createSong, queueProcessing, writeAudit, type Actor } from "@/lib/data/songs-admin";
 import { catalogueCredits, isKarlHeinzMohr } from "@/lib/catalogue/credits";
 import { songInputSchema, songFormats, type SongInput } from "@/lib/validation/song";
+import { SINGLE_PRICE_CENTS } from "@/lib/shop/prices";
 import { parseCsv } from "./csv";
 
 export type ImportFile = { name: string; key: string };
@@ -110,7 +111,7 @@ function prepare(records: Array<Record<string, string>>, files: ImportFile[]): P
       language: record.language || "en",
       lyrics: record.lyrics || null,
       isrc: record.isrc ?? "",
-      priceCents: price ?? undefined,
+      priceCents: SINGLE_PRICE_CENTS,
       formats: formats ?? undefined,
       releaseAt: releaseAt === "invalid" ? null : releaseAt,
       versionLabel: record.version_label || null,

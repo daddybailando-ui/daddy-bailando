@@ -49,7 +49,7 @@ describe("song page data in the database (FR-SONG-01 to 18)", () => {
     await db.insert(shortLinks).values({ songId: mainId, code: "abc234" });
     await db.insert(shortLinks).values({ songId: ids.get("secret-draft") ?? "", code: "draft2" });
 
-    const [set] = await db.insert(collections).values({ title: "Night", slug: "night" }).returning({ id: collections.id });
+    const [set] = await db.insert(collections).values({ title: "Singles", slug: "singles" }).returning({ id: collections.id });
     await db.insert(collectionSongs).values([
       { collectionId: set?.id ?? "", songId: mainId },
       { collectionId: set?.id ?? "", songId: ids.get("party-night") ?? "" },

@@ -12,6 +12,7 @@ import { audioJobs, collectionSongs, collections, songs } from "../src/lib/db/sc
 import { PublishBlockedError } from "../src/lib/data/publish";
 import { putObject } from "../src/lib/storage/r2";
 import { songInputSchema } from "../src/lib/validation/song";
+import { SINGLE_PRICE_CENTS } from "../src/lib/shop/prices";
 
 /**
  * One album: Power Hits - Daddy Bailando Volume 2 (FR-ADM-06, FR-ADM-07, FR-SONG-09, FR-LIB-01).
@@ -215,7 +216,7 @@ for (const [number, title] of [...list.entries()].sort((a, b) => a[0] - b[0])) {
       title,
       style,
       language: "en",
-      priceCents: 149,
+      priceCents: SINGLE_PRICE_CENTS,
       formats: ["m4a", "mp3"],
       releaseAt: year,
       rightsHolder: file.tags.label,

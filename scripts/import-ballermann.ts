@@ -183,7 +183,6 @@ for (const [number, title] of [...list.entries()].sort((a, b) => a[0] - b[0])) {
       title,
       style,
       language: "en",
-      priceCents: 149,
       formats: ["m4a", "mp3"],
       releaseAt: year,
       credits,

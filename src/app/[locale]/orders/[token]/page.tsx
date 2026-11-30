@@ -149,14 +149,17 @@ function Receipt({
   const seller = [settings.seller.name, settings.seller.address, settings.seller.vatId ? t("vatId", { id: settings.seller.vatId }) : null]
     .filter((part): part is string => Boolean(part))
     .join(", ");
+  const pricesIncludeVat = order.amountCents === order.items.reduce((total, item) => total + item.priceCents, 0);
   const rows: Array<{ label: string; value: string; strong?: boolean }> = [
     { label: t("orderNumber"), value: order.number },
     { label: t("orderDate"), value: date },
     { label: t("paidWith"), value: t(order.provider === "paypal" ? "providerPaypal" : "providerStripe") },
-    ...order.items.map((item) => ({ label: `${item.title} (${item.format.toUpperCase()})`, value: money(item.priceCents) })),
+    ...(order.album
+      ? [{ label: t("albumPurchaseLine", { title: order.album.title }), value: money(order.amountCents) }]
+      : order.items.map((item) => ({ label: `${item.title} (${item.format.toUpperCase()})`, value: money(item.priceCents) }))),
     { label: t("net"), value: money(order.netCents) },
     {
-      label: settings.pricesIncludeVat ? t("vatIncluded", { rate: settings.vatRatePercent }) : t("vat", { rate: settings.vatRatePercent }),
+      label: pricesIncludeVat ? t("vatIncluded", { rate: settings.vatRatePercent }) : t("vat", { rate: settings.vatRatePercent }),
       value: money(order.vatCents),
     },
     { label: t("total"), value: money(order.amountCents), strong: true },

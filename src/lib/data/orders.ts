@@ -21,6 +21,8 @@ export type PendingOrderInput = {
   email: string;
   locale: string;
   accountId: string | null;
+  albumSlug?: string | null;
+  albumTitle?: string | null;
   items: ReadonlyArray<{ songId: string; format: string; priceCents: number }>;
   /** What the buyer pays (cents), already decided on the server. */
   amountCents: number;
@@ -46,6 +48,8 @@ export async function createPendingOrder(db: Db, input: PendingOrderInput): Prom
       amountCents: input.amountCents,
       currency: "EUR",
       vatCents: input.vatCents,
+      albumSlug: input.albumSlug ?? null,
+      albumTitle: input.albumTitle ?? null,
       locale: input.locale,
       accountId: input.accountId,
     });
@@ -280,6 +284,7 @@ export type OrderView = {
   vatCents: number;
   netCents: number;
   currency: string;
+  album: { slug: string; title: string } | null;
   items: OrderItemView[];
 };
 
@@ -320,6 +325,7 @@ async function buildView(db: Db, order: typeof orders.$inferSelect): Promise<Ord
     vatCents: order.vatCents,
     netCents: order.amountCents - order.vatCents,
     currency: order.currency,
+    album: order.albumSlug && order.albumTitle ? { slug: order.albumSlug, title: order.albumTitle } : null,
     items: items.map((item) => {
       // The newest link for this song and format is the one that counts.
       const link = links.find((candidate) => candidate.songId === item.songId && candidate.format === item.format);

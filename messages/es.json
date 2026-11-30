@@ -310,6 +310,10 @@
     "description": "Inicia sesión, paga una vez y descarga tus archivos.",
     "cartTitle": "Tu carrito",
     "cartDescription": "Elige un formato para cada canción y paga una vez por la selección.",
+    "albumTitle": "Comprar el álbum completo: {title}",
+    "albumDescription": "Un solo pago incluye todas las canciones de este álbum.",
+    "albumDownload": "descarga del álbum completo · IVA incluido",
+    "albumOnly": "Esta canción forma parte de un álbum y solo se puede comprar con el álbum completo.",
     "formatForSong": "Formato de {title}",
     "removeItem": "Quitar {title} del carrito",
     "format": "Formato",
@@ -351,6 +355,7 @@
       "refunded": "El dinero se ha devuelto y los enlaces de descarga ya no funcionan.",
       "disputed": "El pago está en revisión, así que los enlaces de descarga están en pausa. Escríbenos si necesitas ayuda."
     },
+    "albumPurchaseLine": "{title} (descarga del álbum completo)",
     "problem": {
       "expired": "Ese enlace de descarga ha caducado. Pide uno nuevo abajo.",
       "used": "Ese enlace de descarga se ha usado el máximo de veces. Pide uno nuevo abajo.",
@@ -990,6 +995,7 @@
     "validUntil": "válido hasta {date}",
     "linkEnded": "Este enlace ha caducado. Abre el pedido para obtener uno nuevo.",
     "downloadUnavailable": "La descarga aún no está disponible. Abre el pedido para obtener más información.",
+    "albumTracks": "{count, plural, one {# canción incluida} other {# canciones incluidas}}",
     "openOrder": "Abrir pedido"
   },
   "playlists": {
@@ -1049,14 +1055,9 @@
     "metaDescriptionNoCount": "{title} de Daddy Bailando. Escucha y compra los archivos.",
     "songCount": "{count, plural, one {# canción} other {# canciones}}",
     "songsHeading": "Canciones de esta colección",
-    "purchaseHint": "Selecciona canciones para comprarlas juntas o compra todas las disponibles.",
-    "selectedTotal": "Total seleccionado",
-    "buySelected": "Comprar selección",
-    "buyAll": "Comprar todas",
-    "unavailableTracks": "{count, plural, one {# canción no se puede comprar y aparece marcada abajo.} other {# canciones no se pueden comprar y aparecen marcadas abajo.}}",
-    "unavailableTrack": "No disponible para comprar",
-    "selectTrack": "Seleccionar {title} para comprar",
-    "formatForSong": "Formato de {title}",
+    "buyAlbum": "Comprar álbum — {price}",
+    "albumUnavailable": "El álbum completo aún no está disponible para comprar. Vuelve a intentarlo más tarde.",
+    "previewNote": "Escucha una vista previa de 30 segundos de cada canción.",
     "viewInLibrary": "Filtrar las canciones por esta colección"
   },
   "stations": {
@@ -1166,6 +1167,7 @@
       "playlist": "Inicia sesión para guardar «{song}» en una lista.",
       "buy": "Inicia sesión para comprar «{song}».",
       "buy-many": "Inicia sesión para comprar {count, plural, one {# canción seleccionada} other {# canciones seleccionadas}}.",
+      "buy-album": "Inicia sesión para comprar el álbum completo «{album}».",
       "play": "Inicia sesión para suscribirte y oír las canciones completas."
     },
     "note": "Tu contraseña se queda en el servicio de acceso. Cuando hayas iniciado sesión, terminamos lo que empezaste.",
@@ -1174,6 +1176,7 @@
       "playlist": "Has iniciado sesión. Elige una lista para {song}.",
       "buy": "Has iniciado sesión. Continúa para comprar {song}.",
       "buy-many": "Has iniciado sesión. Continúa para comprar {count, plural, one {# canción seleccionada} other {# canciones seleccionadas}}.",
+      "buy-album": "Has iniciado sesión. Continúa para comprar el álbum completo «{album}».",
       "play": "Has iniciado sesión. Suscríbete para escuchar la canción completa."
     }
   },

@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { isKarlHeinzMohr } from "@/lib/catalogue/credits";
+import { SINGLE_PRICE_CENTS } from "@/lib/shop/prices";
 
 const optionalText = z
   .string()
@@ -32,7 +33,7 @@ export const songInputSchema = z.object({
   explicit: z.boolean().default(false),
   introSeconds: z.number().int().min(0).max(600).nullable().optional(),
   endingType: z.enum(["fade", "cold"]).nullable().optional(),
-  priceCents: z.number().int().min(0).max(100000).default(149),
+  priceCents: z.number().int().min(0).max(100000).default(SINGLE_PRICE_CENTS),
   formats: z.array(z.enum(songFormats)).min(1, "Choose at least one format").default(["m4a", "mp3"]),
   cdPriceCents: z.number().int().min(0).max(100000).nullable().optional(),
   status: z.enum(["draft", "scheduled", "published"]).default("draft"),

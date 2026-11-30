@@ -20,6 +20,7 @@ export type PanelPlatform = { platform: string; url: string };
 
 type ListenBuyPanelProps = {
   song: SongSummary;
+  purchasable?: boolean;
   /** Shown only when CD orders are on (FR-SONG-05). */
   cdPriceCents: number | null;
   cdOrdersOpen: boolean;
@@ -64,7 +65,15 @@ function Row({
 }
 
 /** Panel "Listen, buy and licence" (FR-SONG-05). */
-export function ListenBuyPanel({ song, cdPriceCents, cdOrdersOpen, platforms, pageUrl, shortUrl }: ListenBuyPanelProps) {
+export function ListenBuyPanel({
+  song,
+  purchasable = true,
+  cdPriceCents,
+  cdOrdersOpen,
+  platforms,
+  pageUrl,
+  shortUrl,
+}: ListenBuyPanelProps) {
   const t = useTranslations("song");
   const names = useTranslations("platforms");
   const locale = useLocale();
@@ -75,7 +84,7 @@ export function ListenBuyPanel({ song, cdPriceCents, cdOrdersOpen, platforms, pa
   const { addToCart } = useCheckout();
   const toast = useToast();
   const { openPlaylistPicker } = usePlaylistPicker();
-  const canBuy = !song.upcoming && format !== undefined;
+  const canBuy = purchasable && !song.upcoming && format !== undefined;
 
   return (
     <section aria-labelledby="listen-buy-title" className="card-surface p-5 sm:p-6">

@@ -3,6 +3,7 @@ import { SINGLES_COLLECTION_SLUG, singlesCatalogueCondition } from "@/lib/catalo
 import type { Db } from "@/lib/db/client";
 import { collectionSongs, collections, songs } from "@/lib/db/schema";
 import { queryRows } from "@/lib/db/query";
+import { SINGLE_PRICE_CENTS } from "@/lib/shop/prices";
 import type { SongFormat, SongSummary } from "@/lib/types";
 import { fold, tokenize } from "./match";
 import type { LibraryFacets, LibraryPage, LibraryQuery } from "./params";
@@ -123,7 +124,7 @@ export function toSummary(row: Row): SongSummary {
     year: row.year,
     lengthSeconds: row.lengthSeconds,
     coverKey: row.coverKey,
-    priceCents: row.priceCents,
+    priceCents: SINGLE_PRICE_CENTS,
     formats: row.formats.filter((value): value is SongFormat => FORMATS.has(value)),
     versionLabel: row.versionLabel,
     versionCount: row.versionCount,

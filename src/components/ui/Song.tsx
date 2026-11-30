@@ -45,6 +45,8 @@ type SongViewProps = {
   priority?: boolean;
   /** Search words to mark in the title (FR-LIB-02). */
   highlight?: string;
+  /** Album track rows are previews only; albums are purchased as one product. */
+  hidePurchase?: boolean;
   className?: string;
 };
 
@@ -223,6 +225,7 @@ export function SongRow({
   labels,
   actions,
   highlight: highlightQuery,
+  hidePurchase = false,
   className,
 }: SongViewProps) {
   const href = `/songs/${song.slug}`;
@@ -263,6 +266,10 @@ export function SongRow({
       </div>
       {song.upcoming ? (
         <span className="type-small ml-auto text-soft">{labels.upcoming}</span>
+      ) : hidePurchase ? (
+        <div className="ml-auto flex shrink-0 items-center">
+          <QueueButtons song={song} labels={labels} actions={actions} compact />
+        </div>
       ) : (
         <div className="ml-auto flex shrink-0 items-center gap-1">
           <PriceTag cents={song.priceCents} locale={locale} className="mr-1" />

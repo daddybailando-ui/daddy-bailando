@@ -1,4 +1,4 @@
-import { eq, type SQL } from "drizzle-orm";
+import { eq, sql, type SQL } from "drizzle-orm";
 import { songs } from "@/lib/db/schema";
 
 /** Songs that are not on an album live in this collection (decision 65). It is not shown as an album. */
@@ -15,7 +15,12 @@ export function isAlbumCollection(slug: string): boolean {
  * An album track stays off those lists even when "all versions" is on. Album pages read the collection, not this flag.
  */
 export function singlesCatalogueCondition(): SQL {
-  return eq(songs.catalogueRole, "single");
+  return sql`${eq(songs.catalogueRole, "single")} and not exists (
+    select 1
+    from collection_songs album_member
+    join collections album on album.id = album_member.collection_id
+    where album_member.song_id = "songs"."id" and album.slug <> ${SINGLES_COLLECTION_SLUG}
+  )`;
 }
 
 /** Album pages show the album cover on every track. The stored cover and the audio file are unchanged. */

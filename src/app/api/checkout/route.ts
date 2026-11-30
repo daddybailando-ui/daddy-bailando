@@ -16,8 +16,8 @@ export const dynamic = "force-dynamic";
 const noStore = { "Cache-Control": "no-store" };
 
 /**
- * Starts a purchase (FR-SHOP-03). The browser sends songs, formats and consent; the price, files,
- * email and account are decided here. Answers with the payment page address.
+ * Starts a purchase (FR-SHOP-03). The browser sends song ids or an album slug, formats and consent;
+ * the price, files, email and account are decided here. Answers with the payment page address.
  * 503 means buying is not switched on yet (no database, no provider keys or no link secret).
  */
 export async function POST(request: Request) {
@@ -73,7 +73,9 @@ export async function POST(request: Request) {
     db,
     {
       accountId: account.id,
-      items: parsed.data.items,
+      ...(parsed.data.kind === "album"
+        ? { kind: "album" as const, albumSlug: parsed.data.albumSlug }
+        : { kind: "songs" as const, items: parsed.data.items }),
       email: account.email,
       locale: parsed.data.locale,
     },
@@ -81,6 +83,11 @@ export async function POST(request: Request) {
     settings,
   );
   if (result.ok) return NextResponse.json({ url: result.url }, { headers: noStore });
-  const status = result.reason === "not_found" ? 404 : result.reason === "not_for_sale" ? 409 : 502;
+  const status =
+    result.reason === "not_found"
+      ? 404
+      : result.reason === "not_for_sale" || result.reason === "album_only"
+        ? 409
+        : 502;
   return NextResponse.json({ error: result.reason }, { status, headers: noStore });
 }

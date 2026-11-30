@@ -21,6 +21,8 @@ type PlayableProps = {
   highlight?: string;
   /** Album pages disable purchases for tracks without a released, sale-ready master. */
   purchaseAvailable?: boolean;
+  /** Album track rows are previews only; the album itself is the purchasable item. */
+  hidePurchase?: boolean;
   /** Position in the list: staggers the entrance when the card scrolls into view. */
   motionIndex?: number;
 };
@@ -106,6 +108,7 @@ export function PlayableSongRow(props: PlayableProps) {
       labels={labels}
       actions={actions}
       highlight={props.highlight}
+      hidePurchase={props.hidePurchase}
     />
   );
 }

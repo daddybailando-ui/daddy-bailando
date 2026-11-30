@@ -307,6 +307,7 @@ export default async function SongPage({ params }: Props) {
 
           <ListenBuyPanel
             song={summary}
+            purchasable={albums.length === 0}
             cdPriceCents={song.cdPriceCents}
             cdOrdersOpen={settings.cdOrdersOpen}
             platforms={platforms}
@@ -332,7 +333,7 @@ export default async function SongPage({ params }: Props) {
         </section>
       ) : null}
 
-      <StickyBuyBar song={summary} />
+      <StickyBuyBar song={summary} purchasable={albums.length === 0} />
       <SongViewTracker catalogueId={song.catalogueId} />
     </div>
   );

@@ -57,6 +57,13 @@
       "when": 1794000000000,
       "tag": "0007_catalogue_role",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1796061680345,
+      "tag": "0008_fixed_album_pricing",
+      "breakpoints": true
     }
   ]
 }

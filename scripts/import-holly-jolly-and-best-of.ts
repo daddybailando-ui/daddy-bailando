@@ -13,6 +13,7 @@ import { audioJobs, collectionSongs, collections, songs } from "../src/lib/db/sc
 import { PublishBlockedError } from "../src/lib/data/publish";
 import { bucketName, putObject } from "../src/lib/storage/r2";
 import { songInputSchema } from "../src/lib/validation/song";
+import { SINGLE_PRICE_CENTS } from "../src/lib/shop/prices";
 
 /**
  * Holly Jolly and Power Hits Best Of (FR-ADM-06, FR-ADM-07, FR-SONG-09, FR-LIB-01).
@@ -276,7 +277,7 @@ for (const album of albums) {
           title,
           style,
           language: "en",
-          priceCents: 149,
+          priceCents: SINGLE_PRICE_CENTS,
           formats: ["m4a", "mp3"],
           releaseAt: /^\d{4}$/.test(file.tags.year) ? `${file.tags.year}-01-01T00:00:00.000Z` : "",
           rightsHolder: file.tags.label || "Carl Bausch Music",

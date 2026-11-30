@@ -11,13 +11,13 @@ import { useBuy } from "./useBuy";
  * On phones, a bar above the mini player with the price and one Buy button (FR-SONG-11).
  * It follows the player bar: `--player-space` is the height of the mini player, or zero.
  */
-export function StickyBuyBar({ song }: { song: SongSummary }) {
+export function StickyBuyBar({ song, purchasable = true }: { song: SongSummary; purchasable?: boolean }) {
   const t = useTranslations("song");
   const locale = useLocale();
   const player = usePlayer();
   const { buy } = useBuy(song);
   const format = song.formats[0];
-  if (song.upcoming || !format) return null;
+  if (!purchasable || song.upcoming || !format) return null;
   const playerShown = player.index >= 0;
 
   return (

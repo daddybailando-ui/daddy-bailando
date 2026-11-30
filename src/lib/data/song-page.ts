@@ -1,6 +1,7 @@
 import { and, asc, desc, eq, isNull, ne, or, sql } from "drizzle-orm";
 import { getDb, type Db } from "@/lib/db/client";
 import { platformLinks, shortLinks, songCredits, songs } from "@/lib/db/schema";
+import { singlesCatalogueCondition } from "@/lib/catalogue/singles";
 import { summaryColumns, toSummary } from "@/lib/library/db";
 import { searchMemory } from "@/lib/library/memory";
 import { parseLibraryQuery } from "@/lib/library/params";
@@ -121,6 +122,7 @@ export async function relatedSongsDb(db: Db, song: Pick<SongDetail, "id" | "pare
     .where(
       and(
         eq(songs.status, "published"),
+        singlesCatalogueCondition(),
         isNull(songs.parentSongId),
         ne(songs.id, rootId),
         ne(songs.id, song.id),

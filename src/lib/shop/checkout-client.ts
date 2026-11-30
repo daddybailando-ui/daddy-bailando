@@ -2,16 +2,21 @@ import type { ProviderName } from "@/lib/payments/types";
 import type { SongFormat } from "@/lib/types";
 
 export type CheckoutRequest = {
-  items: ReadonlyArray<{ songId: string; format: SongFormat }>;
   email: string;
   consent: true;
   provider?: ProviderName;
   locale: string;
-};
+} & (
+  | { kind: "songs"; items: ReadonlyArray<{ songId: string; format: SongFormat }> }
+  | { kind: "album"; albumSlug: string }
+);
 
 export type CheckoutResult =
   | { ok: true; url: string }
-  | { ok: false; reason: "unavailable" | "limited" | "not_for_sale" | "invalid" | "failed" | "unauthorized" };
+  | {
+      ok: false;
+      reason: "unavailable" | "limited" | "not_for_sale" | "album_only" | "invalid" | "failed" | "unauthorized";
+    };
 
 /**
  * Starts a purchase. Only the song, the format, the email and the consent go to the server; the
@@ -30,7 +35,10 @@ export async function startCheckout(input: CheckoutRequest): Promise<CheckoutRes
     // 401: the session ended or never existed; the page opens the sign-in dialog.
     if (response.status === 401) return { ok: false, reason: "unauthorized" };
     if (response.status === 429) return { ok: false, reason: "limited" };
-    if (response.status === 409) return { ok: false, reason: "not_for_sale" };
+    if (response.status === 409) {
+      const body = (await response.json()) as { error?: unknown };
+      return { ok: false, reason: body.error === "album_only" ? "album_only" : "not_for_sale" };
+    }
     if (response.status === 422) return { ok: false, reason: "invalid" };
     if (!response.ok) return { ok: false, reason: "failed" };
     const body = (await response.json()) as { url?: unknown };

@@ -84,7 +84,7 @@ export function ComponentGallery({ locale }: { locale: string }) {
         <p className="type-lead measure">Body large for intros and short summaries.</p>
         <p>Body text at sixteen pixels, never smaller on mobile.</p>
         <p className="type-small text-soft">Small text for meta lines.</p>
-        <p className="type-numbers">1:49 · 2026 · €1.49</p>
+        <p className="type-numbers">1:49 · 2026 · €1.29</p>
       </Block>
 
       <Block title="Button">
@@ -222,7 +222,7 @@ export function ComponentGallery({ locale }: { locale: string }) {
           <Skeleton className="h-24" />
         </div>
         <div className="flex flex-wrap items-center gap-6">
-          <PriceTag cents={149} locale={locale} />
+          <PriceTag cents={129} locale={locale} />
           <PriceTag cents={1299} locale={locale} />
           <EqIcon playing />
           <EqIcon playing={false} />

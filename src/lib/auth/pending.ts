@@ -5,6 +5,7 @@ export type PendingAction =
   | { type: "playlist"; song: SongSummary }
   | { type: "buy"; song: SongSummary; format?: SongFormat }
   | { type: "buy-many"; items: ReadonlyArray<{ song: SongSummary; format: SongFormat }>; source?: "cart" }
+  | { type: "buy-album"; albumSlug: string; albumTitle: string }
   | { type: "play"; song: SongSummary };
 
 export type StoredPending = { action: PendingAction; savedAt: number };
@@ -52,6 +53,16 @@ export function parsePending(raw: string | null, now: number): PendingAction | n
     if (action.type === "buy" && isSong(action.song)) {
       const format = isSongFormat(action.format) && action.song.formats.includes(action.format) ? action.format : undefined;
       return { type: "buy", song: action.song, ...(format ? { format } : {}) };
+    }
+    if (
+      action.type === "buy-album" &&
+      typeof action.albumSlug === "string" &&
+      /^[a-z0-9][a-z0-9-]{0,199}$/.test(action.albumSlug) &&
+      typeof action.albumTitle === "string" &&
+      action.albumTitle.length > 0 &&
+      action.albumTitle.length <= 300
+    ) {
+      return { type: "buy-album", albumSlug: action.albumSlug, albumTitle: action.albumTitle };
     }
     if (
       action.type === "buy-many" &&

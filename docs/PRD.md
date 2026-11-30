@@ -588,8 +588,9 @@ page with search; a removed song redirects to the
 library
 FR-SONG-15 Upcoming songs show a release date and a notify-
 me field instead of Buy
-FR-SONG-16 Sample data for build only: download 1.49 and 1.99
-euros, CD 12.99 euros. Real prices are set in admin
+FR-SONG-16 Downloads cost EUR 1.29 per standalone single and
+EUR 9.90 per complete album. The sample CD price is
+EUR 12.99; CD orders are not switched on
 ID Requirement
 FR-SUB-01 Page title: Support Daddy Bailando directly, with
 one intro line about full streaming, own files and
@@ -872,22 +873,22 @@ for the waveform
 Daddy Bailando Streaming Portal: Build PRD v2
 Page 25 of 44
 === PAGE 26 ===
-9. Shop, payments and downloads (FR-SHOP-01 to 20)
+9. Shop, payments and downloads (FR-SHOP-01 to 21)
 ID Requirement
 FR-SHOP-01 Buy from a song page, card, row, the player sheet,
 the featured card or a collection. Sign-in is required
 for every purchase
-FR-SHOP-02 One checkout can include up to 50 distinct songs.
-The listener can choose formats per song; a collection
-offers individual track selection or all tracks with
-ready-to-buy files. Checkout shows one combined total,
-the account email and a required checkbox confirming
-the terms and digital download rules. Wording is
-supplied by the lawyer
-FR-SHOP-03 The server creates the PayPal order with the price
-from the database, never from the browser
-FR-SHOP-04 PayPal opens; the visitor pays with PayPal or a card
-inside PayPal. No card data touches the portal
+FR-SHOP-02 One checkout can include up to 50 distinct standalone
+songs. The listener can choose formats per song. Album
+pages offer the complete album only, not individual tracks.
+Checkout shows one combined total, the account email and
+a required checkbox confirming the terms and digital
+download rules. Wording is supplied by the lawyer
+FR-SHOP-03 The server sets prices at EUR 1.29 per standalone
+single and EUR 9.90 per complete album; it never trusts
+a price from the browser
+FR-SHOP-04 Stripe or PayPal opens; the visitor pays with the
+selected provider. No card data touches the portal
 FR-SHOP-05 After approval the server captures the payment
 and saves the order only if the capture is complete.
 Each purchased track appears under Downloads in the
@@ -928,7 +929,7 @@ added without changing pages
 FR-SHOP-15 Files delivered: the format set per song (M4A, MP3,
 WAV or several). File metadata carries title, artist,
 ISRC and the cover
-FR-SHOP-16 Prices are in euros in every language; PayPal
+FR-SHOP-16 Prices are in euros in every language; the provider
 handles the visitor's currency
 FR-SHOP-17 Failed or cancelled payment returns the visitor to
 the song page with a clear message and no order
@@ -942,6 +943,11 @@ with the plan limits from the plans table; a failed
 payment gives a 7 day grace period
 Daddy Bailando Streaming Portal: Build PRD v2
 Page 27 of 44
+FR-SHOP-21 The server rejects individual track purchases for
+album members. A paid album order grants expiring
+signed downloads and full-stream access for every track;
+single purchases grant access to that single. Subscribers
+retain their existing full-stream access
 === PAGE 28 ===
 10. Data model
 PostgreSQL with Drizzle ORM. All tables have id (uuid), created_at and updated_at.

@@ -337,6 +337,10 @@
     "description": "Sign in, pay once and download your files.",
     "cartTitle": "Your cart",
     "cartDescription": "Choose a format for each song, then pay once for your selection.",
+    "albumTitle": "Buy the complete album: {title}",
+    "albumDescription": "One payment includes every track on this album.",
+    "albumDownload": "complete album download · VAT included",
+    "albumOnly": "This track is part of an album and can only be bought with the complete album.",
     "formatForSong": "Format for {title}",
     "removeItem": "Remove {title} from your cart",
     "format": "Format",
@@ -378,6 +382,7 @@
       "refunded": "The money has been paid back and the download links no longer work.",
       "disputed": "The payment is being reviewed, so the download links are paused. Write to us if you need help."
     },
+    "albumPurchaseLine": "{title} (complete album download)",
     "problem": {
       "expired": "That download link has expired. Ask for a new one below.",
       "used": "That download link has been used the maximum number of times. Ask for a new one below.",
@@ -1017,6 +1022,7 @@
     "validUntil": "valid until {date}",
     "linkEnded": "This link has ended. Open the order to get a new one.",
     "downloadUnavailable": "The download is not ready yet. Open the order for details.",
+    "albumTracks": "{count, plural, one {# track included} other {# tracks included}}",
     "openOrder": "Open order"
   },
   "playlists": {
@@ -1076,14 +1082,9 @@
     "metaDescriptionNoCount": "{title} by Daddy Bailando. Listen and buy the files.",
     "songCount": "{count, plural, one {# song} other {# songs}}",
     "songsHeading": "Songs in this collection",
-    "purchaseHint": "Select tracks to buy together, or buy all available tracks.",
-    "selectedTotal": "Selected total",
-    "buySelected": "Buy selected",
-    "buyAll": "Buy all",
-    "unavailableTracks": "{count, plural, one {# track is not available to buy and is marked below.} other {# tracks are not available to buy and are marked below.}}",
-    "unavailableTrack": "Not available to buy",
-    "selectTrack": "Select {title} to buy",
-    "formatForSong": "Format for {title}",
+    "buyAlbum": "Buy album — {price}",
+    "albumUnavailable": "The complete album is not available to buy yet. Please check back later.",
+    "previewNote": "Play a 30-second preview of each track.",
     "viewInLibrary": "Filter the song library by this collection"
   },
   "stations": {
@@ -1167,6 +1168,7 @@
       "playlist": "Sign in to save “{song}” to a playlist.",
       "buy": "Sign in to buy “{song}”.",
       "buy-many": "Sign in to buy {count, plural, one {# selected song} other {# selected songs}}.",
+      "buy-album": "Sign in to buy the complete album “{album}”.",
       "play": "Sign in to subscribe and hear full songs."
     },
     "note": "Your password stays with the sign-in service. Once you are signed in, we finish what you started.",
@@ -1175,6 +1177,7 @@
       "playlist": "You are signed in. Choose a playlist for {song}.",
       "buy": "You are signed in. Carry on to buy {song}.",
       "buy-many": "You are signed in. Continue to buy {count, plural, one {# selected song} other {# selected songs}}.",
+      "buy-album": "You are signed in. Continue to buy the complete album “{album}”.",
       "play": "You are signed in. Subscribe to hear the full song."
     }
   },

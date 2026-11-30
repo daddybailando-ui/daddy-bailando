@@ -5,7 +5,7 @@ import { queryRows } from "@/lib/db/query";
 import { collectionSongs, collections, songs } from "@/lib/db/schema";
 import { summaryColumns, toSummary } from "@/lib/library/db";
 import { SAMPLE_SONGS } from "@/lib/sample-data";
-import type { SongSummary } from "@/lib/types";
+import type { SongFormat, SongSummary } from "@/lib/types";
 import { writeAudit, type Actor } from "./songs-admin";
 import { slugify } from "./slug";
 import type { CollectionCreateInput, CollectionUpdateInput } from "@/lib/validation/collection";
@@ -20,7 +20,9 @@ export type PublicCollection = {
   title: string;
   description: string | null;
   coverKey: string | null;
-  songs: Array<SongSummary & { purchaseAvailable: boolean }>;
+  albumPurchaseAvailable: boolean;
+  albumFormat: SongFormat | null;
+  songs: SongSummary[];
 };
 
 export const SAMPLE_COLLECTION_SLUG = "sample-collection";
@@ -42,7 +44,9 @@ function sampleCollection(): PublicCollection {
     title: "Sample collection",
     description: "Placeholder songs used while the site runs without a database.",
     coverKey: null,
-    songs: SAMPLE_SONGS.slice(0, 6).map((song) => ({ ...song, purchaseAvailable: false })),
+    albumPurchaseAvailable: false,
+    albumFormat: null,
+    songs: SAMPLE_SONGS.slice(0, 6),
   };
 }
 
@@ -60,24 +64,33 @@ export async function getCollectionDb(db: Db, slug: string): Promise<PublicColle
   const [row] = await db.select().from(collections).where(eq(collections.slug, slug)).limit(1);
   if (!row) return null;
   const rows = await db
-    .select({ ...summaryColumns, masterKeys: songs.masterKeys })
+    .select({ ...summaryColumns, masterKeys: songs.masterKeys, status: songs.status })
     .from(collectionSongs)
     .innerJoin(songs, eq(songs.id, collectionSongs.songId))
-    .where(and(eq(collectionSongs.collectionId, row.id), eq(songs.status, "published")))
+    .where(eq(collectionSongs.collectionId, row.id))
     .orderBy(asc(collectionSongs.position), asc(songs.title));
+  const publicRows = rows.filter((track) => track.status === "published");
+  const now = Date.now();
+  const albumFormat = (["m4a", "mp3", "wav"] as const).find(
+    (format) =>
+      rows.length > 0 &&
+      rows.every(
+        (track) =>
+          track.status === "published" &&
+          (track.releaseAt === null || track.releaseAt.getTime() <= now) &&
+          track.formats.includes(format) &&
+          Boolean(track.masterKeys[format]),
+      ),
+  ) ?? null;
   return {
     id: row.id,
     slug: row.slug,
     title: row.title,
     description: row.description,
     coverKey: collectionCover(row.coverKey),
-    songs: rows.map((row) => ({
-      ...toSummary(row),
-      purchaseAvailable:
-        row.priceCents > 0 &&
-        !row.upcoming &&
-        row.formats.some((format) => Boolean(row.masterKeys[format])),
-    })),
+    albumPurchaseAvailable: isAlbumCollection(row.slug) && albumFormat !== null,
+    albumFormat: isAlbumCollection(row.slug) ? albumFormat : null,
+    songs: publicRows.map(toSummary),
   };
 }
 

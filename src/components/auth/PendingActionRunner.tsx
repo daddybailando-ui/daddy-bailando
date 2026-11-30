@@ -18,7 +18,7 @@ export function PendingActionRunner() {
   const toast = useToast();
   const { signedIn, pending, claimPending } = useAuth();
   const { openPlaylistPicker } = usePlaylistPicker();
-  const { openCheckout, openCheckoutMany } = useCheckout();
+  const { openCheckout, openCheckoutMany, openAlbumCheckout } = useCheckout();
   const router = useRouter();
 
   useEffect(() => {
@@ -28,15 +28,18 @@ export function PendingActionRunner() {
     toast.show(
       action.type === "buy-many"
         ? t("resumed.buy-many", { count: action.items.length })
-        : t(`resumed.${action.type}`, { song: action.song.title }),
+        : action.type === "buy-album"
+          ? t("resumed.buy-album", { album: action.albumTitle })
+          : t(`resumed.${action.type}`, { song: action.song.title }),
       "success",
     );
     if (action.type === "playlist") openPlaylistPicker(action.song);
     if (action.type === "buy") openCheckout(action.song, action.format);
     if (action.type === "buy-many") openCheckoutMany(action.items, action.source);
+    if (action.type === "buy-album") openAlbumCheckout(action.albumSlug, action.albumTitle);
     // Signing in does not unlock the song. Continue to the subscribe page.
     if (action.type === "play") router.push("/subscribe");
-  }, [signedIn, pending, claimPending, toast, t, openPlaylistPicker, openCheckout, openCheckoutMany, router]);
+  }, [signedIn, pending, claimPending, toast, t, openPlaylistPicker, openCheckout, openCheckoutMany, openAlbumCheckout, router]);
 
   return null;
 }

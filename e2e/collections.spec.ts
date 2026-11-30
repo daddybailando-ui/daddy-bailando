@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 test.describe("collection pages (FR-ADM-07)", () => {
-  test("a collection page lists its songs in order and is indexable", async ({ page, request }) => {
+  test("an album page lists preview-only tracks and one complete-album purchase", async ({ page, request }) => {
     const response = await request.get("/collections/sample-collection");
     expect(response.status()).toBe(200);
     expect(response.headers()["x-robots-tag"] ?? "").not.toContain("noindex");
@@ -12,8 +12,10 @@ test.describe("collection pages (FR-ADM-07)", () => {
     await expect(list).toBeVisible();
     expect(await list.getByRole("listitem").count()).toBeGreaterThan(0);
     await expect(page.getByRole("button", { name: /^Play:/ }).first()).toBeVisible();
-    await expect(page.getByRole("button", { name: /^Buy:/ }).first()).toBeVisible();
+    await expect(page.getByTestId("buy-album")).toBeVisible();
+    await expect(list.getByRole("button", { name: /^Buy:/ })).toHaveCount(0);
     await expect(page.getByRole("button", { name: /^Add to playlist:/ }).first()).toBeVisible();
+    await expect(page.getByText("Play a 30-second preview of each track.")).toBeVisible();
     await expect(page.getByTestId("collection-song-count")).toHaveCount(0);
   });
 

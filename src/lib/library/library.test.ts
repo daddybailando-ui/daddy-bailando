@@ -178,8 +178,7 @@ describe("library search in the database (FR-LIB-02, 03, 04, 09)", () => {
       .values({ title: "Singles", slug: "singles" })
       .returning({ id: collections.id });
     await db.insert(collectionSongs).values([
-      { collectionId: set?.id ?? "", songId: bySlug.get("noche-latina") ?? "", position: 1 },
-      { collectionId: set?.id ?? "", songId: bySlug.get("hidden-track") ?? "", position: 2 },
+      { collectionId: set?.id ?? "", songId: bySlug.get("hidden-track") ?? "", position: 1 },
       { collectionId: singles?.id ?? "", songId: bySlug.get("noche-latina") ?? "", position: 1 },
     ]);
   }, 60_000);

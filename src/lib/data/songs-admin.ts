@@ -11,6 +11,7 @@ import {
   type SongRow,
 } from "@/lib/db/schema";
 import type { SongInput } from "@/lib/validation/song";
+import { SINGLE_PRICE_CENTS } from "@/lib/shop/prices";
 import { PublishBlockedError, publishBlockers, type PublishBlocker } from "./publish";
 import { formatCatalogueId, generateShortCode, slugify } from "./slug";
 
@@ -97,7 +98,7 @@ function rowValues(input: SongInput) {
     explicit: input.explicit,
     introSeconds: input.introSeconds ?? null,
     endingType: input.endingType ?? null,
-    priceCents: input.priceCents,
+    priceCents: SINGLE_PRICE_CENTS,
     formats: input.formats,
     cdPriceCents: input.cdPriceCents ?? null,
     releaseAt: input.releaseAt ? new Date(input.releaseAt) : null,

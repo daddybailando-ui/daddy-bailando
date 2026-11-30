@@ -11,7 +11,6 @@ const ctx: OrderEmailContext = {
   siteUrl: "https://example.com",
   seller: { name: "Daddy Bailando", address: "Musterstrasse 1, Berlin", vatId: "DE123456789" },
   vatRatePercent: 19,
-  pricesIncludeVat: true,
   delivery: { expiryDays: 7, limit: 5 },
 };
 
@@ -30,6 +29,7 @@ const order: OrderView = {
   vatCents: 24,
   netCents: 125,
   currency: "EUR",
+  album: null,
   items: [
     {
       itemId: "i1",
@@ -77,10 +77,34 @@ describe("order emails (FR-SHOP-08, FR-SHOP-10, FR-SHOP-12)", () => {
     expect(email.footer[0]).toBe("seller(seller=Daddy Bailando, Musterstrasse 1, Berlin, vatId(id=DE123456789))");
   });
 
-  it("shows VAT as an added line when prices exclude it, and leaves out missing seller details", () => {
-    const email = buildOrderEmail("receipt", order, {
+  it("shows a purchased album as one EUR total while retaining links for every track", () => {
+    const albumOrder: OrderView = {
+      ...order,
+      album: { slug: "test-album", title: "Test Album" },
+      amountCents: 990,
+      vatCents: 158,
+      netCents: 832,
+      items: [
+        { ...order.items[0]!, priceCents: 495 },
+        {
+          ...order.items[0]!,
+          itemId: "i2",
+          songId: "s2",
+          title: "Second Track",
+          priceCents: 495,
+          download: { token: "E".repeat(43), expiresAt: new Date("2026-11-11T10:00:00Z"), downloadsLeft: 5, usable: true },
+        },
+      ],
+    };
+    const email = buildOrderEmail("receipt", albumOrder, ctx);
+    expect(email.table?.rows.map((row) => row.label)).toContain("albumPurchaseLine(title=Test Album)");
+    expect(email.table?.rows.map((row) => row.label)).not.toContain("Island <Reggae> (M4A)");
+    expect(email.links).toHaveLength(2);
+  });
+
+  it("shows VAT as an added line for orders where the buyer pays it on top, and leaves out missing seller details", () => {
+    const email = buildOrderEmail("receipt", { ...order, amountCents: 177, vatCents: 28, netCents: 149 }, {
       ...ctx,
-      pricesIncludeVat: false,
       seller: { name: "Daddy Bailando", address: null, vatId: null },
     });
     expect(email.table?.rows.map((row) => row.label)).toContain("vat(rate=19)");

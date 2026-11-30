@@ -44,7 +44,7 @@ describe("bulk import (FR-ADM-06, FR-ADM-17)", () => {
     expect(await db.select().from(songs)).toHaveLength(0);
   });
 
-  it("creates drafts, queues jobs and groups versions under the original", async () => {
+  it("ignores CSV download prices, creates drafts and groups versions under the original", async () => {
     const report = await runImport(db, actor, csv, files);
     expect(report.created).toBe(2);
     const rows = await db.select().from(songs);
@@ -52,8 +52,8 @@ describe("bulk import (FR-ADM-06, FR-ADM-17)", () => {
     const original = rows.find((row) => !row.versionLabel);
     const version = rows.find((row) => row.versionLabel);
     expect(version?.parentSongId).toBe(original?.id);
-    expect(version?.priceCents).toBe(199);
-    expect(original?.priceCents).toBe(149);
+    expect(version?.priceCents).toBe(129);
+    expect(original?.priceCents).toBe(129);
     const jobs = await db.select().from(audioJobs);
     expect(jobs.map((job) => job.kind).sort()).toEqual(["audio", "audio", "cover"]);
   });

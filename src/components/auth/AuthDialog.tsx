@@ -14,7 +14,7 @@ const PHONE_QUERY = "(max-width: 767px)";
 
 /**
  * "Sign in to continue": opens when a signed-out visitor presses Add to playlist, Buy or Play full
- * song, so they never leave the page. Google or an email link, no passwords (FR-ACC-01). Centred
+ * song, so they never leave the page. Centred
  * on larger screens, a bottom sheet on phones. Radix gives the focus trap, Escape, `aria-modal`
  * labelling and the return of focus; the motion comes from `lib/motion.ts` and follows reduced motion.
  */
@@ -43,6 +43,8 @@ export function AuthDialog({
   const intro =
     action.type === "buy-many"
       ? t("intro.buy-many", { count: action.items.length })
+      : action.type === "buy-album"
+        ? t("intro.buy-album", { album: action.albumTitle })
       : t(`intro.${action.type}`, { song: action.song.title });
 
   function change(value: boolean) {

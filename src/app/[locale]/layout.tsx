@@ -87,7 +87,7 @@ export default async function LocaleLayout({
             <ShellProvider>
               <CheckoutProvider
                 providers={configuredProviders()}
-                vat={{ includesVat: settings.pricesIncludeVat, ratePercent: settings.vatRatePercent }}
+                vat={{ includesVat: true, ratePercent: settings.vatRatePercent }}
               >
               <PlaylistProvider>
               <a

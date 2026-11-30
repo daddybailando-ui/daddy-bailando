@@ -9,6 +9,7 @@ import type { SongFormat, SongSummary } from "@/lib/types";
 // The dialog and its form load the first time someone presses Buy (NFR-03).
 const CheckoutDialog = dynamic(() => import("./CheckoutDialog").then((module) => module.CheckoutDialog));
 const CartCheckoutDialog = dynamic(() => import("./CartCheckoutDialog").then((module) => module.CartCheckoutDialog));
+const AlbumCheckoutDialog = dynamic(() => import("./AlbumCheckoutDialog").then((module) => module.AlbumCheckoutDialog));
 
 export type VatMode = { includesVat: boolean; ratePercent: number };
 export type CheckoutItem = { song: SongSummary; format: SongFormat };
@@ -19,6 +20,7 @@ type CheckoutContextValue = {
   addToCart: (song: SongSummary, format: SongFormat) => void;
   openCart: () => void;
   openCheckoutMany: (items: ReadonlyArray<CheckoutItem>, source?: "selection" | "cart") => void;
+  openAlbumCheckout: (albumSlug: string, albumTitle: string) => void;
   cartCount: number;
 };
 
@@ -26,7 +28,8 @@ const CheckoutContext = createContext<CheckoutContextValue | null>(null);
 
 type Selection =
   | { kind: "single"; song: SongSummary; format: SongFormat | undefined }
-  | { kind: "many"; items: ReadonlyArray<CheckoutItem>; source: "cart" | "selection" };
+  | { kind: "many"; items: ReadonlyArray<CheckoutItem>; source: "cart" | "selection" }
+  | { kind: "album"; albumSlug: string; albumTitle: string };
 
 export function CheckoutProvider({
   providers,
@@ -69,6 +72,15 @@ export function CheckoutProvider({
     },
     [requireAuth],
   );
+  const openAlbumCheckout = useCallback(
+    (albumSlug: string, albumTitle: string) => {
+      requireAuth(
+        { type: "buy-album", albumSlug, albumTitle },
+        () => setSelection({ kind: "album", albumSlug, albumTitle }),
+      );
+    },
+    [requireAuth],
+  );
   const openCart = useCallback(() => {
     if (cart.length === 0) return;
     const items = [...cart];
@@ -91,8 +103,8 @@ export function CheckoutProvider({
   const closeSelection = useCallback(() => setSelection(null), []);
   const clearCart = useCallback(() => setCart([]), []);
   const value = useMemo(
-    () => ({ openCheckout, addToCart, openCart, openCheckoutMany, cartCount: cart.length }),
-    [addToCart, cart.length, openCart, openCheckout, openCheckoutMany],
+    () => ({ openCheckout, addToCart, openCart, openCheckoutMany, openAlbumCheckout, cartCount: cart.length }),
+    [addToCart, cart.length, openAlbumCheckout, openCart, openCheckout, openCheckoutMany],
   );
 
   return (
@@ -120,6 +132,15 @@ export function CheckoutProvider({
           onClose={closeSelection}
         />
       ) : null}
+      {selection?.kind === "album" ? (
+        <AlbumCheckoutDialog
+          key={`album-${selection.albumSlug}`}
+          albumSlug={selection.albumSlug}
+          albumTitle={selection.albumTitle}
+          providers={providers}
+          onClose={closeSelection}
+        />
+      ) : null}
     </CheckoutContext.Provider>
   );
 }
@@ -133,6 +154,7 @@ export function useCheckout(): CheckoutContextValue {
       addToCart: () => undefined,
       openCart: () => undefined,
       openCheckoutMany: () => undefined,
+      openAlbumCheckout: () => undefined,
       cartCount: 0,
     }
   );

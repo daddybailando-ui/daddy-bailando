@@ -121,9 +121,10 @@ export default async function CollectionPage({ params }: Props) {
 
       {album ? (
         <AlbumTrackPurchases
+          albumSlug={collection.slug}
+          albumTitle={collection.title}
           tracks={tracks}
-          locale={locale}
-          vat={{ includesVat: settings.pricesIncludeVat, ratePercent: settings.vatRatePercent }}
+          purchasable={collection.albumPurchaseAvailable}
         />
       ) : (
         <section aria-labelledby="collection-songs" className="flex flex-col gap-3">

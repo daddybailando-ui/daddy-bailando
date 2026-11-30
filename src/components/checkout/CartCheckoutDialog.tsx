@@ -55,7 +55,7 @@ export function CartCheckoutDialog({
   const [unavailable, setUnavailable] = useState(providers.length === 0);
 
   const totalCents = items.reduce(
-    (total, item) => total + computeTotals(item.song.priceCents, vat.ratePercent, vat.includesVat).totalCents,
+    (total, item) => total + computeTotals(item.song.priceCents, vat.ratePercent, true).totalCents,
     0,
   );
 
@@ -79,6 +79,7 @@ export function CartCheckoutDialog({
       trackEvent("buy_pressed", { song: item.song.catalogueId, format: item.format });
     }
     const result = await startCheckout({
+      kind: "songs",
       items: items.map(({ song, format }) => ({ songId: song.id, format })),
       email: email.trim(),
       consent: true,
@@ -111,6 +112,8 @@ export function CartCheckoutDialog({
         ? t("limited")
         : result.reason === "not_for_sale"
           ? t("notForSale")
+          : result.reason === "album_only"
+            ? t("albumOnly")
           : songT("checkoutFailed"),
       "error",
     );
@@ -178,7 +181,7 @@ export function CartCheckoutDialog({
           <span className="text-right">
             <PriceTag cents={totalCents} locale={locale} className="text-xl" />
             <span className="type-small block text-soft">
-              {vat.includesVat ? t("vatIncluded", { rate: vat.ratePercent }) : t("vatAdded", { rate: vat.ratePercent })}
+              {t("vatIncluded", { rate: vat.ratePercent })}
             </span>
           </span>
         </div>

@@ -2,7 +2,7 @@ import { eq } from "drizzle-orm";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 import { getOrderById, getOrderByToken } from "@/lib/data/orders";
 import type { Db } from "@/lib/db/client";
-import { accounts, downloadTokens, orders, songs } from "@/lib/db/schema";
+import { accounts, collectionSongs, collections, downloadTokens, orders, songs } from "@/lib/db/schema";
 import { createTestDb } from "@/lib/db/test-db";
 import {
   WebhookSignatureError,
@@ -50,6 +50,8 @@ describe("checkout, confirmation, webhooks and refunds (FR-SHOP-03 to 07, FR-SHO
   let draftId: string;
   let noMasterId: string;
   let secondSongId: string;
+  let albumTrackId: string;
+  let secondAlbumTrackId: string;
   let accountId: string;
 
   beforeAll(async () => {
@@ -73,9 +75,39 @@ describe("checkout, confirmation, webhooks and refunds (FR-SHOP-03 to 07, FR-SHO
     draftId = id("secret");
     noMasterId = id("no-master");
     secondSongId = id("summer-dance");
+    const [albumTrack] = await db
+      .insert(songs)
+      .values({
+        ...base,
+        slug: "album-track",
+        catalogueId: "DB-006",
+        title: "Album Track",
+        status: "published",
+        masterKeys: { m4a: "masters/f.m4a" },
+      })
+      .returning({ id: songs.id });
+    albumTrackId = albumTrack?.id ?? "";
+    const [secondAlbumTrack] = await db
+      .insert(songs)
+      .values({
+        ...base,
+        slug: "second-album-track",
+        catalogueId: "DB-007",
+        title: "Second Album Track",
+        status: "published",
+        masterKeys: { m4a: "masters/g.m4a" },
+      })
+      .returning({ id: songs.id });
+    secondAlbumTrackId = secondAlbumTrack?.id ?? "";
+    const [album] = await db.insert(collections).values({ slug: "test-album", title: "Test Album" }).returning({ id: collections.id });
+    await db.insert(collectionSongs).values([
+      { collectionId: album?.id ?? "", songId: albumTrackId },
+      { collectionId: album?.id ?? "", songId: secondAlbumTrackId, position: 1 },
+    ]);
   }, 60_000);
 
   const request = (overrides: Partial<{ items: Array<{ songId: string; format: string }>; email: string; locale: string }> = {}) => ({
+    kind: "songs" as const,
     accountId,
     items: [{ songId, format: "m4a" }],
     email: "Buyer@Example.com",
@@ -83,31 +115,31 @@ describe("checkout, confirmation, webhooks and refunds (FR-SHOP-03 to 07, FR-SHO
     ...overrides,
   });
 
-  it("creates the order with the price from the database and sends the visitor to the payment page", async () => {
+  it("charges the fixed single price and sends the visitor to the payment page", async () => {
     const { provider, created } = fakeProvider();
     const result = await startCheckout(db, request(), provider, SETTINGS);
     expect(result).toMatchObject({ ok: true, url: expect.stringMatching(/^https:\/\/pay\.example\/\d+$/) });
     if (!result.ok) return;
 
     const order = await getOrderById(db, result.orderId);
-    expect(order).toMatchObject({ status: "created", amountCents: 149, vatCents: 24, email: "buyer@example.com", locale: "de" });
-    expect(order?.items).toMatchObject([{ songId, format: "m4a", priceCents: 149 }]);
+    expect(order).toMatchObject({ status: "created", amountCents: 129, vatCents: 21, email: "buyer@example.com", locale: "de" });
+    expect(order?.items).toMatchObject([{ songId, format: "m4a", priceCents: 129 }]);
     expect(order?.providerOrderId).toMatch(/^cs_\d+$/);
-    expect(created[0]).toMatchObject({ totalCents: 149, currency: "EUR", locale: "de", orderRef: result.orderId });
-    expect(created[0]?.lines).toEqual([{ title: "Island Reggae", format: "m4a", amountCents: 149 }]);
+    expect(created[0]).toMatchObject({ totalCents: 129, currency: "EUR", locale: "de", orderRef: result.orderId });
+    expect(created[0]?.lines).toEqual([{ title: "Island Reggae", format: "m4a", amountCents: 129 }]);
     // The visitor comes back to the private order page, or to the song page when cancelling (FR-SHOP-17).
     expect(created[0]?.successUrl).toBe(`https://example.com/de/orders/${order?.token}`);
     expect(created[0]?.cancelUrl).toBe("https://example.com/de/songs/island-reggae?checkout=cancelled");
   });
 
-  it("adds VAT on top when prices are set to exclude it", async () => {
+  it("keeps the fixed single price exact when site VAT settings exclude VAT", async () => {
     const { provider, created } = fakeProvider();
     await startCheckout(db, request({ locale: "en" }), provider, { ...SETTINGS, pricesIncludeVat: false });
-    expect(created[0]?.totalCents).toBe(177);
+    expect(created[0]?.totalCents).toBe(129);
     expect(created[0]?.cancelUrl).toBe("https://example.com/songs/island-reggae?checkout=cancelled");
   });
 
-  it("checks out several songs once using database prices and creates one line per song", async () => {
+  it("checks out several singles once at the fixed price per song", async () => {
     const { provider, created } = fakeProvider();
     const result = await startCheckout(
       db,
@@ -119,16 +151,58 @@ describe("checkout, confirmation, webhooks and refunds (FR-SHOP-03 to 07, FR-SHO
     if (!result.ok) return;
 
     const order = await getOrderById(db, result.orderId);
-    expect(order).toMatchObject({ amountCents: 448, vatCents: 72 });
+    expect(order).toMatchObject({ amountCents: 258, vatCents: 42 });
     expect(order?.items.map((item) => [item.title, item.priceCents])).toEqual([
-      ["Island Reggae", 149],
-      ["Summer Dance", 299],
+      ["Island Reggae", 129],
+      ["Summer Dance", 129],
     ]);
     expect(created[0]?.lines).toEqual([
-      { title: "Island Reggae", format: "m4a", amountCents: 149 },
-      { title: "Summer Dance", format: "m4a", amountCents: 299 },
+      { title: "Island Reggae", format: "m4a", amountCents: 129 },
+      { title: "Summer Dance", format: "m4a", amountCents: 129 },
     ]);
-    expect(created[0]?.totalCents).toBe(448);
+    expect(created[0]?.totalCents).toBe(258);
+  });
+
+  it("rejects album tracks as singles and records all album tracks with one EUR 9.90 payment", async () => {
+    const { provider, created } = fakeProvider();
+    expect(await startCheckout(db, request({ items: [{ songId: albumTrackId, format: "m4a" }] }), provider, SETTINGS)).toEqual({
+      ok: false,
+      reason: "album_only",
+    });
+
+    const result = await startCheckout(
+      db,
+      { accountId, kind: "album", albumSlug: "test-album", email: "Buyer@Example.com", locale: "en" },
+      provider,
+      SETTINGS,
+    );
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+
+    const order = await getOrderById(db, result.orderId);
+    expect(order).toMatchObject({
+      amountCents: 990,
+      album: { slug: "test-album", title: "Test Album" },
+      items: [{ songId: albumTrackId }, { songId: secondAlbumTrackId }],
+    });
+    expect(created).toHaveLength(1);
+    expect(created[0]?.totalCents).toBe(990);
+    expect(created[0]?.lines).toEqual([{ title: "Test Album", format: "album download", amountCents: 990 }]);
+    const albumPayment: PaymentEvent = {
+      eventId: "evt_album_paid",
+      rawType: "checkout.session.completed",
+      type: "paid",
+      providerOrderId: order?.providerOrderId ?? null,
+      captureId: "pi_album_paid",
+      orderRef: result.orderId,
+      amountCents: 990,
+    };
+    const webhookProvider = fakeProvider({ verifyWebhook: async () => albumPayment }).provider;
+    expect(await handleWebhook(db, webhookProvider, "{}", new Headers(), DELIVERY)).toEqual({
+      status: 200,
+      paidOrderId: result.orderId,
+    });
+    expect(await db.select().from(downloadTokens).where(eq(downloadTokens.orderId, result.orderId))).toHaveLength(2);
   });
 
   it("rejects the whole multi-song purchase if any selected song is unavailable", async () => {
@@ -179,7 +253,7 @@ describe("checkout, confirmation, webhooks and refunds (FR-SHOP-03 to 07, FR-SHO
   it("confirms a payment when the visitor returns and creates the links once", async () => {
     const { provider } = fakeProvider({
       async captureOrder() {
-        return { status: "paid", captureId: "pi_confirm", amountCents: 149 };
+        return { status: "paid", captureId: "pi_confirm", amountCents: 129 };
       },
     });
     const order = await waitingOrder(provider);
@@ -231,7 +305,7 @@ describe("checkout, confirmation, webhooks and refunds (FR-SHOP-03 to 07, FR-SHO
     providerOrderId: order.providerOrderId,
     captureId: `pi_${eventId}`,
     orderRef: order.id,
-    amountCents: 149,
+    amountCents: 129,
   });
 
   it("refuses a webhook with a wrong signature and ignores events it does not act on (FR-SHOP-06)", async () => {
@@ -274,7 +348,7 @@ describe("checkout, confirmation, webhooks and refunds (FR-SHOP-03 to 07, FR-SHO
   it("refunds through the provider, then flags the order and cancels the links (FR-SHOP-11)", async () => {
     const refund = vi.fn(async () => ({ refundId: "re_9" }));
     const { provider } = fakeProvider({
-      captureOrder: async () => ({ status: "paid", captureId: "pi_refund", amountCents: 149 }),
+      captureOrder: async () => ({ status: "paid", captureId: "pi_refund", amountCents: 129 }),
       refund,
     });
     const waiting = await waitingOrder(provider);
@@ -293,7 +367,7 @@ describe("checkout, confirmation, webhooks and refunds (FR-SHOP-03 to 07, FR-SHO
 
   it("keeps the order paid when the provider refuses the refund", async () => {
     const { provider } = fakeProvider({
-      captureOrder: async () => ({ status: "paid", captureId: "pi_norefund", amountCents: 149 }),
+      captureOrder: async () => ({ status: "paid", captureId: "pi_norefund", amountCents: 129 }),
       refund: async () => {
         throw new Error("declined");
       },

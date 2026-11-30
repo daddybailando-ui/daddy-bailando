@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/Button";
 import { Badge } from "@/components/ui/Chip";
 import { Checkbox, FormField, Input, Select, Textarea } from "@/components/ui/Field";
 import { BLOCKER_LABELS, type PublishBlocker } from "@/lib/data/publish";
+import { SINGLE_PRICE_CENTS } from "@/lib/shop/prices";
 import { songFormats } from "@/lib/validation/song";
 
 export type SongFormValues = {
@@ -43,7 +44,7 @@ export const EMPTY_SONG: SongFormValues = {
   productionType: "",
   isrc: "",
   explicit: false,
-  priceEuros: "1.49",
+  priceEuros: (SINGLE_PRICE_CENTS / 100).toFixed(2),
   formats: ["m4a", "mp3"],
   cdPriceEuros: "",
   status: "draft",
@@ -113,7 +114,7 @@ export function SongForm({ songId, initial, blockers = [], jobs = [], files, cat
       productionType: values.productionType,
       isrc: values.isrc,
       explicit: values.explicit,
-      priceCents: toCents(values.priceEuros) ?? 0,
+      priceCents: SINGLE_PRICE_CENTS,
       formats: values.formats,
       cdPriceCents: toCents(values.cdPriceEuros),
       status: values.status,
@@ -205,9 +206,12 @@ export function SongForm({ songId, initial, blockers = [], jobs = [], files, cat
 
         <fieldset className="grid gap-5 md:grid-cols-2">
           <legend className="type-h3 mb-3">Sales</legend>
-          <FormField label="Download price (EUR)" htmlFor="s-price">
-            <Input id="s-price" inputMode="decimal" value={values.priceEuros} onChange={(e) => set("priceEuros", e.target.value)} />
-          </FormField>
+          <div className="flex flex-col gap-1">
+            <span className="text-sm font-medium">Single download price (EUR)</span>
+            <p className="min-h-12 rounded-input border border-line bg-raised px-3 py-3 type-numbers">
+              {(SINGLE_PRICE_CENTS / 100).toFixed(2)}
+            </p>
+          </div>
           <FormField label="CD price (EUR)" htmlFor="s-cd" hint="Only shown when CD orders are switched on">
             <Input id="s-cd" inputMode="decimal" value={values.cdPriceEuros} onChange={(e) => set("cdPriceEuros", e.target.value)} />
           </FormField>

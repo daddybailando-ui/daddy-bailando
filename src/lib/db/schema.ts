@@ -83,7 +83,7 @@ export const songs = pgTable(
     masterKeys: jsonb("master_keys").$type<Record<string, string>>().default(sql`'{}'::jsonb`).notNull(),
     /** Integrated loudness of the original in LUFS, measured by the audio worker. */
     loudnessLufs: real("loudness_lufs"),
-    priceCents: integer("price_cents").default(149).notNull(),
+    priceCents: integer("price_cents").default(129).notNull(),
     formats: text("formats").array().default(sql`ARRAY['m4a','mp3']::text[]`).notNull(),
     cdPriceCents: integer("cd_price_cents"),
     featured: boolean("featured").default(false).notNull(),
@@ -231,6 +231,8 @@ export const orders = pgTable(
     amountCents: integer("amount_cents").notNull(),
     currency: text("currency").default("EUR").notNull(),
     vatCents: integer("vat_cents").default(0).notNull(),
+    albumSlug: text("album_slug"),
+    albumTitle: text("album_title"),
     accountId: uuid("account_id").references(() => accounts.id, { onDelete: "set null" }),
     locale: text("locale").default("en").notNull(),
     createdAt: createdAt(),

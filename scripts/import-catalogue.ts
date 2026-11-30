@@ -8,6 +8,7 @@ import { putObject } from "../src/lib/storage/r2";
 import { genreFromAudioTag } from "../src/lib/catalogue/audio-genre";
 import { slugify } from "../src/lib/data/slug";
 import { readAudioGenreTag } from "./audio-tags";
+import { SINGLE_PRICE_CENTS } from "../src/lib/shop/prices";
 
 /**
  * First catalogue load (decision 49): reads the folder Carl shared, builds the CSV for the same
@@ -24,7 +25,7 @@ if (!folder) {
 
 const BATCH = "catalogue-1";
 const STYLE_WHEN_UNTAGGED = "Tropical Pop"; // only when the file itself has no genre tag
-const PRICE = "1.49";
+const PRICE = (SINGLE_PRICE_CENTS / 100).toFixed(2);
 const AUDIO = /\.(m4a|mp3|wav|flac|aac|ogg)$/i;
 const IMAGE = /\.(jpe?g|png|webp)$/i;
 const ALBUMS = new Set(["Bailando 27 - Daddy Bailando (2026)", "Caribbean Sunrise (18 Sunrise Hits 2026)"]);

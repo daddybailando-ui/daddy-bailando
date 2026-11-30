@@ -1,16 +1,17 @@
 import type { SongDetail, SongSummary } from "./types";
+import { SINGLE_PRICE_CENTS } from "./shop/prices";
 
 /**
  * Six placeholder songs (PRD section 18) so the interface can be built before real files arrive.
- * Prices are samples: 1.49 euros, Sample Song 4 at 1.99 euros (FR-SONG-16). No stock photos.
+ * Prices are samples; no stock photos.
  */
 export const SAMPLE_SONGS: SongSummary[] = [
-  ["Sample Song 1", "Reggae", 200, 149],
-  ["Sample Song 2", "Latin Pop", 245, 149],
-  ["Sample Song 3", "Disco", 192, 149],
-  ["Sample Song 4", "Tropical Pop", 228, 199],
-  ["Sample Song 5", "Reggae", 210, 149],
-  ["Sample Song 6", "Latin", 270, 149],
+  ["Sample Song 1", "Reggae", 200, SINGLE_PRICE_CENTS],
+  ["Sample Song 2", "Latin Pop", 245, SINGLE_PRICE_CENTS],
+  ["Sample Song 3", "Disco", 192, SINGLE_PRICE_CENTS],
+  ["Sample Song 4", "Tropical Pop", 228, SINGLE_PRICE_CENTS],
+  ["Sample Song 5", "Reggae", 210, SINGLE_PRICE_CENTS],
+  ["Sample Song 6", "Latin", 270, SINGLE_PRICE_CENTS],
 ].map(([title, style, lengthSeconds, priceCents], index) => ({
   id: `sample-${index + 1}`,
   slug: `sample-song-${index + 1}`,
@@ -48,7 +49,7 @@ export function generateSampleSongs(count: number, firstCatalogueNumber = 1): So
       year,
       lengthSeconds: 170 + ((index * 13) % 120),
       coverKey: null,
-      priceCents: index % 11 === 0 ? 199 : 149,
+      priceCents: SINGLE_PRICE_CENTS,
       formats: ["m4a", "mp3"],
       versionLabel: null,
       versionCount: 1,
@@ -78,7 +79,7 @@ export const SAMPLE_UPCOMING: SongSummary = {
   year: 2030,
   lengthSeconds: 215,
   coverKey: null,
-  priceCents: 149,
+  priceCents: SINGLE_PRICE_CENTS,
   formats: ["m4a", "mp3"],
   versionLabel: null,
   versionCount: 1,
