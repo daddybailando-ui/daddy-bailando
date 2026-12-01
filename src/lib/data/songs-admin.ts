@@ -10,8 +10,9 @@ import {
   songs,
   type SongRow,
 } from "@/lib/db/schema";
-import type { SongInput } from "@/lib/validation/song";
+import { songFormats, type SongInput } from "@/lib/validation/song";
 import { SINGLE_PRICE_CENTS } from "@/lib/shop/prices";
+import { selectAlbumDownloadFormats } from "@/lib/shop/album-formats";
 import { PublishBlockedError, publishBlockers, type PublishBlocker } from "./publish";
 import { formatCatalogueId, generateShortCode, slugify } from "./slug";
 
@@ -255,6 +256,71 @@ export async function queueProcessing(
   const [job] = await db.insert(audioJobs).values({ songId, kind, payload: sourceKey }).returning();
   await writeAudit(db, actor, `song.${kind}_uploaded`, songId, { sourceKey });
   return job;
+}
+
+export type MasterRetryResult =
+  | { ok: true; jobId: string; slug: string }
+  | {
+      ok: false;
+      reason:
+        | "not_found"
+        | "missing_original"
+        | "no_supported_format"
+        | "already_available"
+        | "in_progress"
+        | "no_failed_job"
+        | "job_changed";
+    };
+
+export async function retryFailedMasterJob(db: Db, actor: Actor, songId: string): Promise<MasterRetryResult> {
+  const [song] = await db
+    .select({
+      id: songs.id,
+      slug: songs.slug,
+      originalKey: songs.originalKey,
+      formats: songs.formats,
+      masterKeys: songs.masterKeys,
+    })
+    .from(songs)
+    .where(eq(songs.id, songId))
+    .limit(1);
+  if (!song) return { ok: false, reason: "not_found" };
+  if (!song.originalKey) return { ok: false, reason: "missing_original" };
+  if (!songFormats.some((format) => song.formats.includes(format))) {
+    return { ok: false, reason: "no_supported_format" };
+  }
+  if (selectAlbumDownloadFormats([song])) return { ok: false, reason: "already_available" };
+
+  const [activeJob] = await db
+    .select({ id: audioJobs.id })
+    .from(audioJobs)
+    .where(
+      and(
+        eq(audioJobs.songId, songId),
+        eq(audioJobs.kind, "masters"),
+        inArray(audioJobs.status, ["queued", "running"]),
+      ),
+    )
+    .limit(1);
+  if (activeJob) return { ok: false, reason: "in_progress" };
+
+  const [failedJob] = await db
+    .select({ id: audioJobs.id })
+    .from(audioJobs)
+    .where(and(eq(audioJobs.songId, songId), eq(audioJobs.kind, "masters"), eq(audioJobs.status, "failed")))
+    .orderBy(desc(audioJobs.createdAt))
+    .limit(1);
+  if (!failedJob) return { ok: false, reason: "no_failed_job" };
+
+  const [retriedJob] = await db
+    .update(audioJobs)
+    .set({ status: "queued", error: null, startedAt: null, finishedAt: null, updatedAt: new Date() })
+    .where(and(eq(audioJobs.id, failedJob.id), eq(audioJobs.status, "failed")))
+    .returning({ id: audioJobs.id });
+  if (!retriedJob) return { ok: false, reason: "job_changed" };
+
+  await writeAudit(db, actor, "song.masters_retry", songId, { jobId: retriedJob.id });
+  return { ok: true, jobId: retriedJob.id, slug: song.slug };
 }
 
 export async function setRightsDocument(db: Db, actor: Actor, songId: string, key: string): Promise<void> {
