@@ -1,4 +1,11 @@
-import { authJson, authOk, openAuthClient, overLimit, readAuthBody } from "@/lib/auth/http";
+import {
+  authErrorCode,
+  authJson,
+  authOk,
+  openAuthClient,
+  overLimit,
+  readAuthBody,
+} from "@/lib/auth/http";
 import { safeNextPath } from "@/lib/auth/next";
 import { emailOnlySchema } from "@/lib/validation/auth";
 
@@ -19,10 +26,15 @@ export async function POST(request: Request) {
   const origin = new URL(request.url).origin;
   const next = safeNextPath(parsed.data.next);
   const supabase = await openAuthClient();
-  await supabase.auth.resend({
+  const { error } = await supabase.auth.resend({
     type: "signup",
     email,
-    options: { emailRedirectTo: `${origin}/auth/callback?next=${encodeURIComponent(next)}` },
+    options: { emailRedirectTo: `${origin}/auth/confirm?next=${encodeURIComponent(next)}` },
   });
+  if (error) {
+    const code = authErrorCode(error);
+    if (code === "limited") return authJson("limited", 429);
+    return authJson("unavailable", 503);
+  }
   return authOk();
 }

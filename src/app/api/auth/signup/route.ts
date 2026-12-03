@@ -1,4 +1,13 @@
-import { authErrorCode, authJson, authOk, alreadyRegistered, finishAuth, openAuthClient, overLimit, readAuthBody } from "@/lib/auth/http";
+import {
+  authErrorCode,
+  authJson,
+  authOk,
+  alreadyRegistered,
+  finishAuth,
+  openAuthClient,
+  overLimit,
+  readAuthBody,
+} from "@/lib/auth/http";
 import { safeNextPath } from "@/lib/auth/next";
 import { authFieldErrors, signUpSchema } from "@/lib/validation/auth";
 
@@ -26,7 +35,7 @@ export async function POST(request: Request) {
   const { error } = await supabase.auth.signUp({
     email,
     password: parsed.data.password,
-    options: { emailRedirectTo: `${origin}/auth/callback?next=${encodeURIComponent(next)}` },
+    options: { emailRedirectTo: `${origin}/auth/confirm?next=${encodeURIComponent(next)}` },
   });
   if (error && !alreadyRegistered(error)) {
     const code = authErrorCode(error);

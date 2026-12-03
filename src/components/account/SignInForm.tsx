@@ -222,11 +222,19 @@ export function SignInForm({
     setMessage(null);
     try {
       const result = await post("/api/auth/resend", { email: verificationEmail });
-      if (result?.error) setMessage(problem(result.error));
-      else setMessage(t("resendSent"));
+      if (result?.error) {
+        setMessage(
+          result.error === "limited" || result.error === "cooldown"
+            ? problem(result.error)
+            : t("resendFailed"),
+        );
+      } else {
+        setMessage(t("resendSent"));
+      }
       setWait(60);
     } catch {
-      setMessage(t("failed"));
+      setMessage(t("resendFailed"));
+      setWait(60);
     } finally {
       setBusy(false);
     }
