@@ -17,7 +17,9 @@ const nextConfig: NextConfig = {
       mediaOrigin: originOf(process.env.NEXT_PUBLIC_MEDIA_BASE_URL),
       supabaseOrigin: originOf(process.env.NEXT_PUBLIC_SUPABASE_URL),
       r2Origin: originOf(
-        process.env.R2_ACCOUNT_ID ? `https://${process.env.R2_ACCOUNT_ID}.r2.cloudflarestorage.com` : undefined,
+        process.env.R2_ACCOUNT_ID && process.env.R2_BUCKET_PRIVATE
+          ? `https://${process.env.R2_BUCKET_PRIVATE}.${process.env.R2_ACCOUNT_ID}.r2.cloudflarestorage.com`
+          : undefined,
       ),
       plausibleHost: process.env.PLAUSIBLE_DOMAIN ? "https://plausible.io" : undefined,
       noindex: process.env.NOINDEX === "true",

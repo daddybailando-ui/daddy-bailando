@@ -19,9 +19,12 @@ describe("security headers (PRD section 15)", () => {
   });
 
   it("allows signed uploads only to the configured R2 endpoint", () => {
-    const csp = contentSecurityPolicy({ isDev: false, r2Origin: "https://account.r2.cloudflarestorage.com" });
+    const csp = contentSecurityPolicy({
+      isDev: false,
+      r2Origin: "https://private-bucket.account.r2.cloudflarestorage.com",
+    });
     const connect = csp.split("; ").find((directive) => directive.startsWith("connect-src "));
-    expect(connect).toContain("https://account.r2.cloudflarestorage.com");
+    expect(connect).toContain("https://private-bucket.account.r2.cloudflarestorage.com");
     expect(connect).not.toContain("https://*.r2.cloudflarestorage.com");
   });
 
