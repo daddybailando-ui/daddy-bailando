@@ -10,6 +10,8 @@ type CspOptions = {
   /** Origins from environment settings, for example the media and Supabase addresses. */
   mediaOrigin?: string;
   supabaseOrigin?: string;
+  /** The Cloudflare R2 endpoint used by signed browser uploads. */
+  r2Origin?: string;
   /** Plausible script host; analytics stays off when unset. */
   plausibleHost?: string;
   /** Staging and private test links: keep every page out of search results (decision 41). */
@@ -35,6 +37,7 @@ export function contentSecurityPolicy(options: CspOptions): string {
   const media = options.mediaOrigin ? [options.mediaOrigin] : [];
   const plausible = options.plausibleHost ? [options.plausibleHost] : [];
   const supabase = options.supabaseOrigin ? [options.supabaseOrigin] : [];
+  const r2 = options.r2Origin ? [options.r2Origin] : [];
 
   const directives: Array<[string, string[]]> = [
     ["default-src", ["'self'"]],
@@ -44,7 +47,7 @@ export function contentSecurityPolicy(options: CspOptions): string {
     ["font-src", ["'self'"]],
     // Signed audio addresses come from the private storage bucket (FR-PLAY).
     ["media-src", ["'self'", "blob:", "https://*.r2.cloudflarestorage.com", ...media]],
-    ["connect-src", ["'self'", ...plausible, ...supabase, ...(options.isDev ? ["ws:", "wss:"] : [])]],
+    ["connect-src", ["'self'", ...plausible, ...supabase, ...r2, ...(options.isDev ? ["ws:", "wss:"] : [])]],
     // Click-to-load YouTube uses the privacy-enhanced host only (FR-SONG-07).
     ["frame-src", ["https://www.youtube-nocookie.com"]],
     ["object-src", ["'none'"]],
