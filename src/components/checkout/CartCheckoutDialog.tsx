@@ -52,7 +52,9 @@ export function CartCheckoutDialog({
   const [consent, setConsent] = useState(false);
   const [errors, setErrors] = useState<Errors>({});
   const [busy, setBusy] = useState<ProviderName | null>(null);
-  const [unavailable, setUnavailable] = useState(providers.length === 0);
+  const [unavailable, setUnavailable] = useState(
+    providers.length === 0 || items.some((item) => item.song.formats.length === 0),
+  );
 
   const totalCents = items.reduce(
     (total, item) => total + computeTotals(item.song.priceCents, vat.ratePercent, true).totalCents,
@@ -243,6 +245,7 @@ export function CartCheckoutDialog({
                   disabled={busy !== null && busy !== provider}
                   onClick={index === 0 ? undefined : () => void submit(provider)}
                   className="w-full"
+                  data-testid={`pay-${provider}`}
                 >
                   {provider === "stripe" ? t("payStripe") : t("payPaypal")}
                 </Button>

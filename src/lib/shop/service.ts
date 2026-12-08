@@ -1,4 +1,4 @@
-import { and, asc, eq, inArray, lte, or, isNull, ne, sql } from "drizzle-orm";
+import { and, asc, eq, inArray, lte, or, isNull, sql } from "drizzle-orm";
 import {
   applyPaymentEvent,
   attachProviderOrder,
@@ -16,7 +16,7 @@ import { collectionSongs, collections, songs } from "@/lib/db/schema";
 import { WebhookSignatureError, type PaymentProvider, type ProviderName } from "@/lib/payments/types";
 import { absoluteUrl, localePath } from "@/lib/seo";
 import type { SiteSettings } from "@/lib/settings";
-import { selectAlbumDownloadFormats } from "./album-formats";
+import { downloadKey, selectAlbumDownloadFormats } from "./album-formats";
 import { computeTotals } from "./pricing";
 import { ALBUM_PRICE_CENTS, allocatePrice, PURCHASE_CURRENCY, SINGLE_PRICE_CENTS } from "./prices";
 
@@ -43,9 +43,10 @@ export function deliveryFrom(settings: Pick<SiteSettings, "downloadExpiryDays" |
 }
 
 /**
- * Starts a purchase (FR-SHOP-03). Everything that matters is decided here: prices and files come
- * from the database, the browser only names songs and formats. The order is saved as "created"
- * and the visitor is sent to the provider's payment page.
+ * Starts a purchase (FR-SHOP-03, decision 80). Everything that matters is decided here: prices and
+ * files come from the database, the browser only names songs and formats. A published track is
+ * EUR 1.29 even when it also sits on an album; a complete album is EUR 9.90. The order is saved as
+ * "created" and the visitor is sent to the provider's payment page.
  */
 export async function startCheckout(
   db: Db,
@@ -124,42 +125,32 @@ export async function startCheckout(
     if (request.items.some((item) => !isUuid(item.songId))) return { ok: false, reason: "not_found" };
 
     const songIds = request.items.map((item) => item.songId);
-    const [found, albumMembers] = await Promise.all([
-      db
-        .select({
-          id: songs.id,
-          slug: songs.slug,
-          title: songs.title,
-          formats: songs.formats,
-          masterKeys: songs.masterKeys,
-          status: songs.status,
-          releaseAt: songs.releaseAt,
-          catalogueRole: songs.catalogueRole,
-        })
-        .from(songs)
-        .where(
-          and(
-            inArray(songs.id, songIds),
-            eq(songs.status, "published"),
-            or(isNull(songs.releaseAt), lte(songs.releaseAt, sql`now()`)),
-          ),
+    const found = await db
+      .select({
+        id: songs.id,
+        slug: songs.slug,
+        title: songs.title,
+        formats: songs.formats,
+        masterKeys: songs.masterKeys,
+        originalKey: songs.originalKey,
+        status: songs.status,
+        releaseAt: songs.releaseAt,
+      })
+      .from(songs)
+      .where(
+        and(
+          inArray(songs.id, songIds),
+          eq(songs.status, "published"),
+          or(isNull(songs.releaseAt), lte(songs.releaseAt, sql`now()`)),
         ),
-      db
-        .select({ songId: collectionSongs.songId })
-        .from(collectionSongs)
-        .innerJoin(collections, eq(collections.id, collectionSongs.collectionId))
-        .where(and(inArray(collectionSongs.songId, songIds), ne(collections.slug, "singles"))),
-    ]);
-    if (found.some((song) => song.catalogueRole === "album_track") || albumMembers.length > 0) {
-      return { ok: false, reason: "album_only" };
-    }
+      );
     if (found.length !== request.items.length) return { ok: false, reason: "not_found" };
 
     const songsById = new Map(found.map((song) => [song.id, song]));
     const lines = request.items.map((item) => {
       const song = songsById.get(item.songId);
       if (!song) return null;
-      if (!song.formats.includes(item.format) || !song.masterKeys[item.format]) return null;
+      if (!downloadKey(song, item.format)) return null;
       return { song, format: item.format, priceCents: SINGLE_PRICE_CENTS };
     });
     if (lines.some((line) => line === null)) return { ok: false, reason: "not_for_sale" };
@@ -287,6 +278,19 @@ export async function handleWebhook(
   }
   if (!event) return { status: 200, paidOrderId: null };
   try {
+    // PayPal captures after approval (FR-SHOP-05). The order page does this on return; the
+    // CHECKOUT.ORDER.APPROVED webhook covers a visitor who never comes back (decision 22).
+    if (event.type === "approved") {
+      if (!event.providerOrderId) return { status: 200, paidOrderId: null };
+      const capture = await provider.captureOrder(event.providerOrderId);
+      if (capture.status !== "paid") return { status: 200, paidOrderId: null };
+      event = {
+        ...event,
+        type: "paid" as const,
+        captureId: capture.captureId,
+        amountCents: capture.amountCents,
+      };
+    }
     const result = await applyPaymentEvent(db, provider.name, event, delivery);
     if (result.handled === "processed" && result.result === "amount_mismatch") {
       console.error(`[webhook] amount mismatch for order ${result.orderId ?? "?"}; check it by hand`);

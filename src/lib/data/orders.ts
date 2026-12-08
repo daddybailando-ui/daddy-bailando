@@ -3,6 +3,7 @@ import { and, desc, eq, gt, ilike, inArray, or, sql } from "drizzle-orm";
 import type { Db } from "@/lib/db/client";
 import { downloadTokens, orderItems, orders, songs, webhookEvents } from "@/lib/db/schema";
 import type { PaymentEvent, ProviderName } from "@/lib/payments/types";
+import { downloadKey } from "@/lib/shop/album-formats";
 import { orderNumber } from "@/lib/shop/pricing";
 import { deriveToken, hashToken } from "@/lib/shop/tokens";
 
@@ -241,8 +242,11 @@ export async function applyPaymentEvent(
       const orderId = await settleOrderFailed(tx as unknown as Db, lookup);
       return { handled: "processed", orderId, paid: false } as const;
     }
-    const orderId = await settleOrderReversed(tx as unknown as Db, lookup, event.type);
-    return { handled: "processed", orderId, paid: false } as const;
+    if (event.type === "refunded" || event.type === "disputed") {
+      const orderId = await settleOrderReversed(tx as unknown as Db, lookup, event.type);
+      return { handled: "processed", orderId, paid: false } as const;
+    }
+    return { handled: "ignored" } as const;
   });
 }
 
@@ -400,7 +404,9 @@ export async function consumeDownload(
       revoked: downloadTokens.revoked,
       status: orders.status,
       title: songs.title,
+      formats: songs.formats,
       masterKeys: songs.masterKeys,
+      originalKey: songs.originalKey,
     })
     .from(downloadTokens)
     .innerJoin(orders, eq(orders.id, downloadTokens.orderId))
@@ -412,7 +418,7 @@ export async function consumeDownload(
   if (row.revoked || row.status !== "paid") return { ok: false, reason: "cancelled" };
   if (row.expiresAt.getTime() <= Date.now()) return { ok: false, reason: "expired" };
   if (row.downloadsLeft <= 0) return { ok: false, reason: "used" };
-  const key = row.masterKeys[row.format];
+  const key = downloadKey(row, row.format);
   if (!key) return { ok: false, reason: "unavailable" };
   const filename = safeFilename(row.title, row.format);
   if (prepareFile && !(await prepareFile({ key, filename }))) return { ok: false, reason: "unavailable" };

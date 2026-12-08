@@ -3,12 +3,11 @@ import { SINGLES_COLLECTION_SLUG, singlesCatalogueCondition } from "@/lib/catalo
 import type { Db } from "@/lib/db/client";
 import { collectionSongs, collections, songs } from "@/lib/db/schema";
 import { queryRows } from "@/lib/db/query";
+import { buyableFormats } from "@/lib/shop/album-formats";
 import { SINGLE_PRICE_CENTS } from "@/lib/shop/prices";
-import type { SongFormat, SongSummary } from "@/lib/types";
+import type { SongSummary } from "@/lib/types";
 import { fold, tokenize } from "./match";
 import type { LibraryFacets, LibraryPage, LibraryQuery } from "./params";
-
-const FORMATS = new Set<string>(["m4a", "mp3", "wav"]);
 
 const releaseDate = sql`coalesce(${songs.releaseAt}, ${songs.createdAt})`;
 const releaseYear = sql<number>`extract(year from ${releaseDate})::int`;
@@ -57,7 +56,7 @@ function conditions(query: LibraryQuery): { where: SQL; rank: SQL | null } {
   if (query.available.length > 0) {
     const kinds = query.available.map((kind): SQL => {
       if (kind === "stream") return sql`(${songs.streamKey} is not null or ${songs.previewKey} is not null)`;
-      if (kind === "download") return sql`cardinality(${songs.formats}) > 0`;
+      if (kind === "download") return sql`${songs.masterKeys} ?| array['m4a','mp3','wav']::text[]`;
       return sql`${songs.cdPriceCents} is not null`;
     });
     const either = or(...kinds);
@@ -106,6 +105,8 @@ type Row = {
   coverKey: string | null;
   priceCents: number;
   formats: string[];
+  masterKeys: Record<string, string>;
+  originalKey: string | null;
   versionLabel: string | null;
   versionCount: number;
   releaseAt: Date | string | null;
@@ -125,7 +126,7 @@ export function toSummary(row: Row): SongSummary {
     lengthSeconds: row.lengthSeconds,
     coverKey: row.coverKey,
     priceCents: SINGLE_PRICE_CENTS,
-    formats: row.formats.filter((value): value is SongFormat => FORMATS.has(value)),
+    formats: buyableFormats(row.formats, row.masterKeys, row.originalKey),
     versionLabel: row.versionLabel,
     versionCount: row.versionCount,
     releaseAt: row.releaseAt ? new Date(row.releaseAt).toISOString() : null,
@@ -147,6 +148,8 @@ export const summaryColumns = {
   coverKey: songs.coverKey,
   priceCents: songs.priceCents,
   formats: songs.formats,
+  masterKeys: songs.masterKeys,
+  originalKey: songs.originalKey,
   versionLabel: songs.versionLabel,
   versionCount,
   releaseAt: songs.releaseAt,

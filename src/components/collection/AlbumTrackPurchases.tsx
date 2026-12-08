@@ -50,7 +50,7 @@ export function AlbumTrackPurchases({
               {index + 1}
             </span>
             <div className="min-w-0 flex-1">
-              <PlayableSongRow song={track} songs={tracks} locale={locale} hidePurchase />
+              <PlayableSongRow song={track} songs={tracks} locale={locale} />
             </div>
           </li>
         ))}

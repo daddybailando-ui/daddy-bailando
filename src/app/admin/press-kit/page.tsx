@@ -12,8 +12,8 @@ export default async function AdminPressKitPage() {
       <h1 className="type-h1">Press kit</h1>
       <DbNotice />
       <p className="measure text-soft">
-        The public Download press kit button builds a ZIP from the About story text and a song-list note. When Carl adds
-        portraits and logo files in storage, they will be included here. Download the current kit to check it.
+        The public Download press kit button builds a ZIP named daddy-bailando-press-kit.zip with the About story and a
+        catalogue song list. When Carl adds portraits and logo files in storage, they will be included here.
       </p>
       <Button href="/api/press-kit" className="self-start">
         Download current press kit

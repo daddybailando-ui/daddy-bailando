@@ -498,6 +498,8 @@
     "entrySingerText": "Bandes d'accompagnement, démos, versions sur mesure et licences de représentation.",
     "entryRadio": "Je suis une station de radio",
     "entryRadioText": "Fichiers prêts à diffuser avec crédits, ISRC et inscription de la radio.",
+    "singerEyebrow": "Chanteurs",
+    "radioEyebrow": "Stations de radio",
     "singersTitle": "Ce que les chanteurs peuvent demander",
     "offerings": {
       "backingTracks": "Bandes d'accompagnement pour répéter et se produire",
@@ -643,6 +645,7 @@
     "pressText": "Téléchargez un ZIP avec la biographie et des notes à l'usage de la presse. Les portraits et logos sont ajoutés au fur et à mesure que Carl les fournit.",
     "pressDownload": "Télécharger le dossier de presse",
     "pressSongListNote": "Une liste complète des chansons avec codes de catalogue est disponible sur la page Chansons du site.",
+    "pressAssetsNote": "Les portraits et les fichiers de logo sont ajoutés à ce ZIP lorsque Carl les fournit.",
     "partnersTitle": "Crédits radio et partenaires",
     "partnersVisit": "Visiter la radio",
     "closingTitle": "Écoutez ou contactez-nous",
@@ -892,7 +895,7 @@
   "signin": {
     "metaTitle": "Se connecter",
     "title": "Se connecter",
-    "intro": "Connectez-vous pour garder vos playlists sur tous vos appareils et voir vos commandes. Vous n'avez jamais besoin d'un compte pour acheter une chanson.",
+    "intro": "Connectez-vous ou créez un compte pour gérer vos playlists, consulter vos commandes et téléchargements, et acheter des chansons. L'écoute intégrale est réservée aux abonnements ou aux chansons achetées.",
     "google": "Continuer avec Google",
     "or": "ou",
     "emailForm": "Se connecter avec un lien par e-mail",
@@ -1058,7 +1061,7 @@
     "songsHeading": "Chansons de cette collection",
     "buyAlbum": "Acheter l'album — {price}",
     "albumUnavailable": "L'album complet n'est pas encore disponible à l'achat. Réessayez plus tard.",
-    "previewNote": "Écoutez un extrait de 30 secondes de chaque titre.",
+    "previewNote": "Écoutez un extrait de 30 secondes de chaque titre, ou achetez un titre ou l'album complet.",
     "viewInLibrary": "Filtrer les chansons par cette collection"
   },
   "stations": {

@@ -38,7 +38,7 @@ export type CaptureResult =
   | { status: "pending" }
   | { status: "failed" };
 
-export type PaymentEventType = "paid" | "failed" | "refunded" | "disputed";
+export type PaymentEventType = "paid" | "failed" | "refunded" | "disputed" | "approved";
 
 /** A verified webhook, reduced to what the portal acts on. */
 export type PaymentEvent = {

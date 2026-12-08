@@ -10,10 +10,11 @@ Names of every setting are in `.env.example`. Real values go into the host's set
 - [ ] `ADMIN_ALLOWED_EMAILS` holds Carl, David and Laszlo; each has set up two-step verification.
 - [ ] Cloudflare R2: private and public buckets, access keys, `NEXT_PUBLIC_MEDIA_BASE_URL` pointing at the public bucket only.
 - [ ] Stripe live `STRIPE_SECRET_KEY` and `STRIPE_WEBHOOK_SECRET` are set in Production. Configure `https://<site-host>/api/webhooks/stripe` for `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `checkout.session.async_payment_failed`, `checkout.session.expired`, `charge.refunded` and `charge.dispute.created`. The current hosted Checkout flow does not use `STRIPE_PUBLISHABLE_KEY`. Redeploy after changing provider variables so availability is rebuilt into the site. Sandbox keys stay on staging (FR-SHOP-18).
+- [ ] PayPal live `PAYPAL_CLIENT_ID`, `PAYPAL_CLIENT_SECRET`, `PAYPAL_WEBHOOK_ID` and `PAYPAL_ENV=live` are set in Production. Configure `https://<site-host>/api/webhooks/paypal` for `CHECKOUT.ORDER.APPROVED`, `PAYMENT.CAPTURE.COMPLETED`, `PAYMENT.CAPTURE.DENIED`, `PAYMENT.CAPTURE.REFUNDED` and `CUSTOMER.DISPUTE.CREATED`. Run `npx tsx --env-file=.env.local scripts/register-paypal-webhook.ts` after the keys are in the environment. Sandbox keys stay on staging (FR-SHOP-18). Redeploy after changing these values so PayPal appears next to card checkout.
 - [ ] `LINK_SECRET` is a long random value, created once and never changed (changing it breaks every issued link); production checkout is disabled without it.
-- [ ] Resend domain verified (SPF, DKIM), `MAIL_FROM` and `MAIL_TO_CARL` set.
+- [x] Resend domain verified (SPF, DKIM), `MAIL_FROM` is `Daddy Bailando <hello@daddybailando.com>` and `MAIL_TO_CARL` is set.
 - [ ] Turnstile keys, Upstash Redis URL and token, Plausible domain.
-- [ ] `SITE_URL` is the final address (`https://daddybailando.com`).
+- [ ] `SITE_URL` is the final address (`https://www.daddybailando.com`). DNS already serves the portal on daddybailando.com (www); set this in the host so share cards and the sitemap match. The app also maps the apex and the Vercel production alias.
 
 ## 2. Database and worker (run once per environment)
 
@@ -66,7 +67,7 @@ Check on real devices (NFR-02, NFR-05, NFR-06): iPhone with iOS 16 or newer, And
 1. Save the current daddybailando.com first (export and screenshots).
 2. List every old address and add it to `src/lib/redirects.ts` as `{ from, to }`; deploy and test each one returns a permanent redirect.
 3. Production deploy with `NOINDEX` empty, live keys and `SITE_URL` set. Run one real purchase with a small amount and refund it from `/admin/orders`.
-4. Laszlo changes DNS together with David. Check HTTPS, HSTS header and `https://daddybailando.com/sitemap.xml`.
+4. DNS already points at the portal (`https://www.daddybailando.com`). Check HTTPS, HSTS header and `https://www.daddybailando.com/sitemap.xml`. Confirm the sitemap lists `www.daddybailando.com`, not the Vercel alias.
 5. Submit the sitemap in search consoles. Watch the admin activity page and the Plausible dashboard for the first day.
 
 ## Known gaps at handover

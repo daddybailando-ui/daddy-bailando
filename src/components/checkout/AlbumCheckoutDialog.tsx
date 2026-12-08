@@ -170,6 +170,7 @@ export function AlbumCheckoutDialog({
                   disabled={busy !== null && busy !== provider}
                   onClick={index === 0 ? undefined : () => void submit(provider)}
                   className="w-full"
+                  data-testid={`pay-${provider}`}
                 >
                   {provider === "stripe" ? t("payStripe") : t("payPaypal")}
                 </Button>

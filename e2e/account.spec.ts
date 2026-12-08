@@ -11,7 +11,9 @@ test.describe("listener accounts, signed out (FR-ACC-01, FR-ACC-10)", () => {
     const response = await request.get("/signin");
     expect(response.headers()["x-robots-tag"]).toContain("noindex");
     await page.goto("/signin");
-    await expect(page.getByText("We never ask for a password")).toBeVisible({ timeout: 20_000 });
+    await expect(page.getByText("Your password is stored by the sign-in service, never on this site.")).toBeVisible({
+      timeout: 20_000,
+    });
   });
 
   test("sign-in shows either the sign-in options or a clear notice when it is not switched on", async ({ page }) => {

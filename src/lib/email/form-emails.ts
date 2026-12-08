@@ -1,4 +1,5 @@
 import { getTranslations } from "next-intl/server";
+import { normalizeContactEmail } from "@/lib/contact-email";
 import { sendEmail } from "@/lib/email/send";
 import { renderEmail, type EmailDetail } from "@/lib/email/layout";
 import { loadOgTokens } from "@/lib/og-tokens";
@@ -24,7 +25,7 @@ export async function sendFormEmails(input: {
     loadOgTokens(),
     getTranslations({ locale: input.locale, namespace: "email" }),
   ]);
-  const carlTo = process.env.MAIL_TO_CARL ?? settings.contactEmail;
+  const carlTo = normalizeContactEmail(process.env.MAIL_TO_CARL ?? settings.contactEmail);
   const footer = [t("formFooter")];
 
   let carl = false;

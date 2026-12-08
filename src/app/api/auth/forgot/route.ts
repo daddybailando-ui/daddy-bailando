@@ -1,5 +1,6 @@
 import { authOk, openAuthClient, overLimit, readAuthBody } from "@/lib/auth/http";
 import { safeNextPath } from "@/lib/auth/next";
+import { publicOrigin } from "@/lib/site-url";
 import { forgotPasswordSchema } from "@/lib/validation/auth";
 
 export const dynamic = "force-dynamic";

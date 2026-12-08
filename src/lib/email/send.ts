@@ -1,4 +1,5 @@
 import { Resend } from "resend";
+import { normalizeContactEmail } from "@/lib/contact-email";
 import { getDb } from "@/lib/db/client";
 import { auditLog } from "@/lib/db/schema";
 
@@ -45,7 +46,7 @@ export async function sendEmail(message: EmailMessage, purpose: string): Promise
       subject: message.subject,
       html: message.html,
       text: message.text,
-      replyTo: message.replyTo ?? process.env.MAIL_TO_CARL ?? undefined,
+      replyTo: message.replyTo ?? normalizeContactEmail(process.env.MAIL_TO_CARL) ?? undefined,
     });
     if (error) {
       await recordFailure("email.failed", purpose, error.message);

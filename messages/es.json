@@ -498,6 +498,8 @@
     "entrySingerText": "Pistas de acompañamiento, demos, versiones a medida y licencias de actuación.",
     "entryRadio": "Soy una emisora de radio",
     "entryRadioText": "Archivos listos para emitir con créditos, ISRC y registro de emisora.",
+    "singerEyebrow": "Cantantes",
+    "radioEyebrow": "Emisoras de radio",
     "singersTitle": "Lo que pueden pedir los cantantes",
     "offerings": {
       "backingTracks": "Pistas de acompañamiento para ensayar y actuar",
@@ -643,6 +645,7 @@
     "pressText": "Descarga un ZIP con la biografía y notas para uso de prensa. Los retratos y logotipos se añaden a medida que Carl los facilita.",
     "pressDownload": "Descargar el dossier de prensa",
     "pressSongListNote": "En la página Canciones del sitio hay una lista completa de canciones con códigos de catálogo.",
+    "pressAssetsNote": "Los retratos y los archivos de logotipo se añaden a este ZIP cuando Carl los facilita.",
     "partnersTitle": "Créditos de radio y colaboradores",
     "partnersVisit": "Visitar la emisora",
     "closingTitle": "Escucha o ponte en contacto",
@@ -892,7 +895,7 @@
   "signin": {
     "metaTitle": "Iniciar sesión",
     "title": "Iniciar sesión",
-    "intro": "Inicia sesión para conservar tus listas de reproducción en todos tus dispositivos y ver tus pedidos. Nunca necesitas una cuenta para comprar una canción.",
+    "intro": "Inicia sesión o crea una cuenta para gestionar tus listas de reproducción, consultar tus pedidos y descargas, y comprar canciones. Las canciones completas solo están disponibles con una suscripción o tras comprarlas.",
     "google": "Continuar con Google",
     "or": "o",
     "emailForm": "Iniciar sesión con un enlace por correo",
@@ -1058,7 +1061,7 @@
     "songsHeading": "Canciones de esta colección",
     "buyAlbum": "Comprar álbum — {price}",
     "albumUnavailable": "El álbum completo aún no está disponible para comprar. Vuelve a intentarlo más tarde.",
-    "previewNote": "Escucha una vista previa de 30 segundos de cada canción.",
+    "previewNote": "Escucha una vista previa de 30 segundos de cada canción, o compra un tema o el álbum completo.",
     "viewInLibrary": "Filtrar las canciones por esta colección"
   },
   "stations": {

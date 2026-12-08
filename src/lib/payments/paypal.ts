@@ -48,6 +48,7 @@ const webhookSchema = z.object({
       custom_id: z.string().optional(),
       amount: z.object({ value: z.string() }).optional(),
       links: z.array(linkSchema).optional(),
+      purchase_units: z.array(z.object({ custom_id: z.string().optional() })).optional(),
       supplementary_data: z
         .object({ related_ids: z.object({ order_id: z.string().optional() }).optional() })
         .optional(),
@@ -133,7 +134,6 @@ export function createPayPalProvider(config: PayPalConfig): PaymentProvider {
           ],
           payment_source: {
             paypal: {
-              email_address: input.email,
               experience_context: {
                 brand_name: config.brandName ?? "Daddy Bailando",
                 user_action: "PAY_NOW",
@@ -218,6 +218,16 @@ export function createPayPalProvider(config: PayPalConfig): PaymentProvider {
       const { id, event_type: rawType, resource } = event.data;
 
       switch (rawType) {
+        case "CHECKOUT.ORDER.APPROVED":
+          return {
+            eventId: id,
+            rawType,
+            type: "approved",
+            providerOrderId: resource?.id ?? null,
+            captureId: null,
+            orderRef: resource?.custom_id ?? resource?.purchase_units?.[0]?.custom_id ?? null,
+            amountCents: toCents(resource?.amount?.value),
+          };
         case "PAYMENT.CAPTURE.COMPLETED":
         case "PAYMENT.CAPTURE.DENIED":
           return {

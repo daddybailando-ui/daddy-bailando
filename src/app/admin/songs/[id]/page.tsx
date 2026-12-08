@@ -3,6 +3,7 @@ import { z } from "zod";
 import { requireAdmin } from "@/lib/admin/auth";
 import { getAdminSong } from "@/lib/data/songs-admin";
 import { getDb } from "@/lib/db/client";
+import { resolveSiteUrl } from "@/lib/site-url";
 import { SongForm, type SongFormValues } from "../SongForm";
 
 export const dynamic = "force-dynamic";
@@ -64,7 +65,7 @@ export default async function EditSongPage({ params }: { params: Promise<{ id: s
         }}
         catalogueId={song.catalogueId}
         shortCode={shortLink?.code ?? null}
-        siteUrl={process.env.SITE_URL ?? "http://localhost:3000"}
+        siteUrl={resolveSiteUrl(process.env.SITE_URL)}
       />
     </div>
   );

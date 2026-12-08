@@ -781,9 +781,11 @@ Page 22 of 44
 7.8 Account, sign-in and playlists (Phase 2) (FR-ACC-01 to 10)
 7.9 Other pages
 ID Requirement
-FR-ACC-01 Sign in with Google (one tap) and an email link.
-Only name, email and profile picture are stored; no
-passwords
+FR-ACC-01 Sign in with email and password, Google (one tap), or
+an email link. Sign-up uses an email, password and confirmation;
+verify the email with a one-time code. Passwords are handled by
+the sign-in service and are not stored on this site. Only name,
+email and profile picture are stored in the account.
 FR-ACC-02 Account page: profile, orders, purchased downloads,
 playlists, delete my account and data
 FR-ACC-03 Playlists: create, rename, reorder, delete, play all.
@@ -891,8 +893,8 @@ FR-SHOP-04 Stripe or PayPal opens; the visitor pays with the
 selected provider. No card data touches the portal
 FR-SHOP-05 After approval the server captures the payment
 and saves the order only if the capture is complete.
-Each purchased track appears under Downloads in the
-listener's account and on the confirmed order page
+Purchased singles appear under Downloads; a purchased
+album appears once with a download link for every track
 FR-SHOP-06 A webhook endpoint verifies PayPal's signature
 and handles PAYMENT.CAPTURE.COMPLETED,
 PAYMENT.CAPTURE.DENIED,
@@ -941,13 +943,13 @@ countries and price, and a tracking email
 FR-SHOP-20 Subscriptions (Phase 3) use PayPal Subscriptions
 with the plan limits from the plans table; a failed
 payment gives a 7 day grace period
-Daddy Bailando Streaming Portal: Build PRD v2
-Page 27 of 44
 FR-SHOP-21 The server rejects individual track purchases for
 album members. A paid album order grants expiring
 signed downloads and full-stream access for every track;
 single purchases grant access to that single. Subscribers
 retain their existing full-stream access
+Daddy Bailando Streaming Portal: Build PRD v2
+Page 27 of 44
 === PAGE 28 ===
 10. Data model
 PostgreSQL with Drizzle ORM. All tables have id (uuid), created_at and updated_at.

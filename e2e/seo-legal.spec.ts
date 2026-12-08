@@ -66,6 +66,7 @@ test.describe("legal pages, SEO and security (PRD section 15, M9)", () => {
     expect(xml).toMatch(/\/songs\/[a-z0-9-]+<\/loc>/);
     expect(xml).not.toContain("/admin");
     expect(xml).not.toContain("/orders/");
+    expect(xml).not.toContain("vercel.app");
   });
 
   test("pages carry a canonical address and language alternates", async ({ page }) => {
@@ -74,6 +75,10 @@ test.describe("legal pages, SEO and security (PRD section 15, M9)", () => {
     await expect(page.locator('link[rel="alternate"][hreflang="de"]')).toHaveAttribute("href", /\/de\/about$/);
     await expect(page.locator('link[rel="alternate"][hreflang="x-default"]')).toHaveAttribute("href", /\/about$/);
     await expect(page.locator('meta[property="og:image"]').first()).toHaveAttribute("content", /\/api\/og\//);
+    const canonical = await page.locator('link[rel="canonical"]').getAttribute("href");
+    const shareImage = await page.locator('meta[property="og:image"]').first().getAttribute("content");
+    expect(canonical).not.toContain("vercel.app");
+    expect(shareImage).not.toContain("vercel.app");
     await expect(page.locator('meta[name="twitter:card"]')).toHaveAttribute("content", "summary_large_image");
   });
 

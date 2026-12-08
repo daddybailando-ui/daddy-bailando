@@ -31,10 +31,15 @@ test.describe("Phase 1 pages (FR-SUB, FR-IND, FR-ABOUT, FR-CONT)", () => {
     });
     await expect(page.getByRole("link", { name: /I am a singer/ })).toBeVisible();
     await expect(page.getByRole("link", { name: /I am a radio station/ })).toBeVisible();
-    const form = page.getByTestId("licence-form");
+    const singers = page.getByRole("region", { name: "What singers can ask for" });
+    await expect(singers.getByText("Singers", { exact: true })).toBeVisible();
+    const form = singers.getByTestId("licence-form");
     await expect(form).toBeVisible();
-    await expect(form.getByText(/Sample Song 1/)).toBeVisible();
-    await expect(page.getByRole("link", { name: "Register your station" })).toHaveAttribute(
+    await expect(form.getByRole("textbox", { name: "Name" })).toBeVisible();
+    await expect(form.getByText("Songs", { exact: true })).toBeVisible();
+    const radio = page.getByRole("region", { name: "For radio and TV" });
+    await expect(radio.getByText("Radio stations", { exact: true })).toBeVisible();
+    await expect(radio.getByRole("link", { name: "Register your station" })).toHaveAttribute(
       "href",
       "/for-singers-and-radio/register",
     );
@@ -68,12 +73,19 @@ test.describe("Phase 1 pages (FR-SUB, FR-IND, FR-ABOUT, FR-CONT)", () => {
     const form = page.getByTestId("contact-form");
     await expect(form.getByRole("combobox", { name: "Topic" })).toHaveValue("download");
     await expect(form.getByRole("textbox", { name: /Order number/i })).toBeVisible();
+    const mail = page.locator('a[href^="mailto:"]').first();
+    if ((await mail.count()) > 0) {
+      const href = await mail.getAttribute("href");
+      expect(href ?? "").not.toMatch(/@[^\s]*[A-Z]/);
+    }
   });
 
   test("press kit ZIP downloads", async ({ request }) => {
     const response = await request.get("/api/press-kit");
     expect(response.status()).toBe(200);
     expect(response.headers()["content-type"]).toContain("application/zip");
+    expect(response.headers()["content-disposition"]).toContain("daddy-bailando-press-kit.zip");
+    expect(response.headers()["content-disposition"] ?? "").not.toMatch(/\d{4}-\d{2}-\d{2}/);
     const body = await response.body();
     expect(body.byteLength).toBeGreaterThan(40);
   });

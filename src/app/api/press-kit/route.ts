@@ -1,6 +1,7 @@
 import { PassThrough, Readable } from "node:stream";
 import { getTranslations } from "next-intl/server";
 import { getPageText } from "@/lib/data/pages";
+import { formatPressKitSongList, listPressKitSongs, PRESS_KIT_FILENAME, pressKitReadme } from "@/lib/press-kit";
 import { getSiteSettings } from "@/lib/settings";
 
 export const dynamic = "force-dynamic";
@@ -18,9 +19,8 @@ type ZipWriter = {
 type ArchiverModule = { ZipArchive: new (options: { zlib: { level: number } }) => ZipWriter };
 
 /**
- * Builds a press kit ZIP on the fly from admin page texts (FR-ABOUT-05). When Carl later adds
- * portraits and logos in admin, they are appended here; until then the ZIP still carries a dated
- * biography and song list note so journalists have something to open.
+ * Builds a press kit ZIP on the fly from admin page texts and the published catalogue (FR-ABOUT-05).
+ * Portraits and logos are appended here when Carl supplies them.
  */
 export async function GET() {
   try {
@@ -33,36 +33,35 @@ export async function GET() {
 }
 
 async function buildKit(): Promise<Response> {
-  const [settings, t, bio, archiver] = await Promise.all([
+  const [settings, t, bio, catalogue, archiver] = await Promise.all([
     getSiteSettings(),
     getTranslations({ locale: "en", namespace: "about" }),
     getPageText("about.story", "en"),
+    listPressKitSongs(),
     import("archiver") as unknown as Promise<ArchiverModule>,
   ]);
   const stamp = new Date().toISOString().slice(0, 10);
-  const readme = [
-    `Daddy Bailando press kit`,
-    `Version date: ${stamp}`,
-    ``,
-    bio ?? t("storyDefault"),
-    ``,
-    `Contact: ${settings.contactEmail ?? "see the Contact page"}`,
-    `Site: ${settings.siteUrl}`,
-  ].join("\n");
+  const readme = pressKitReadme({
+    bio: bio ?? t("storyDefault"),
+    contactEmail: settings.contactEmail,
+    siteUrl: settings.siteUrl,
+    versionDate: stamp,
+    assetsNote: t("pressAssetsNote"),
+  });
 
   const pass = new PassThrough();
   const archive = new archiver.ZipArchive({ zlib: { level: 9 } });
   archive.on("error", (error: Error) => pass.destroy(error));
   archive.pipe(pass);
   archive.append(readme, { name: "README.txt" });
-  archive.append(`${t("pressSongListNote")}\n`, { name: "song-list.txt" });
+  archive.append(`${formatPressKitSongList(catalogue, t("pressSongListNote"))}\n`, { name: "song-list.txt" });
   void archive.finalize();
 
   return new Response(Readable.toWeb(pass) as ReadableStream, {
     status: 200,
     headers: {
       "Content-Type": "application/zip",
-      "Content-Disposition": `attachment; filename="daddy-bailando-press-kit-${stamp}.zip"`,
+      "Content-Disposition": `attachment; filename="${PRESS_KIT_FILENAME}"`,
       "Cache-Control": "no-store",
     },
   });

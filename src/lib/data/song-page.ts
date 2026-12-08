@@ -67,6 +67,8 @@ export async function lookupSongDb(db: Db, slug: string): Promise<SongLookup> {
     coverKey: row.coverKey,
     priceCents: row.priceCents,
     formats: row.formats,
+    masterKeys: row.masterKeys,
+    originalKey: row.originalKey,
     versionLabel: row.versionLabel,
     versionCount: Math.max(1, versions.length),
     releaseAt: row.releaseAt,

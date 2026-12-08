@@ -7,6 +7,7 @@ import {
   readAuthBody,
 } from "@/lib/auth/http";
 import { safeNextPath } from "@/lib/auth/next";
+import { publicOrigin } from "@/lib/site-url";
 import { emailOnlySchema } from "@/lib/validation/auth";
 
 export const dynamic = "force-dynamic";

@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 test.describe("collection pages (FR-ADM-07)", () => {
-  test("an album page lists preview-only tracks and one complete-album purchase", async ({ page, request }) => {
+  test("an album page lists track purchases and one complete-album purchase", async ({ page, request }) => {
     const response = await request.get("/collections/sample-collection");
     expect(response.status()).toBe(200);
     expect(response.headers()["x-robots-tag"] ?? "").not.toContain("noindex");
@@ -10,12 +10,14 @@ test.describe("collection pages (FR-ADM-07)", () => {
     await expect(page.getByRole("heading", { level: 1, name: "Sample collection" })).toBeVisible({ timeout: 20_000 });
     const list = page.getByTestId("collection-songs");
     await expect(list).toBeVisible();
-    expect(await list.getByRole("listitem").count()).toBeGreaterThan(0);
+    const trackCount = await list.getByRole("listitem").count();
+    expect(trackCount).toBeGreaterThan(0);
     await expect(page.getByRole("button", { name: /^Play:/ }).first()).toBeVisible();
     await expect(page.getByTestId("buy-album")).toBeVisible();
-    await expect(list.getByRole("button", { name: /^Buy:/ })).toHaveCount(0);
+    await expect(list.getByRole("button", { name: /^Buy:/ })).toHaveCount(trackCount);
+    await expect(list.getByRole("button", { name: /^Add to cart:/ })).toHaveCount(trackCount);
     await expect(page.getByRole("button", { name: /^Add to playlist:/ }).first()).toBeVisible();
-    await expect(page.getByText("Play a 30-second preview of each track.")).toBeVisible();
+    await expect(page.getByText("Play a 30-second preview of each track, or buy a track or the complete album.")).toBeVisible();
     await expect(page.getByTestId("collection-song-count")).toHaveCount(0);
   });
 

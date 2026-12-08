@@ -197,6 +197,11 @@ describe("PayPal provider (FR-SHOP-14)", () => {
     expect(body.intent).toBe("CAPTURE");
     expect(body.purchase_units[0]?.amount).toEqual({ currency_code: "EUR", value: "1.49" });
     expect(body.purchase_units[0]?.custom_id).toBe(input.orderRef);
+    const source = calls.find((call) => call.path === "/v2/checkout/orders")?.body as {
+      payment_source?: { paypal?: { email_address?: string; experience_context?: { user_action?: string } } };
+    };
+    expect(source.payment_source?.paypal?.email_address).toBeUndefined();
+    expect(source.payment_source?.paypal?.experience_context?.user_action).toBe("PAY_NOW");
   });
 
   it("captures an approved order and reports it paid only when the capture is complete (FR-SHOP-05)", async () => {
@@ -276,6 +281,13 @@ describe("PayPal provider (FR-SHOP-14)", () => {
     ).toMatchObject({ type: "refunded", captureId: "CAP-1", amountCents: 149 });
     expect(await run({ id: "e3", event_type: "CUSTOMER.DISPUTE.CREATED", resource: { disputed_transactions: [{ seller_transaction_id: "CAP-1" }] } })).toMatchObject({ type: "disputed", captureId: "CAP-1" });
     expect(await run({ id: "e4", event_type: "BILLING.PLAN.CREATED", resource: {} })).toBeNull();
+    expect(
+      await run({
+        id: "e5",
+        event_type: "CHECKOUT.ORDER.APPROVED",
+        resource: { id: "PP-1", custom_id: input.orderRef, amount: { value: "1.49" } },
+      }),
+    ).toMatchObject({ type: "approved", providerOrderId: "PP-1", orderRef: input.orderRef, amountCents: 149 });
   });
 
   it("refunds a capture with a request id so a repeat is safe", async () => {

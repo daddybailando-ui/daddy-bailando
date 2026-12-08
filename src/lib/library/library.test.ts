@@ -252,4 +252,14 @@ describe("library search in the database (FR-LIB-02, 03, 04, 09)", () => {
     expect(facets.languages).toEqual(["en", "es"]);
     expect(facets.collections).toEqual([{ slug: "summer", title: "Summer" }]);
   });
+
+  it("lists a single that also belongs to an album (FR-LIB-01)", async () => {
+    await db.update(songs).set({ catalogueRole: "single" }).where(eq(songs.slug, "hidden-track"));
+    try {
+      const result = await searchSongsDb(db, query(), page);
+      expect(result.songs.map((song) => song.slug)).toContain("hidden-track");
+    } finally {
+      await db.update(songs).set({ catalogueRole: "album_track" }).where(eq(songs.slug, "hidden-track"));
+    }
+  });
 });

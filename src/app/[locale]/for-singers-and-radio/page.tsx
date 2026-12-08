@@ -57,10 +57,13 @@ export default async function IndustryPage({ params, searchParams }: Props) {
         </div>
       </header>
 
-      <section id="singers" aria-labelledby="singers-title" className="flex scroll-mt-28 flex-col gap-6">
-        <h2 id="singers-title" className="type-h2">
-          {t("singersTitle")}
-        </h2>
+      <section id="singers" aria-labelledby="singers-title" className="card-surface flex scroll-mt-28 flex-col gap-8 p-6 sm:p-8">
+        <div className="flex flex-col gap-2">
+          <p className="eyebrow">{t("singerEyebrow")}</p>
+          <h2 id="singers-title" className="type-h2">
+            {t("singersTitle")}
+          </h2>
+        </div>
         <ul className="grid gap-3 md:grid-cols-2">
           {offerings.map((key) => (
             <li key={key} className="rounded-card border border-line bg-surface px-5 py-4">
@@ -117,22 +120,24 @@ export default async function IndustryPage({ params, searchParams }: Props) {
             </tbody>
           </table>
         </div>
-      </section>
-
-      <section aria-labelledby="licence-form-title" className="flex scroll-mt-28 flex-col gap-6">
-        <div>
-          <h2 id="licence-form-title" className="type-h2">
-            {t("licence.title")}
-          </h2>
-          <p className="text-soft">{t("licence.intro")}</p>
+        <div className="flex scroll-mt-28 flex-col gap-4 border-t border-line pt-8">
+          <div>
+            <h3 id="licence-form-title" className="type-h3">
+              {t("licence.title")}
+            </h3>
+            <p className="text-soft">{t("licence.intro")}</p>
+          </div>
+          <LicenceRequestForm songs={songs} initialSlugs={initialSlugs} />
         </div>
-        <LicenceRequestForm songs={songs} initialSlugs={initialSlugs} />
       </section>
 
-      <section id="radio" aria-labelledby="radio-title" className="flex scroll-mt-28 flex-col gap-6">
-        <h2 id="radio-title" className="type-h2">
-          {t("radioTitle")}
-        </h2>
+      <section id="radio" aria-labelledby="radio-title" className="card-surface flex scroll-mt-28 flex-col gap-6 p-6 sm:p-8">
+        <div className="flex flex-col gap-2">
+          <p className="eyebrow">{t("radioEyebrow")}</p>
+          <h2 id="radio-title" className="type-h2">
+            {t("radioTitle")}
+          </h2>
+        </div>
         <p className="measure text-soft">{t("radioText")}</p>
         <ul className="grid gap-3 md:grid-cols-2">
           {["isrc", "versions", "timing", "terms"].map((key) => (

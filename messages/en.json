@@ -525,6 +525,8 @@
     "entrySingerText": "Backing tracks, demos, custom versions and performance licences.",
     "entryRadio": "I am a radio station",
     "entryRadioText": "Broadcast-ready files with credits, ISRC and station registration.",
+    "singerEyebrow": "Singers",
+    "radioEyebrow": "Radio stations",
     "singersTitle": "What singers can ask for",
     "offerings": {
       "backingTracks": "Backing tracks to rehearse and perform with",
@@ -670,6 +672,7 @@
     "pressText": "Download a ZIP with the biography and notes for press use. Portraits and logos are added as Carl supplies them.",
     "pressDownload": "Download press kit",
     "pressSongListNote": "A full song list with catalogue ids is available on the Songs page of the site.",
+    "pressAssetsNote": "Portraits and logo files are added to this ZIP when Carl supplies them.",
     "partnersTitle": "Radio credits and partners",
     "partnersVisit": "Visit station",
     "closingTitle": "Listen or get in touch",
@@ -919,7 +922,7 @@
   "signin": {
     "metaTitle": "Sign in",
     "title": "Sign in",
-    "intro": "Sign in to keep playlists on every device and see your orders. You never need an account to buy a song.",
+    "intro": "Sign in or create an account to manage playlists, view your orders and downloads, and buy songs. Full tracks are available only with a subscription or after purchase.",
     "google": "Continue with Google",
     "or": "or",
     "emailForm": "Sign in with an email link",
@@ -1085,7 +1088,7 @@
     "songsHeading": "Songs in this collection",
     "buyAlbum": "Buy album — {price}",
     "albumUnavailable": "The complete album is not available to buy yet. Please check back later.",
-    "previewNote": "Play a 30-second preview of each track.",
+    "previewNote": "Play a 30-second preview of each track, or buy a track or the complete album.",
     "viewInLibrary": "Filter the song library by this collection"
   },
   "stations": {

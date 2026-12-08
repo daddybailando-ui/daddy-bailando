@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { parseShortLinkSource, resolveShortLink } from "@/lib/data/short-links";
 import { serverEvent } from "@/lib/analytics-server";
 import { clientKey, isRateLimited } from "@/lib/rate-limit";
+import { resolveSiteUrl } from "@/lib/site-url";
 
 export const dynamic = "force-dynamic";
 

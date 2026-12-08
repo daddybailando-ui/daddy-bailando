@@ -1,5 +1,7 @@
 import { cache } from "react";
+import { normalizeContactEmail } from "@/lib/contact-email";
 import { PREVIEW_SECONDS } from "@/lib/player/preview-limit";
+import { resolveSiteUrl } from "./site-url";
 import type { SocialKey } from "./social";
 import type { Partner } from "./types";
 
@@ -41,7 +43,7 @@ export type SiteSettings = {
 /** Real links found in PRD section 22. Others stay empty until Carl supplies them. */
 export const DEFAULT_SETTINGS: SiteSettings = {
   siteUrl: process.env.SITE_URL ?? "http://localhost:3000",
-  contactEmail: process.env.MAIL_TO_CARL ?? null,
+  contactEmail: normalizeContactEmail(process.env.MAIL_TO_CARL),
   tagline: "Music changes its tools, not its soul",
   social: {
     spotify: "https://open.spotify.com/artist/1eqGGrKavqH6XfuRDyZliW",
@@ -72,10 +74,11 @@ export const DEFAULT_SETTINGS: SiteSettings = {
 export const getSiteSettings = cache(async (): Promise<SiteSettings> => {
   const { loadSettingsOverrides } = await import("./db/settings-store");
   const overrides = await loadSettingsOverrides();
-  return {
+  const merged = {
     ...DEFAULT_SETTINGS,
     ...overrides,
     requireSignInToBuy: true,
     social: { ...DEFAULT_SETTINGS.social, ...(overrides.social ?? {}) },
   };
+  return { ...merged, contactEmail: normalizeContactEmail(merged.contactEmail) };
 });

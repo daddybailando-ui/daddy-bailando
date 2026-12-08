@@ -19,9 +19,9 @@ type PlayableProps = {
   priority?: boolean;
   /** Search words to mark in the title. */
   highlight?: string;
-  /** Album pages disable purchases for tracks without a released, sale-ready master. */
+  /** Disable Buy when the track has no released, sale-ready master. */
   purchaseAvailable?: boolean;
-  /** Album track rows are previews only; the album itself is the purchasable item. */
+  /** Hide Buy and Add to cart (kept for rows that are preview-only). */
   hidePurchase?: boolean;
   /** Position in the list: staggers the entrance when the card scrolls into view. */
   motionIndex?: number;

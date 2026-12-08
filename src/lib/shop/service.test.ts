@@ -220,13 +220,42 @@ describe("checkout, confirmation, webhooks and refunds (FR-SHOP-03 to 07, FR-SHO
     expect(created[0]?.totalCents).toBe(258);
   });
 
-  it("rejects album tracks as singles and records all album tracks with one EUR 9.90 payment", async () => {
+  it("charges EUR 1.29 for a published album track bought on its own", async () => {
     const { provider, created } = fakeProvider();
-    expect(await startCheckout(db, request({ items: [{ songId: albumTrackId, format: "m4a" }] }), provider, SETTINGS)).toEqual({
-      ok: false,
-      reason: "album_only",
-    });
+    const result = await startCheckout(
+      db,
+      request({ items: [{ songId: albumTrackId, format: "m4a" }] }),
+      provider,
+      SETTINGS,
+    );
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
 
+    const order = await getOrderById(db, result.orderId);
+    expect(order).toMatchObject({ amountCents: 129, vatCents: 21 });
+    expect(order?.items.map((item) => [item.songId, item.priceCents])).toEqual([[albumTrackId, 129]]);
+    expect(created[0]?.totalCents).toBe(129);
+    expect(created[0]?.lines).toEqual([{ title: "Album Track", format: "m4a", amountCents: 129 }]);
+  });
+
+  it("charges EUR 1.29 each when a cart mixes a single and an album track", async () => {
+    const { provider, created } = fakeProvider();
+    const result = await startCheckout(
+      db,
+      request({ items: [{ songId, format: "m4a" }, { songId: albumTrackId, format: "m4a" }] }),
+      provider,
+      SETTINGS,
+    );
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+
+    const order = await getOrderById(db, result.orderId);
+    expect(order).toMatchObject({ amountCents: 258, vatCents: 42 });
+    expect(created[0]?.totalCents).toBe(258);
+  });
+
+  it("records all album tracks with one EUR 9.90 payment", async () => {
+    const { provider, created } = fakeProvider();
     const result = await startCheckout(
       db,
       { accountId, kind: "album", albumSlug: "test-album", email: "Buyer@Example.com", locale: "en" },
@@ -437,6 +466,29 @@ describe("checkout, confirmation, webhooks and refunds (FR-SHOP-03 to 07, FR-SHO
     expect(await handleWebhook(db, bad.provider, "{}", new Headers(), DELIVERY)).toEqual({ status: 400 });
     const ignoring = fakeProvider();
     expect(await handleWebhook(db, ignoring.provider, "{}", new Headers(), DELIVERY)).toEqual({ status: 200, paidOrderId: null });
+  });
+
+  it("an approved PayPal webhook captures and marks the order paid (FR-SHOP-05)", async () => {
+    const waiting = await waitingOrder(fakeProvider().provider);
+    const capture = vi.fn(async () => ({ status: "paid" as const, captureId: "CAP_APPROVED", amountCents: 129 }));
+    const { provider } = fakeProvider({
+      captureOrder: capture,
+      verifyWebhook: async () => ({
+        eventId: "evt_approved_1",
+        rawType: "CHECKOUT.ORDER.APPROVED",
+        type: "approved",
+        providerOrderId: waiting.providerOrderId,
+        captureId: null,
+        orderRef: waiting.id,
+        amountCents: null,
+      }),
+    });
+    expect(await handleWebhook(db, provider, "{}", new Headers(), DELIVERY)).toEqual({
+      status: 200,
+      paidOrderId: waiting.id,
+    });
+    expect(capture).toHaveBeenCalledWith(waiting.providerOrderId);
+    expect((await getOrderByToken(db, waiting.token))?.status).toBe("paid");
   });
 
   it("a paid webhook makes the order paid once and a repeat does nothing (FR-SHOP-06)", async () => {

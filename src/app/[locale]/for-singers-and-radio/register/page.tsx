@@ -24,8 +24,9 @@ export default async function StationRegisterPage({ params }: Props) {
   return (
     <div className="container-page section flex max-w-3xl flex-col gap-8">
       <header className="flex flex-col gap-3">
+        <p className="eyebrow">{t("radioEyebrow")}</p>
         <p className="type-small text-soft">
-          <Link href="/for-singers-and-radio" className="hover:underline">
+          <Link href="/for-singers-and-radio#radio" className="hover:underline">
             {t("title")}
           </Link>
         </p>

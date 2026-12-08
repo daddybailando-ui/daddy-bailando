@@ -59,6 +59,16 @@ test.describe("mobile menu (FR-MENU-01 to 10)", () => {
     await page.getByRole("dialog").getByRole("link", { name: "About" }).click();
     await expect(page.getByRole("dialog")).toBeHidden();
   });
+
+  test("refreshing a phone page returns to the top (NFR-02)", async ({ page }) => {
+    await page.goto("/songs");
+    await expect(page.locator("article").first()).toBeVisible({ timeout: 20_000 });
+    await page.evaluate(() => window.scrollTo(0, 1600));
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(100);
+    await page.reload();
+    await expect(page.locator("h1").first()).toBeVisible({ timeout: 20_000 });
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBeLessThan(8);
+  });
 });
 
 test("component library renders", async ({ page }) => {

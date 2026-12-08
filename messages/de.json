@@ -498,6 +498,8 @@
     "entrySingerText": "Playbacks, Demos, individuelle Versionen und Aufführungslizenzen.",
     "entryRadio": "Ich bin ein Radiosender",
     "entryRadioText": "Sendefertige Dateien mit Credits, ISRC und Senderregistrierung.",
+    "singerEyebrow": "Sänger",
+    "radioEyebrow": "Radiosender",
     "singersTitle": "Was Sänger anfragen können",
     "offerings": {
       "backingTracks": "Playbacks zum Üben und Auftreten",
@@ -643,6 +645,7 @@
     "pressText": "Lade eine ZIP-Datei mit der Biografie und Hinweisen für die Presse herunter. Porträts und Logos kommen dazu, sobald Carl sie liefert.",
     "pressDownload": "Pressekit herunterladen",
     "pressSongListNote": "Eine vollständige Songliste mit Katalognummern findest du auf der Seite „Songs“.",
+    "pressAssetsNote": "Porträts und Logo-Dateien kommen in dieses ZIP, sobald Carl sie liefert.",
     "partnersTitle": "Radio-Credits und Partner",
     "partnersVisit": "Sender besuchen",
     "closingTitle": "Hören oder Kontakt aufnehmen",
@@ -892,7 +895,7 @@
   "signin": {
     "metaTitle": "Anmelden",
     "title": "Anmelden",
-    "intro": "Melde dich an, um Playlists auf jedem Gerät zu behalten und deine Bestellungen zu sehen. Zum Kaufen eines Songs brauchst du nie ein Konto.",
+    "intro": "Melde dich an oder erstelle ein Konto, um Playlists zu verwalten, Bestellungen und Downloads anzusehen und Songs zu kaufen. Ganze Songs gibt es nur mit einem Abo oder nach dem Kauf.",
     "google": "Weiter mit Google",
     "or": "oder",
     "emailForm": "Mit E-Mail-Link anmelden",
@@ -1058,7 +1061,7 @@
     "songsHeading": "Songs in dieser Sammlung",
     "buyAlbum": "Album kaufen — {price}",
     "albumUnavailable": "Das vollständige Album kann noch nicht gekauft werden. Bitte schau später wieder vorbei.",
-    "previewNote": "Höre eine 30-Sekunden-Vorschau jedes Titels.",
+    "previewNote": "Höre eine 30-Sekunden-Vorschau jedes Titels, oder kaufe einen Titel oder das ganze Album.",
     "viewInLibrary": "Die Songliste nach dieser Sammlung filtern"
   },
   "stations": {

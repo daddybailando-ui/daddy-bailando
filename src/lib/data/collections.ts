@@ -63,7 +63,7 @@ export async function getCollectionDb(db: Db, slug: string): Promise<PublicColle
   const [row] = await db.select().from(collections).where(eq(collections.slug, slug)).limit(1);
   if (!row) return null;
   const rows = await db
-    .select({ ...summaryColumns, masterKeys: songs.masterKeys, status: songs.status })
+    .select({ ...summaryColumns, status: songs.status })
     .from(collectionSongs)
     .innerJoin(songs, eq(songs.id, collectionSongs.songId))
     .where(eq(collectionSongs.collectionId, row.id))

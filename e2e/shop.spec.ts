@@ -79,4 +79,12 @@ test.describe("shop checkout (FR-SHOP)", () => {
     await page.goto("/download/not-a-real-download-token");
     await expect(page).toHaveURL(/\/orders\/help/);
   });
+
+  test("the PayPal webhook refuses an unsigned event (FR-SHOP-06)", async ({ request }) => {
+    const response = await request.post("/api/webhooks/paypal", {
+      data: { id: "WH-TEST", event_type: "PAYMENT.CAPTURE.COMPLETED" },
+    });
+    // 400 is a bad signature; 503 is sample mode with no database. Neither creates an order.
+    expect([400, 503]).toContain(response.status());
+  });
 });

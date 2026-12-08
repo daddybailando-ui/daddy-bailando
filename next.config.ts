@@ -2,6 +2,7 @@ import type { NextConfig } from "next";
 import createNextIntlPlugin from "next-intl/plugin";
 import { originOf, securityHeaders } from "./src/lib/security/headers";
 import { LEGACY_REDIRECTS } from "./src/lib/redirects";
+import { PUBLIC_HOST_REDIRECTS } from "./src/lib/site-url";
 
 const withNextIntl = createNextIntlPlugin("./src/i18n/request.ts");
 
@@ -26,9 +27,12 @@ const nextConfig: NextConfig = {
     });
     return [{ source: "/:path*", headers }];
   },
-  // Old addresses on the current daddybailando.com keep working (PRD section 15).
+  // Public domain aliases and old path addresses keep working (PRD section 15, decision 77).
   async redirects() {
-    return LEGACY_REDIRECTS.map((entry) => ({ source: entry.from, destination: entry.to, permanent: true }));
+    return [
+      ...PUBLIC_HOST_REDIRECTS,
+      ...LEGACY_REDIRECTS.map((entry) => ({ source: entry.from, destination: entry.to, permanent: true })),
+    ];
   },
 };
 

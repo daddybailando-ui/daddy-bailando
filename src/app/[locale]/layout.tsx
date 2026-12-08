@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { notFound } from "next/navigation";
+import Script from "next/script";
 import { preconnect } from "react-dom";
 import { NextIntlClientProvider, hasLocale } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
@@ -14,6 +15,8 @@ import { ConsentBanner } from "@/components/consent/ConsentBanner";
 import { PlausibleScript } from "@/components/consent/PlausibleScript";
 import { PlayerRoot } from "@/components/player/PlayerRoot";
 import { BackToTop } from "@/components/shell/BackToTop";
+import { MobileScrollReset } from "@/components/shell/MobileScrollReset";
+import { MOBILE_REFRESH_TOP_SCRIPT } from "@/lib/mobile-refresh-top";
 import { Footer } from "@/components/shell/Footer";
 import { Header } from "@/components/shell/Header";
 import { LatestSongStrip } from "@/components/shell/LatestSongStrip";
@@ -76,6 +79,9 @@ export default async function LocaleLayout({
   return (
     <html lang={locale} className={`${outfit.variable} ${dmSans.variable}`}>
       <body>
+        <Script id="mobile-refresh-top" strategy="beforeInteractive">
+          {MOBILE_REFRESH_TOP_SCRIPT}
+        </Script>
         <NextIntlClientProvider>
           <MotionProvider>
           <AuthProvider
@@ -113,6 +119,7 @@ export default async function LocaleLayout({
                 <Footer settings={settings} />
               </div>
               <SearchOverlay />
+              <MobileScrollReset />
               <BackToTop />
               <PlayerRoot />
               <ConsentBanner optionalServices={settings.adsEnabled} />
