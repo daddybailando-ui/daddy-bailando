@@ -209,10 +209,11 @@ async function uploadAndQueue(song: SongRow, item: Plan, forceAudio: boolean): P
 const handled: SongRow[] = [];
 for (const item of plan) {
   if (item.action === "reuse" && item.song) {
-    await ensureSingleRole(item.song.id, item.song.formats);
-    await uploadAndQueue(item.song, item, false);
-    const [fresh] = await retryDb(`reload ${item.song.id}`, () =>
-      db.select().from(songs).where(eq(songs.id, item.song.id)).limit(1),
+    const existing = item.song;
+    await ensureSingleRole(existing.id, existing.formats);
+    await uploadAndQueue(existing, item, false);
+    const [fresh] = await retryDb(`reload ${existing.id}`, () =>
+      db.select().from(songs).where(eq(songs.id, existing.id)).limit(1),
     );
     if (fresh) handled.push(fresh);
     continue;
