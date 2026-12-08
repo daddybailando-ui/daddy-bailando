@@ -32,6 +32,7 @@ export function SongPlayerBlock({ song, previewSeconds }: { song: QueuedSong; pr
           playing={playing}
           loading={active && player.loading}
           label={`${playing ? songs("pause") : songs("play")}: ${song.title}`}
+          hint={playing ? songs("pause") : songs("play")}
           onClick={() => playerActions.playSong(song, undefined, "song")}
         />
         <div className="min-w-0 flex-1">

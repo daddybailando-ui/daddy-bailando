@@ -23,6 +23,23 @@ test.describe("page shell (FR-NAV, FR-MENU, FR-FOOT)", () => {
     await expect(footer.getByRole("link", { name: "Deezer" })).toHaveCount(0);
   });
 
+  test("footer copyright names Carl Bausch Music with an automatic year (FR-FOOT)", async ({ page }) => {
+    await page.goto("/");
+    const year = new Date().getFullYear();
+    const yearText = year > 2026 ? `2026-${year}` : "2026";
+    await expect(page.getByRole("contentinfo")).toContainText(
+      `© ${yearText} Carl Bausch Music. All rights reserved.`,
+    );
+  });
+
+  test("icon-only header controls show a tooltip on hover", async ({ page, isMobile }) => {
+    test.skip(Boolean(isMobile), "hover tooltips are for pointer devices");
+    await page.goto("/");
+    const search = page.getByRole("banner").getByRole("button", { name: "Search" });
+    await search.hover();
+    await expect(page.getByTestId("tooltip").filter({ hasText: /^Search$/ })).toBeVisible();
+  });
+
   test("language menu switches to German", async ({ page, isMobile }) => {
     test.skip(Boolean(isMobile), "desktop language menu");
     await page.goto("/");

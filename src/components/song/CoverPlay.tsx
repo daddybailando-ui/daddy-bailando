@@ -25,6 +25,7 @@ export function CoverPlay({ song }: { song: SongSummary }) {
             playing={playing}
             loading={active && player.loading}
             label={`${playing ? t("pause") : t("play")}: ${song.title}`}
+            hint={playing ? t("pause") : t("play")}
             onClick={() => playerActions.playSong(song, undefined, "song")}
             size="lg"
           />

@@ -21,6 +21,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { useCheckout } from "@/components/checkout/CheckoutProvider";
 import { usePlaylistPicker } from "@/components/playlist/PlaylistProvider";
 import { Button, Spinner } from "@/components/ui/Button";
+import { Tooltip } from "@/components/ui/Tooltip";
 import { EqIcon } from "@/components/ui/Misc";
 import { useToast } from "@/components/ui/Toast";
 import { cn } from "@/lib/cn";
@@ -176,9 +177,11 @@ export function PlayerSheet({
                 <div className="relative mx-auto flex w-full max-w-5xl flex-1 flex-col gap-8 px-5 pt-4 lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(16rem,22rem)] lg:items-start lg:gap-12">
                   <div className="flex flex-col gap-6">
                     <div className="flex justify-end">
-                      <RadixDialog.Close id="now-playing-close" className={iconClass} aria-label={t("close")}>
-                        <X className="size-6" strokeWidth={1.5} aria-hidden="true" />
-                      </RadixDialog.Close>
+                      <Tooltip label={t("close")}>
+                        <RadixDialog.Close id="now-playing-close" className={iconClass} aria-label={t("close")}>
+                          <X className="size-6" strokeWidth={1.5} aria-hidden="true" />
+                        </RadixDialog.Close>
+                      </Tooltip>
                     </div>
 
                     <SpinningDisc coverKey={song.coverKey} title={song.title} playing={player.playing && !player.loading} />
@@ -219,9 +222,12 @@ export function PlayerSheet({
                     </div>
 
                     <div className="flex items-center justify-center gap-3">
-                      <button type="button" className={iconClass} aria-label={t("previous")} onClick={() => playerActions.previous()}>
-                        <SkipBack className="size-7 fill-current" strokeWidth={1.5} aria-hidden="true" />
-                      </button>
+                      <Tooltip label={t("previous")}>
+                        <button type="button" className={iconClass} aria-label={t("previous")} onClick={() => playerActions.previous()}>
+                          <SkipBack className="size-7 fill-current" strokeWidth={1.5} aria-hidden="true" />
+                        </button>
+                      </Tooltip>
+                      <Tooltip label={player.playing ? t("pause") : t("play")}>
                       <button
                         type="button"
                         className="flex size-16 items-center justify-center rounded-pill bg-accent text-on-accent transition-colors duration-150 hover:bg-accent-hover active:bg-accent-press disabled:opacity-45"
@@ -238,6 +244,8 @@ export function PlayerSheet({
                           <Play className="size-8 fill-current" strokeWidth={1.5} aria-hidden="true" />
                         )}
                       </button>
+                      </Tooltip>
+                      <Tooltip label={t("next")}>
                       <button
                         type="button"
                         className={iconClass}
@@ -247,9 +255,11 @@ export function PlayerSheet({
                       >
                         <SkipForward className="size-7 fill-current" strokeWidth={1.5} aria-hidden="true" />
                       </button>
+                      </Tooltip>
                     </div>
 
                     <div className="flex items-center justify-center gap-3">
+                      <Tooltip label={player.muted ? t("unmute") : t("mute")}>
                       <button
                         type="button"
                         className={iconClass}
@@ -263,6 +273,7 @@ export function PlayerSheet({
                           <Volume2 className="size-6" strokeWidth={1.5} aria-hidden="true" />
                         )}
                       </button>
+                      </Tooltip>
                       <label className="w-full max-w-40">
                         <span className="sr-only">{t("volume")}</span>
                         <input
@@ -278,6 +289,7 @@ export function PlayerSheet({
                     </div>
 
                     <div className="flex flex-wrap items-center justify-center gap-2">
+                      <Tooltip label={repeatLabel}>
                       <button
                         type="button"
                         className={cn(iconClass, player.repeat !== "off" && "text-accent")}
@@ -291,6 +303,8 @@ export function PlayerSheet({
                           <Repeat className="size-6" strokeWidth={1.5} aria-hidden="true" />
                         )}
                       </button>
+                      </Tooltip>
+                      <Tooltip label={player.shuffle ? t("shuffleOn") : t("shuffleOff")}>
                       <button
                         type="button"
                         className={cn(iconClass, player.shuffle && "text-accent")}
@@ -300,6 +314,8 @@ export function PlayerSheet({
                       >
                         <Shuffle className="size-6" strokeWidth={1.5} aria-hidden="true" />
                       </button>
+                      </Tooltip>
+                      <Tooltip label={songs("addToPlaylist")}>
                       <button
                         type="button"
                         className={iconClass}
@@ -308,9 +324,12 @@ export function PlayerSheet({
                       >
                         <ListMusic className="size-6" strokeWidth={1.5} aria-hidden="true" />
                       </button>
+                      </Tooltip>
+                      <Tooltip label={t("share")}>
                       <button type="button" className={iconClass} aria-label={t("share")} onClick={() => void share()}>
                         <Share2 className="size-6" strokeWidth={1.5} aria-hidden="true" />
                       </button>
+                      </Tooltip>
                       <Button
                         variant="secondary"
                         disabled={song.upcoming || song.formats.length === 0}
@@ -345,6 +364,7 @@ export function PlayerSheet({
                               <span className="truncate font-heading font-medium">{entry.title}</span>
                             </button>
                             {current ? null : (
+                              <Tooltip label={t("remove")}>
                               <button
                                 type="button"
                                 className="flex size-10 shrink-0 items-center justify-center rounded-pill text-soft hover:bg-raised hover:text-ink active:bg-surface"
@@ -353,6 +373,7 @@ export function PlayerSheet({
                               >
                                 <X className="size-5" strokeWidth={1.5} aria-hidden="true" />
                               </button>
+                              </Tooltip>
                             )}
                           </li>
                         );

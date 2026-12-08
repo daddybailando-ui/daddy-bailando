@@ -4,6 +4,7 @@ import { useId, useState, type FormEvent } from "react";
 import { useTranslations } from "next-intl";
 import { ArrowDown, ArrowUp, Pencil, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/Button";
+import { Tooltip } from "@/components/ui/Tooltip";
 import { FormField, Input } from "@/components/ui/Field";
 import { useToast } from "@/components/ui/Toast";
 import { Link } from "@/i18n/navigation";
@@ -177,6 +178,7 @@ export function PlaylistsManager({ initial, limits }: { initial: PlaylistSummary
                     <p className="type-small text-soft">{t("songCount", { count: item.songCount })}</p>
                   </div>
                   <div className="flex flex-wrap items-center gap-1">
+                    <Tooltip label={t("moveUp")}>
                     <button
                       type="button"
                       className={iconButton}
@@ -186,6 +188,8 @@ export function PlaylistsManager({ initial, limits }: { initial: PlaylistSummary
                     >
                       <ArrowUp className="size-5" strokeWidth={1.5} aria-hidden="true" />
                     </button>
+                    </Tooltip>
+                    <Tooltip label={t("moveDown")}>
                     <button
                       type="button"
                       className={iconButton}
@@ -195,6 +199,8 @@ export function PlaylistsManager({ initial, limits }: { initial: PlaylistSummary
                     >
                       <ArrowDown className="size-5" strokeWidth={1.5} aria-hidden="true" />
                     </button>
+                    </Tooltip>
+                    <Tooltip label={t("rename")}>
                     <button
                       type="button"
                       className={iconButton}
@@ -203,6 +209,7 @@ export function PlaylistsManager({ initial, limits }: { initial: PlaylistSummary
                     >
                       <Pencil className="size-5" strokeWidth={1.5} aria-hidden="true" />
                     </button>
+                    </Tooltip>
                     {confirmDelete === item.id ? (
                       <>
                         <Button loading={busy === item.id} onClick={() => void remove(item.id)}>
@@ -213,6 +220,7 @@ export function PlaylistsManager({ initial, limits }: { initial: PlaylistSummary
                         </Button>
                       </>
                     ) : (
+                      <Tooltip label={t("delete")}>
                       <button
                         type="button"
                         className={iconButton}
@@ -221,6 +229,7 @@ export function PlaylistsManager({ initial, limits }: { initial: PlaylistSummary
                       >
                         <Trash2 className="size-5" strokeWidth={1.5} aria-hidden="true" />
                       </button>
+                      </Tooltip>
                     )}
                   </div>
                 </>

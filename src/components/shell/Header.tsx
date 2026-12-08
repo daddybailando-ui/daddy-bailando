@@ -5,6 +5,7 @@ import { Menu, Search, ShoppingCart, User } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Link, usePathname } from "@/i18n/navigation";
 import { Button } from "@/components/ui/Button";
+import { Tooltip } from "@/components/ui/Tooltip";
 import { trackEvent } from "@/lib/analytics";
 import { cn } from "@/lib/cn";
 import { DESKTOP_NAV_LINKS, isActivePath } from "@/lib/nav";
@@ -136,73 +137,81 @@ export function Header({
           </nav>
 
           <div className="flex items-center gap-1">
-            <button
-              type="button"
-              onClick={() => setSearchOpen(true)}
-              aria-label={t("common.search")}
-              aria-haspopup="dialog"
-              className={cn(
-                "flex min-h-12 items-center gap-2 rounded-input text-soft transition-colors duration-150",
-                "hover:bg-raised hover:text-ink active:bg-surface",
-                "size-12 justify-center lg:size-auto lg:min-h-10 lg:border lg:border-line lg:bg-surface lg:px-4 lg:hover:border-accent",
-              )}
-            >
-              <Search className="size-6" strokeWidth={1.5} aria-hidden="true" />
-              <kbd
-                aria-hidden="true"
-                className="hidden rounded-input border border-line px-1.5 py-0.5 font-body text-xs text-faint lg:[@media(hover:hover)]:inline"
+            <Tooltip label={t("common.search")} side="bottom">
+              <button
+                type="button"
+                onClick={() => setSearchOpen(true)}
+                aria-label={t("common.search")}
+                aria-haspopup="dialog"
+                className={cn(
+                  "flex min-h-12 items-center gap-2 rounded-input text-soft transition-colors duration-150",
+                  "hover:bg-raised hover:text-ink active:bg-surface",
+                  "size-12 justify-center lg:size-auto lg:min-h-10 lg:border lg:border-line lg:bg-surface lg:px-4 lg:hover:border-accent",
+                )}
               >
-                {isMac ? t("nav.searchShortcutMac") : t("nav.searchShortcutWindows")}
-              </kbd>
-            </button>
+                <Search className="size-6" strokeWidth={1.5} aria-hidden="true" />
+                <kbd
+                  aria-hidden="true"
+                  className="hidden rounded-input border border-line px-1.5 py-0.5 font-body text-xs text-faint lg:[@media(hover:hover)]:inline"
+                >
+                  {isMac ? t("nav.searchShortcutMac") : t("nav.searchShortcutWindows")}
+                </kbd>
+              </button>
+            </Tooltip>
 
             <div className="hidden lg:block">
               <LanguageMenu />
             </div>
 
-            <button
-              type="button"
-              onClick={checkout.openCart}
-              disabled={checkout.cartCount === 0}
-              aria-label={t("nav.cartCount", { count: checkout.cartCount })}
-              className="relative flex size-12 items-center justify-center rounded-pill text-soft transition-colors duration-150 hover:bg-raised hover:text-ink active:bg-surface disabled:cursor-not-allowed disabled:opacity-45"
-            >
-              <ShoppingCart className="size-6" strokeWidth={1.5} aria-hidden="true" />
-              <span
-                aria-hidden="true"
-                className="absolute right-0.5 top-0.5 flex min-w-5 items-center justify-center rounded-pill bg-accent px-1 text-[0.6875rem] font-semibold leading-5 text-on-accent"
+            <Tooltip label={t("nav.cart")} side="bottom">
+              <button
+                type="button"
+                onClick={checkout.openCart}
+                disabled={checkout.cartCount === 0}
+                aria-label={t("nav.cartCount", { count: checkout.cartCount })}
+                className="relative flex size-12 items-center justify-center rounded-pill text-soft transition-colors duration-150 hover:bg-raised hover:text-ink active:bg-surface disabled:cursor-not-allowed disabled:opacity-45"
               >
-                {checkout.cartCount}
-              </span>
-            </button>
+                <ShoppingCart className="size-6" strokeWidth={1.5} aria-hidden="true" />
+                <span
+                  aria-hidden="true"
+                  className="absolute right-0.5 top-0.5 flex min-w-5 items-center justify-center rounded-pill bg-accent px-1 text-[0.6875rem] font-semibold leading-5 text-on-accent"
+                >
+                  {checkout.cartCount}
+                </span>
+              </button>
+            </Tooltip>
 
             {auth.ready && auth.signedIn ? (
               <AccountMenu name={auth.name} email={auth.email} avatarUrl={auth.avatarUrl} />
             ) : (
-              <Link
-                href="/account"
-                aria-label={t("nav.account")}
-                className="hidden size-12 items-center justify-center rounded-pill text-soft transition-colors duration-150 hover:bg-raised hover:text-ink active:bg-surface lg:flex"
-              >
-                <User className="size-6" strokeWidth={1.5} aria-hidden="true" />
-              </Link>
+              <Tooltip label={t("nav.account")} side="bottom">
+                <Link
+                  href="/account"
+                  aria-label={t("nav.account")}
+                  className="hidden size-12 items-center justify-center rounded-pill text-soft transition-colors duration-150 hover:bg-raised hover:text-ink active:bg-surface lg:flex"
+                >
+                  <User className="size-6" strokeWidth={1.5} aria-hidden="true" />
+                </Link>
+              </Tooltip>
             )}
 
             <div className="hidden lg:block">
               <Button href="/subscribe">{t("nav.subscribe")}</Button>
             </div>
 
-            <button
-              ref={menuButtonRef}
-              type="button"
-              onClick={openMenu}
-              aria-label={t("common.openMenu")}
-              aria-expanded={menuOpen}
-              aria-controls={MOBILE_MENU_ID}
-              className="flex size-12 items-center justify-center rounded-pill text-ink transition-colors duration-150 hover:bg-raised active:bg-surface lg:hidden"
-            >
-              <Menu className="size-6" strokeWidth={1.5} aria-hidden="true" />
-            </button>
+            <Tooltip label={t("common.openMenu")} side="bottom">
+              <button
+                ref={menuButtonRef}
+                type="button"
+                onClick={openMenu}
+                aria-label={t("common.openMenu")}
+                aria-expanded={menuOpen}
+                aria-controls={MOBILE_MENU_ID}
+                className="flex size-12 items-center justify-center rounded-pill text-ink transition-colors duration-150 hover:bg-raised active:bg-surface lg:hidden"
+              >
+                <Menu className="size-6" strokeWidth={1.5} aria-hidden="true" />
+              </button>
+            </Tooltip>
           </div>
         </div>
       </header>

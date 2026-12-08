@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { X } from "lucide-react";
 import { cn } from "@/lib/cn";
+import { Tooltip } from "./Tooltip";
 
 /** Chip: static tag, toggle, or removable filter chip. */
 export function Chip({
@@ -27,17 +28,20 @@ export function Chip({
   );
 
   if (onRemove) {
+    const removeButton = (
+      <button
+        type="button"
+        onClick={onRemove}
+        aria-label={removeLabel}
+        className="-mr-1 flex size-6 items-center justify-center rounded-input text-soft hover:text-ink"
+      >
+        <X className="size-4" strokeWidth={1.5} aria-hidden="true" />
+      </button>
+    );
     return (
       <span className={base}>
         {children}
-        <button
-          type="button"
-          onClick={onRemove}
-          aria-label={removeLabel}
-          className="-mr-1 flex size-6 items-center justify-center rounded-input text-soft hover:text-ink"
-        >
-          <X className="size-4" strokeWidth={1.5} aria-hidden="true" />
-        </button>
+        {removeLabel ? <Tooltip label={removeLabel}>{removeButton}</Tooltip> : removeButton}
       </span>
     );
   }

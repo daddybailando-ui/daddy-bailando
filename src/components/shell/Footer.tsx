@@ -6,6 +6,7 @@ import type { SiteSettings } from "@/lib/settings";
 import { SOCIAL_ORDER } from "@/lib/social";
 import { PartnerLogo } from "@/components/ui/Cards";
 import { ExternalMark } from "@/components/ui/ExternalMark";
+import { copyrightYearText } from "@/lib/copyright";
 import { CookieSettingsButton } from "./CookieSettingsButton";
 import { Logo } from "./Logo";
 import { PlatformIcon } from "./PlatformIcon";
@@ -17,7 +18,7 @@ const linkClass =
 export async function Footer({ settings }: { settings: SiteSettings }) {
   const t = await getTranslations();
   const platforms = SOCIAL_ORDER.filter((key) => Boolean(settings.social[key]));
-  const year = new Date().getFullYear();
+  const year = copyrightYearText();
 
   const legalLinks = [
     { href: "/about#press-kit", label: t("footer.pressKit") },

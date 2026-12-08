@@ -6,6 +6,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { useAuth } from "@/components/auth/AuthProvider";
 import type { CheckoutItem, VatMode } from "@/components/checkout/CheckoutProvider";
 import { Button } from "@/components/ui/Button";
+import { Tooltip } from "@/components/ui/Tooltip";
 import { Cover } from "@/components/ui/Cover";
 import { Checkbox, FormField, Input, Select } from "@/components/ui/Field";
 import { Dialog } from "@/components/ui/Overlay";
@@ -165,6 +166,7 @@ export function CartCheckoutDialog({
                 )}
               </div>
               <PriceTag cents={song.priceCents} locale={locale} className="shrink-0" />
+              <Tooltip label={t("removeItem", { title: song.title })}>
               <button
                 type="button"
                 aria-label={t("removeItem", { title: song.title })}
@@ -174,6 +176,7 @@ export function CartCheckoutDialog({
               >
                 <Trash2 className="size-5" strokeWidth={1.5} aria-hidden="true" />
               </button>
+              </Tooltip>
             </li>
           ))}
         </ul>

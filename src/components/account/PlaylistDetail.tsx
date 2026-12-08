@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { ArrowDown, ArrowUp, X } from "lucide-react";
 import { PlayableSongRow } from "@/components/player/PlayableSong";
 import { Button } from "@/components/ui/Button";
+import { Tooltip } from "@/components/ui/Tooltip";
 import { useToast } from "@/components/ui/Toast";
 import { playerActions } from "@/lib/player/store";
 import type { SongSummary } from "@/lib/types";
@@ -106,6 +107,7 @@ export function PlaylistDetail({
               <PlayableSongRow song={song} songs={playable} locale={locale} source="other" />
             </div>
             <div className="flex shrink-0 items-center">
+              <Tooltip label={t("moveUp")}>
               <button
                 type="button"
                 className={iconButton}
@@ -115,6 +117,8 @@ export function PlaylistDetail({
               >
                 <ArrowUp className="size-5" strokeWidth={1.5} aria-hidden="true" />
               </button>
+              </Tooltip>
+              <Tooltip label={t("moveDown")}>
               <button
                 type="button"
                 className={iconButton}
@@ -124,6 +128,8 @@ export function PlaylistDetail({
               >
                 <ArrowDown className="size-5" strokeWidth={1.5} aria-hidden="true" />
               </button>
+              </Tooltip>
+              <Tooltip label={t("removeSong")}>
               <button
                 type="button"
                 className={iconButton}
@@ -133,6 +139,7 @@ export function PlaylistDetail({
               >
                 <X className="size-5" strokeWidth={1.5} aria-hidden="true" />
               </button>
+              </Tooltip>
             </div>
           </li>
         ))}

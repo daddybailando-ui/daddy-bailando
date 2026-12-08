@@ -6,6 +6,7 @@ import { Link, usePathname, useRouter } from "@/i18n/navigation";
 import { locales, type Locale } from "@/i18n/routing";
 import { MenuPanel } from "@/components/ui/Overlay";
 import { Button } from "@/components/ui/Button";
+import { Tooltip } from "@/components/ui/Tooltip";
 import { trackEvent } from "@/lib/analytics";
 import { cn } from "@/lib/cn";
 import { NAV_LINKS, isActivePath } from "@/lib/nav";
@@ -126,6 +127,7 @@ export function MobileMenu({
               <ul className="flex flex-wrap gap-1">
                 {platforms.map((key) => (
                   <li key={key}>
+                    <Tooltip label={t(`platforms.${key}`)}>
                     <a
                       href={social[key]}
                       target="_blank"
@@ -135,6 +137,7 @@ export function MobileMenu({
                     >
                       <PlatformIcon platform={key} className="size-6" />
                     </a>
+                    </Tooltip>
                   </li>
                 ))}
               </ul>

@@ -2,6 +2,7 @@ import type { ButtonHTMLAttributes, ReactNode } from "react";
 import PlainLink from "next/link";
 import { Link } from "@/i18n/navigation";
 import { cn } from "@/lib/cn";
+import { Tooltip } from "./Tooltip";
 
 export type ButtonVariant = "primary" | "secondary" | "ghost" | "icon";
 export type ButtonSize = "md" | "lg";
@@ -12,6 +13,7 @@ type CommonProps = {
   loading?: boolean;
   className?: string;
   children: ReactNode;
+  tooltipSide?: "top" | "bottom";
 };
 
 type ButtonProps = CommonProps &
@@ -69,15 +71,31 @@ export function Spinner({ className }: { className?: string }) {
   );
 }
 
+function withIconHint(
+  variant: ButtonVariant,
+  label: string | undefined,
+  node: ReactNode,
+  side: "top" | "bottom" = "top",
+) {
+  if (variant !== "icon" || !label) return node;
+  return (
+    <Tooltip label={label} side={side}>
+      {node}
+    </Tooltip>
+  );
+}
+
 export function Button(props: ButtonProps | LinkProps) {
   const { variant = "primary", size = "md", loading = false, className, children } = props;
   const classes = buttonClasses(variant, size, className);
 
   if (typeof props.href === "string") {
-    const { href, external, disabled, onClick } = props;
+    const { href, external, disabled, onClick, tooltipSide } = props;
     const label = props["aria-label"];
     if (external) {
-      return (
+      return withIconHint(
+        variant,
+        label,
         <a
           href={href}
           target="_blank"
@@ -88,12 +106,15 @@ export function Button(props: ButtonProps | LinkProps) {
           onClick={onClick}
         >
           {children}
-        </a>
+        </a>,
+        tooltipSide,
       );
     }
     if (href.startsWith("/download/")) {
       // A download link uses up a download when it is opened, so it must never be prefetched.
-      return (
+      return withIconHint(
+        variant,
+        label,
         <a
           href={href}
           className={classes}
@@ -102,12 +123,15 @@ export function Button(props: ButtonProps | LinkProps) {
           onClick={onClick}
         >
           {children}
-        </a>
+        </a>,
+        tooltipSide,
       );
     }
     if (href.startsWith("/admin") || href.startsWith("/api/")) {
       // Admin and API routes are not localised and have no intl provider.
-      return (
+      return withIconHint(
+        variant,
+        label,
         <PlainLink
           href={href}
           className={classes}
@@ -116,10 +140,13 @@ export function Button(props: ButtonProps | LinkProps) {
           onClick={onClick}
         >
           {children}
-        </PlainLink>
+        </PlainLink>,
+        tooltipSide,
       );
     }
-    return (
+    return withIconHint(
+      variant,
+      label,
       <Link
         href={href}
         className={classes}
@@ -128,7 +155,8 @@ export function Button(props: ButtonProps | LinkProps) {
         onClick={onClick}
       >
         {children}
-      </Link>
+      </Link>,
+      tooltipSide,
     );
   }
 
@@ -141,6 +169,7 @@ export function Button(props: ButtonProps | LinkProps) {
     href: _href,
     disabled,
     type = "button",
+    tooltipSide,
     ...rest
   } = props;
   void _variant;
@@ -150,7 +179,10 @@ export function Button(props: ButtonProps | LinkProps) {
   void _children;
   void _href;
 
-  return (
+  const hint = typeof rest["aria-label"] === "string" ? rest["aria-label"] : undefined;
+  return withIconHint(
+    variant,
+    hint,
     <button
       type={type}
       className={classes}
@@ -160,6 +192,7 @@ export function Button(props: ButtonProps | LinkProps) {
     >
       {loading ? <Spinner /> : null}
       {children}
-    </button>
+    </button>,
+    tooltipSide,
   );
 }

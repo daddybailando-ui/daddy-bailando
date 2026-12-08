@@ -39,6 +39,7 @@ export function FeaturedCard({ song }: { song: SongSummary }) {
             playing={playing}
             loading={active && player.loading}
             label={`${playing ? songs("pause") : songs("play")}: ${song.title}`}
+            hint={playing ? songs("pause") : songs("play")}
             onClick={() => playerActions.playSong(song, undefined, "home")}
             size="lg"
           />

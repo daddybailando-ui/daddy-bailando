@@ -5,6 +5,7 @@ import { DropdownMenu } from "radix-ui";
 import { useLocale, useTranslations } from "next-intl";
 import { useRouter } from "@/i18n/navigation";
 import { accountInitial, accountLabel, safeAvatarUrl } from "@/lib/auth/display-name";
+import { Tooltip } from "@/components/ui/Tooltip";
 import { cn } from "@/lib/cn";
 
 const ITEM =
@@ -35,6 +36,7 @@ export function AccountMenu({
 
   return (
     <DropdownMenu.Root>
+      <Tooltip label={t("nav.account")} side="bottom">
       <DropdownMenu.Trigger
         aria-label={label ? t("nav.accountMenu", { name: label }) : t("nav.account")}
         className={cn(
@@ -48,6 +50,7 @@ export function AccountMenu({
           <span className="hidden max-w-32 min-w-0 truncate font-heading text-[0.9375rem] font-medium lg:inline">{label}</span>
         ) : null}
       </DropdownMenu.Trigger>
+      </Tooltip>
       <DropdownMenu.Portal>
         <DropdownMenu.Content
           align="end"

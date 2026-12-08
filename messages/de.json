@@ -42,6 +42,7 @@
     "logoLabel": "Daddy Bailando, Startseite",
     "account": "Konto",
     "accountMenu": "{name}, Kontomenü",
+    "cart": "Warenkorb",
     "cartCount": "{count, plural, =0 {Warenkorb, leer} one {Warenkorb, # Artikel} other {Warenkorb, # Artikel}}",
     "searchShortcutWindows": "Strg K",
     "searchShortcutMac": "⌘ K"
@@ -64,7 +65,7 @@
     "cookieSettings": "Cookie-Einstellungen",
     "licensingTerms": "Lizenzbedingungen",
     "noPartners": "Partnersender werden bald bekannt gegeben.",
-    "copyright": "© {year} Daddy Bailando. Alle Rechte vorbehalten.",
+    "copyright": "© {year} Carl Bausch Music. Alle Rechte vorbehalten.",
     "support": "Daddy Bailando unterstützen"
   },
   "errors": {

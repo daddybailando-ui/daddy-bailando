@@ -4,6 +4,7 @@ import { useRef, type ReactNode, type TouchEvent } from "react";
 import { Dialog as RadixDialog, VisuallyHidden } from "radix-ui";
 import { X } from "lucide-react";
 import { cn } from "@/lib/cn";
+import { Tooltip } from "./Tooltip";
 
 type Side = "center" | "bottom" | "right";
 
@@ -106,15 +107,17 @@ function Overlay({
           <div className={cn(side !== "right" && "mt-4", side === "right" && "flex-1")}>
             {children}
           </div>
-          <RadixDialog.Close
-            aria-label={closeLabel}
-            className={cn(
-              "absolute right-3 top-3 flex size-12 items-center justify-center rounded-pill",
-              "text-soft transition-colors duration-150 hover:bg-raised hover:text-ink active:bg-surface",
-            )}
-          >
-            <X className="size-6" strokeWidth={1.5} aria-hidden="true" />
-          </RadixDialog.Close>
+          <Tooltip label={closeLabel} className="absolute right-3 top-3">
+            <RadixDialog.Close
+              aria-label={closeLabel}
+              className={cn(
+                "flex size-12 items-center justify-center rounded-pill",
+                "text-soft transition-colors duration-150 hover:bg-raised hover:text-ink active:bg-surface",
+              )}
+            >
+              <X className="size-6" strokeWidth={1.5} aria-hidden="true" />
+            </RadixDialog.Close>
+          </Tooltip>
         </RadixDialog.Content>
       </RadixDialog.Portal>
     </RadixDialog.Root>

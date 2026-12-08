@@ -6,6 +6,7 @@ import { Dialog as RadixDialog } from "radix-ui";
 import { X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { SignInForm } from "@/components/account/SignInForm";
+import { Tooltip } from "@/components/ui/Tooltip";
 import { cn } from "@/lib/cn";
 import { backdropVariants, dialogVariants, sheetVariants } from "@/lib/motion";
 import type { PendingAction } from "@/lib/auth/pending";
@@ -111,15 +112,17 @@ export function AuthDialog({
                   />
                 </div>
                 <p className="type-small mt-5 text-faint">{t("note")}</p>
-                <RadixDialog.Close
-                  aria-label={t("close")}
-                  className={cn(
-                    "absolute right-3 top-3 flex size-12 items-center justify-center rounded-pill",
-                    "text-soft transition-colors duration-150 hover:bg-raised hover:text-ink active:bg-surface",
-                  )}
-                >
-                  <X className="size-6" strokeWidth={1.5} aria-hidden="true" />
-                </RadixDialog.Close>
+                <Tooltip label={t("close")} className="absolute right-3 top-3">
+                  <RadixDialog.Close
+                    aria-label={t("close")}
+                    className={cn(
+                      "flex size-12 items-center justify-center rounded-pill",
+                      "text-soft transition-colors duration-150 hover:bg-raised hover:text-ink active:bg-surface",
+                    )}
+                  >
+                    <X className="size-6" strokeWidth={1.5} aria-hidden="true" />
+                  </RadixDialog.Close>
+                </Tooltip>
               </m.div>
             </RadixDialog.Content>
           </RadixDialog.Portal>

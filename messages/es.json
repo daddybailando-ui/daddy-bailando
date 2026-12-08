@@ -42,6 +42,7 @@
     "logoLabel": "Daddy Bailando, inicio",
     "account": "Cuenta",
     "accountMenu": "{name}, menú de la cuenta",
+    "cart": "Carrito",
     "cartCount": "{count, plural, =0 {Carrito vacío} one {Carrito, # artículo} other {Carrito, # artículos}}",
     "searchShortcutWindows": "Ctrl K",
     "searchShortcutMac": "⌘ K"
@@ -64,7 +65,7 @@
     "cookieSettings": "Ajustes de cookies",
     "licensingTerms": "Condiciones de licencia",
     "noPartners": "Pronto anunciaremos las emisoras asociadas.",
-    "copyright": "© {year} Daddy Bailando. Todos los derechos reservados.",
+    "copyright": "© {year} Carl Bausch Music. Todos los derechos reservados.",
     "support": "Apoya a Daddy Bailando"
   },
   "errors": {

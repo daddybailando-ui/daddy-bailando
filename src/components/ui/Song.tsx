@@ -11,6 +11,7 @@ import type { SongSummary } from "@/lib/types";
 import { Cover } from "./Cover";
 import { Highlight } from "./Highlight";
 import { EqIcon, PriceTag } from "./Misc";
+import { Tooltip } from "./Tooltip";
 
 export type SongLabels = {
   play: string;
@@ -56,6 +57,7 @@ export function PlayButton({
   active,
   loading = false,
   label,
+  hint,
   onClick,
   size = "md",
   className,
@@ -64,12 +66,14 @@ export function PlayButton({
   active: boolean;
   loading?: boolean;
   label: string;
+  hint?: string;
   onClick: () => void;
   size?: "md" | "lg";
   className?: string;
 }) {
   const Icon = active && playing ? Pause : Play;
   return (
+    <Tooltip label={hint ?? label}>
     <button
       type="button"
       onClick={onClick}
@@ -119,6 +123,7 @@ export function PlayButton({
         </AnimatePresence>
       )}
     </button>
+    </Tooltip>
   );
 }
 
@@ -166,6 +171,7 @@ export function SongCard({
             playing={actions.playing}
             loading={actions.loading}
             label={`${actions.active && actions.playing ? labels.pause : labels.play}: ${song.title}`}
+            hint={actions.active && actions.playing ? labels.pause : labels.play}
             onClick={actions.onPlay}
             className="disc-glow"
           />
@@ -191,6 +197,7 @@ export function SongCard({
         <div className="flex flex-col gap-2 border-t border-line pt-2">
           <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-2 px-1">
             <PriceTag cents={song.priceCents} locale={locale} className="text-base sm:text-lg" />
+            <Tooltip label={labels.addToCart}>
             <button
               type="button"
               onClick={actions.onAddToCart}
@@ -200,6 +207,7 @@ export function SongCard({
             >
               <ShoppingCart className="size-5" strokeWidth={1.5} aria-hidden="true" />
             </button>
+            </Tooltip>
             <button
               type="button"
               onClick={actions.onBuy}
@@ -246,6 +254,7 @@ export function SongRow({
         playing={actions.playing}
         loading={actions.loading}
         label={`${actions.active && actions.playing ? labels.pause : labels.play}: ${song.title}`}
+        hint={actions.active && actions.playing ? labels.pause : labels.play}
         onClick={actions.onPlay}
         className="size-12 shrink-0"
       />
@@ -274,6 +283,7 @@ export function SongRow({
         <div className="ml-auto flex shrink-0 items-center gap-1">
           <PriceTag cents={song.priceCents} locale={locale} className="mr-1" />
           <QueueButtons song={song} labels={labels} actions={actions} compact />
+          <Tooltip label={labels.addToCart}>
           <button
             type="button"
             onClick={actions.onAddToCart}
@@ -283,6 +293,7 @@ export function SongRow({
           >
             <ShoppingCart className="size-5" strokeWidth={1.5} aria-hidden="true" />
           </button>
+          </Tooltip>
           <button
             type="button"
             onClick={actions.onBuy}
@@ -317,6 +328,7 @@ function QueueButtons({
   );
   return (
     <>
+      <Tooltip label={labels.playNext}>
       <button
         type="button"
         onClick={actions.onPlayNext}
@@ -325,6 +337,8 @@ function QueueButtons({
       >
         <ListStart className="size-6" strokeWidth={1.5} aria-hidden="true" />
       </button>
+      </Tooltip>
+      <Tooltip label={labels.addToQueue}>
       <button
         type="button"
         onClick={actions.onQueue}
@@ -333,6 +347,8 @@ function QueueButtons({
       >
         <ListPlus className="size-6" strokeWidth={1.5} aria-hidden="true" />
       </button>
+      </Tooltip>
+      <Tooltip label={labels.addToPlaylist}>
       <button
         type="button"
         onClick={actions.onPlaylist}
@@ -341,6 +357,7 @@ function QueueButtons({
       >
         <ListMusic className="size-6" strokeWidth={1.5} aria-hidden="true" />
       </button>
+      </Tooltip>
     </>
   );
 }

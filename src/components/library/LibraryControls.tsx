@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Search, SlidersHorizontal, X } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { Button } from "@/components/ui/Button";
+import { Tooltip } from "@/components/ui/Tooltip";
 import { Chip } from "@/components/ui/Chip";
 import { Input, Select } from "@/components/ui/Field";
 import { BottomSheet } from "@/components/ui/Overlay";
@@ -171,20 +172,22 @@ export function LibraryControls({ facets }: { facets: LibraryFacets }) {
             }}
           />
           {query.q ? (
-            <button
-              type="button"
-              aria-label={t("clearSearch")}
-              onClick={() => {
-                if (inputRef.current) {
-                  inputRef.current.value = "";
-                  inputRef.current.focus();
-                }
-                submitSearch("");
-              }}
-              className="absolute right-1.5 top-1/2 flex size-10 -translate-y-1/2 items-center justify-center rounded-pill text-soft transition-colors duration-150 hover:bg-surface hover:text-ink active:bg-line"
-            >
-              <X className="size-5" strokeWidth={1.5} aria-hidden="true" />
-            </button>
+            <Tooltip label={t("clearSearch")} className="absolute right-1.5 top-1/2 -translate-y-1/2">
+              <button
+                type="button"
+                aria-label={t("clearSearch")}
+                onClick={() => {
+                  if (inputRef.current) {
+                    inputRef.current.value = "";
+                    inputRef.current.focus();
+                  }
+                  submitSearch("");
+                }}
+                className="flex size-10 items-center justify-center rounded-pill text-soft transition-colors duration-150 hover:bg-surface hover:text-ink active:bg-line"
+              >
+                <X className="size-5" strokeWidth={1.5} aria-hidden="true" />
+              </button>
+            </Tooltip>
           ) : null}
         </form>
 

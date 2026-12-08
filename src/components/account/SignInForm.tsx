@@ -4,6 +4,7 @@ import { useEffect, useId, useState, type FormEvent } from "react";
 import { Eye, EyeOff } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/Button";
+import { Tooltip } from "@/components/ui/Tooltip";
 import { FormField, Input } from "@/components/ui/Field";
 import { SuccessCheck } from "@/components/ui/Misc";
 import { createSupabaseBrowserClient } from "@/lib/supabase/browser";
@@ -295,15 +296,20 @@ export function SignInForm({
   }
 
   const passwordToggle = (
-    <button
-      type="button"
-      aria-pressed={showPassword}
-      aria-label={showPassword ? t("hidePassword") : t("showPassword")}
-      onClick={() => setShowPassword((value) => !value)}
-      className="absolute right-1 top-1 flex size-10 items-center justify-center rounded-pill text-soft transition-colors duration-150 hover:bg-surface hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:bg-raised"
+    <Tooltip
+      label={showPassword ? t("hidePassword") : t("showPassword")}
+      className="absolute right-1 top-1"
     >
-      {showPassword ? <EyeOff className="size-5" aria-hidden="true" /> : <Eye className="size-5" aria-hidden="true" />}
-    </button>
+      <button
+        type="button"
+        aria-pressed={showPassword}
+        aria-label={showPassword ? t("hidePassword") : t("showPassword")}
+        onClick={() => setShowPassword((value) => !value)}
+        className="flex size-10 items-center justify-center rounded-pill text-soft transition-colors duration-150 hover:bg-surface hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:bg-raised"
+      >
+        {showPassword ? <EyeOff className="size-5" aria-hidden="true" /> : <Eye className="size-5" aria-hidden="true" />}
+      </button>
+    </Tooltip>
   );
 
   const trap = (

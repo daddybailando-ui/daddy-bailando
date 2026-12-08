@@ -13,9 +13,9 @@ import {
 import { AnimatePresence, m } from "motion/react";
 import { useTranslations } from "next-intl";
 import { Spinner } from "@/components/ui/Button";
+import { Tooltip } from "@/components/ui/Tooltip";
 import { iconSwapVariants, playerBarVariants } from "@/lib/motion";
 import { Cover } from "@/components/ui/Cover";
-import { cn } from "@/lib/cn";
 import { formatDuration } from "@/lib/money";
 import { nextIndex } from "@/lib/player/queue";
 import { playerActions, type PlayerSnapshot } from "@/lib/player/store";
@@ -86,14 +86,19 @@ export function MiniBar({ onOpen }: { onOpen: (opener: HTMLElement) => void }) {
         <PreviewUpsell song={song} visible={player.preview} />
 
         <div className="flex items-center gap-1">
-          <button
-            type="button"
-            className={cn(iconClass, "hidden lg:flex")}
-            aria-label={t("previous")}
-            onClick={() => playerActions.previous()}
-          >
-            <SkipBack className="size-5 fill-current" strokeWidth={1.5} aria-hidden="true" />
-          </button>
+          <span className="hidden lg:contents">
+            <Tooltip label={t("previous")}>
+              <button
+                type="button"
+                className={iconClass}
+                aria-label={t("previous")}
+                onClick={() => playerActions.previous()}
+              >
+                <SkipBack className="size-5 fill-current" strokeWidth={1.5} aria-hidden="true" />
+              </button>
+            </Tooltip>
+          </span>
+          <Tooltip label={player.playing ? t("pause") : t("play")}>
           <button
             type="button"
             className="flex size-10 items-center justify-center rounded-pill bg-accent text-on-accent transition-colors duration-150 hover:bg-accent-hover active:bg-accent-press disabled:opacity-45"
@@ -123,6 +128,8 @@ export function MiniBar({ onOpen }: { onOpen: (opener: HTMLElement) => void }) {
               </AnimatePresence>
             )}
           </button>
+          </Tooltip>
+          <Tooltip label={t("next")}>
           <button
             type="button"
             className={iconClass}
@@ -132,6 +139,7 @@ export function MiniBar({ onOpen }: { onOpen: (opener: HTMLElement) => void }) {
           >
             <SkipForward className="size-5 fill-current" strokeWidth={1.5} aria-hidden="true" />
           </button>
+          </Tooltip>
         </div>
 
         <label className="hidden min-w-0 flex-1 items-center gap-3 lg:flex">
@@ -152,6 +160,7 @@ export function MiniBar({ onOpen }: { onOpen: (opener: HTMLElement) => void }) {
         </p>
 
         <div className="hidden items-center gap-1 lg:flex">
+          <Tooltip label={player.muted ? t("unmute") : t("mute")}>
           <button
             type="button"
             className={iconClass}
@@ -165,6 +174,7 @@ export function MiniBar({ onOpen }: { onOpen: (opener: HTMLElement) => void }) {
               <Volume2 className="size-5" strokeWidth={1.5} aria-hidden="true" />
             )}
           </button>
+          </Tooltip>
           <label>
             <span className="sr-only">{t("volume")}</span>
             <input
@@ -179,6 +189,7 @@ export function MiniBar({ onOpen }: { onOpen: (opener: HTMLElement) => void }) {
           </label>
         </div>
 
+        <Tooltip label={t("nowPlaying")}>
         <button
           type="button"
           className={iconClass}
@@ -187,14 +198,19 @@ export function MiniBar({ onOpen }: { onOpen: (opener: HTMLElement) => void }) {
         >
           <ChevronsUp className="size-5" strokeWidth={1.5} aria-hidden="true" />
         </button>
-        <button
-          type="button"
-          className={cn(iconClass, "hidden lg:flex")}
-          aria-label={t("queue")}
-          onClick={(event) => onOpen(event.currentTarget)}
-        >
-          <ListMusic className="size-5" strokeWidth={1.5} aria-hidden="true" />
-        </button>
+        </Tooltip>
+        <span className="hidden lg:contents">
+          <Tooltip label={t("queue")}>
+            <button
+              type="button"
+              className={iconClass}
+              aria-label={t("queue")}
+              onClick={(event) => onOpen(event.currentTarget)}
+            >
+              <ListMusic className="size-5" strokeWidth={1.5} aria-hidden="true" />
+            </button>
+          </Tooltip>
+        </span>
       </div>
       <p className="sr-only" aria-live="polite">
         {player.error ? t("error") : player.loading ? t("buffering") : ""}
