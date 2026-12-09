@@ -49,7 +49,7 @@ function readId3(bytes: Uint8Array): Embedded | null {
     if ((id === "TIT2" || id === "TCON") && frameEnd > frameStart) {
       const text = decodeId3Text(bytes.subarray(frameStart, frameEnd));
       if (id === "TIT2") title = text;
-      if (id === "TCON") genre = text.replace(/^\(\d+\)\s*/, "");
+      if (id === "TCON" && text) genre = text.replace(/^\(\d+\)\s*/, "");
     }
     offset = frameEnd;
   }
