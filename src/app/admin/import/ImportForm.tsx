@@ -1,9 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type InputHTMLAttributes } from "react";
 import { Button } from "@/components/ui/Button";
 import { Badge } from "@/components/ui/Chip";
 import { FormField } from "@/components/ui/Field";
+import { importCsvFromTags, tagsFromAudioFile } from "@/lib/import/audio-file-tags";
 
 type Report = {
   created: number;
@@ -37,16 +38,25 @@ export function ImportForm() {
     return uploaded;
   }
 
-  async function run(dryRun: boolean) {
-    if (!csvFile) {
-      setError("Choose the spreadsheet (CSV) first.");
-      return;
+  async function csvFromSelection(): Promise<string> {
+    if (csvFile) return csvFile.text();
+    const audio = files.filter((file) => /\.(wav|mp3|flac|m4a|aac|ogg)$/i.test(file.name));
+    if (audio.length === 0) throw new Error("Choose the audio files. A spreadsheet is optional.");
+    const rows = [];
+    for (const [index, file] of audio.entries()) {
+      setProgress(`Reading tags ${index + 1} of ${audio.length}: ${file.name}`);
+      const tags = await tagsFromAudioFile(file);
+      rows.push({ fileName: file.name, ...tags });
     }
+    return importCsvFromTags(rows);
+  }
+
+  async function run(dryRun: boolean) {
     setBusy(dryRun ? "check" : "import");
     setError(null);
     setReport(null);
     try {
-      const csv = await csvFile.text();
+      const csv = await csvFromSelection();
       const batchId = crypto.randomUUID();
       // A dry run only needs the file names; real imports upload the files first.
       const uploaded = dryRun
@@ -74,8 +84,18 @@ export function ImportForm() {
       <FormField label="Audio files and covers" htmlFor="import-files">
         <input id="import-files" type="file" multiple accept="audio/*,image/jpeg,image/png,image/webp" onChange={(e) => setFiles(Array.from(e.target.files ?? []))} className="block w-full rounded-input border border-line bg-raised p-2 text-soft file:mr-4 file:rounded-pill file:border-0 file:bg-accent file:px-4 file:py-2 file:font-medium file:text-on-accent" />
       </FormField>
-      <p className="type-small text-soft">{files.length} files selected</p>
-      <FormField label="Spreadsheet (CSV)" htmlFor="import-csv">
+      <FormField label="Or a whole folder" htmlFor="import-folder">
+        <input
+          id="import-folder"
+          type="file"
+          multiple
+          {...({ webkitdirectory: "", directory: "" } as InputHTMLAttributes<HTMLInputElement>)}
+          onChange={(e) => setFiles(Array.from(e.target.files ?? []))}
+          className="block w-full rounded-input border border-line bg-raised p-2 text-soft file:mr-4 file:rounded-pill file:border-0 file:bg-accent file:px-4 file:py-2 file:font-medium file:text-on-accent"
+        />
+      </FormField>
+      <p className="type-small text-soft">{files.length} files selected. Without a spreadsheet, the title and genre are read from each file. A song with no genre tag is listed as an error.</p>
+      <FormField label="Spreadsheet (CSV, optional)" htmlFor="import-csv">
         <input id="import-csv" type="file" accept=".csv,text/csv" onChange={(e) => setCsvFile(e.target.files?.[0] ?? null)} className="block w-full rounded-input border border-line bg-raised p-2 text-soft file:mr-4 file:rounded-pill file:border-0 file:bg-accent file:px-4 file:py-2 file:font-medium file:text-on-accent" />
       </FormField>
 

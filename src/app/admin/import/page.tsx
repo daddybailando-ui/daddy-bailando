@@ -10,9 +10,9 @@ export default async function ImportPage() {
       <h1 className="type-h1">Bulk import</h1>
       <DbNotice />
       <p className="measure text-soft">
-        Choose the audio files and covers, then the spreadsheet saved as CSV. Files and covers match by
-        file name: <code>song.wav</code> and <code>song.jpg</code> belong together. Every row becomes a
-        draft, and you get a report of any errors. Use Check first to test without saving.
+        Choose the audio files, or a whole folder. The title and genre are read from the tags saved in
+        each file, so a spreadsheet is optional. A cover with the same file name still belongs to that
+        song. Every row becomes a draft. Use Check first to test without saving.
       </p>
       <p className="text-soft">
         Columns: <code>{IMPORT_COLUMNS.join(", ")}</code>
