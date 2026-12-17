@@ -134,7 +134,7 @@ export default async function CollectionPage({ params }: Props) {
           </h2>
           <ol className="flex flex-col gap-1" data-testid="collection-songs">
             {tracks.map((item, index) => (
-              <li key={item.id} className="flex items-center gap-3">
+              <li key={item.id} className="flex items-start gap-3 sm:items-center">
                 <span className="type-numbers w-7 shrink-0 text-right text-soft" aria-hidden="true">
                   {index + 1}
                 </span>

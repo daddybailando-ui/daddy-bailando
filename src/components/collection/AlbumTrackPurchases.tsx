@@ -45,7 +45,7 @@ export function AlbumTrackPurchases({
       ) : null}
       <ol className="flex flex-col gap-1" data-testid="collection-songs">
         {tracks.map((track, index) => (
-          <li key={track.id} className="flex flex-wrap items-center gap-2">
+          <li key={track.id} className="flex items-start gap-2 sm:items-center">
             <span className="type-numbers w-7 shrink-0 text-right text-soft" aria-hidden="true">
               {index + 1}
             </span>

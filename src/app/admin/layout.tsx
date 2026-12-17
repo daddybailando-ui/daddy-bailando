@@ -35,7 +35,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   return (
     <html lang="en" className={`${outfit.variable} ${dmSans.variable}`}>
       <body>
-        <div className="min-h-dvh lg:grid lg:grid-cols-[240px_1fr]">
+        <div className={session ? "min-h-dvh lg:grid lg:grid-cols-[240px_1fr]" : "min-h-dvh"}>
           {session ? (
             <aside className="border-b border-line bg-surface bg-[radial-gradient(80%_40%_at_0%_0%,var(--glow),transparent_70%)] p-4 lg:min-h-dvh lg:border-b-0 lg:border-r">
               <Link href="/admin" aria-label="Admin overview" className="mb-3 inline-flex rounded-input">

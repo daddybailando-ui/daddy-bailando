@@ -248,17 +248,30 @@ export function SongRow({
     >
       <div className="relative size-16 shrink-0 sm:size-20">
         <Cover coverKey={song.coverKey} title={song.title} sizes="80px" className="rounded-input" />
+        <span className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 sm:hidden">
+          <PlayButton
+            active={actions.active}
+            playing={actions.playing}
+            loading={actions.loading}
+            label={`${actions.active && actions.playing ? labels.pause : labels.play}: ${song.title}`}
+            hint={actions.active && actions.playing ? labels.pause : labels.play}
+            onClick={actions.onPlay}
+            className="size-10"
+          />
+        </span>
       </div>
-      <PlayButton
-        active={actions.active}
-        playing={actions.playing}
-        loading={actions.loading}
-        label={`${actions.active && actions.playing ? labels.pause : labels.play}: ${song.title}`}
-        hint={actions.active && actions.playing ? labels.pause : labels.play}
-        onClick={actions.onPlay}
-        className="size-12 shrink-0"
-      />
-      <div className="min-w-[9rem] flex-1">
+      <span className="hidden sm:contents">
+        <PlayButton
+          active={actions.active}
+          playing={actions.playing}
+          loading={actions.loading}
+          label={`${actions.active && actions.playing ? labels.pause : labels.play}: ${song.title}`}
+          hint={actions.active && actions.playing ? labels.pause : labels.play}
+          onClick={actions.onPlay}
+          className="size-12 shrink-0"
+        />
+      </span>
+      <div className="min-w-0 flex-1 sm:min-w-[9rem]">
         <h3 className="flex items-center gap-2 font-heading text-lg font-semibold leading-tight">
           {actions.active ? <EqIcon playing={actions.playing} /> : null}
           <Link
@@ -276,12 +289,13 @@ export function SongRow({
       {song.upcoming ? (
         <span className="type-small ml-auto text-soft">{labels.upcoming}</span>
       ) : hidePurchase ? (
-        <div className="ml-auto flex shrink-0 items-center">
+        <div className="flex w-full items-center justify-end sm:ml-auto sm:w-auto">
           <QueueButtons song={song} labels={labels} actions={actions} compact />
         </div>
       ) : (
-        <div className="ml-auto flex shrink-0 items-center gap-1">
-          <PriceTag cents={song.priceCents} locale={locale} className="mr-1" />
+        <div className="flex w-full items-center justify-between gap-2 sm:ml-auto sm:w-auto sm:justify-end">
+          <PriceTag cents={song.priceCents} locale={locale} className="shrink-0" />
+          <div className="flex items-center gap-1">
           <QueueButtons song={song} labels={labels} actions={actions} compact />
           <Tooltip label={labels.addToCart}>
           <button
@@ -303,6 +317,7 @@ export function SongRow({
           >
             {labels.buy}
           </button>
+          </div>
         </div>
       )}
     </article>
