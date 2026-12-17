@@ -11,7 +11,8 @@ export const ADMIN_MESSAGES = {
   setup: "The authenticator could not be set up. Refresh the page and try again.",
   mismatch: "Those passwords do not match.",
   short: "Use at least 8 characters.",
-  weak: "That password was not accepted. Choose a different one.",
+  weak: "That password is too easy to guess. Choose a different one.",
+  mfa: "Enter the 6-digit code from Google Authenticator, then save the password again.",
   forgot: "If this address is an admin, we sent a link to set a password.",
   missingLink: "Open the link in your invitation email, or request a new one.",
 } as const;

@@ -6,10 +6,12 @@ import { Button } from "@/components/ui/Button";
 import { FormField, Input } from "@/components/ui/Field";
 import { ADMIN_MESSAGES, type AdminMessageCode } from "@/lib/admin/messages";
 
-export function SetPasswordForm() {
+export function SetPasswordForm({ needsCode }: { needsCode: boolean }) {
   const router = useRouter();
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
+  const [code, setCode] = useState("");
+  const [askForCode, setAskForCode] = useState(needsCode);
   const [website, setWebsite] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
@@ -22,12 +24,13 @@ export function SetPasswordForm() {
       const response = await fetch("/api/admin/password", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ password, confirmPassword, website }),
+        body: JSON.stringify({ password, confirmPassword, code: code.trim(), website }),
       });
       const data = (await response.json().catch(() => null)) as { error?: string; next?: string } | null;
       if (!response.ok) {
-        const code = data?.error;
-        setError(code && code in ADMIN_MESSAGES ? ADMIN_MESSAGES[code as AdminMessageCode] : ADMIN_MESSAGES.weak);
+        const failure = data?.error;
+        if (failure === "mfa") setAskForCode(true);
+        setError(failure && failure in ADMIN_MESSAGES ? ADMIN_MESSAGES[failure as AdminMessageCode] : ADMIN_MESSAGES.weak);
         setLoading(false);
         return;
       }
@@ -63,6 +66,20 @@ export function SetPasswordForm() {
           minLength={8}
         />
       </FormField>
+      {askForCode ? (
+        <FormField label="Authenticator code" htmlFor="admin-password-code" required>
+          <Input
+            id="admin-password-code"
+            inputMode="numeric"
+            autoComplete="one-time-code"
+            pattern="[0-9]{6}"
+            maxLength={6}
+            value={code}
+            onChange={(event) => setCode(event.target.value)}
+            required
+          />
+        </FormField>
+      ) : null}
       <input
         value={website}
         onChange={(event) => setWebsite(event.target.value)}

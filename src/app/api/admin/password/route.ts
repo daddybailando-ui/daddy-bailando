@@ -11,6 +11,7 @@ const bodySchema = z
   .object({
     password: z.string().min(8).max(72),
     confirmPassword: z.string().max(72),
+    code: z.union([z.string().regex(/^\d{6}$/), z.literal("")]).optional(),
     website: z.string().max(200).optional().default(""),
   })
   .refine((value) => value.password === value.confirmPassword, { path: ["confirmPassword"], message: "mismatch" });
@@ -34,7 +35,30 @@ export async function POST(request: Request) {
   if (await isRateLimited(`admin:password:email:${email}`, 5, 60 * 60_000)) return adminJson("limited", 429);
 
   const supabase = await createSupabaseServerClient();
+  const { data: aal } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+  const needsCode = aal?.currentLevel !== "aal2" && aal?.nextLevel === "aal2";
+  if (needsCode) {
+    if (!parsed.data.code) return adminJson("mfa", 401);
+    if (await isRateLimited(`admin:password-mfa:${email}`, 5, 15 * 60_000)) return adminJson("limited", 429);
+    const { data: factors, error: listError } = await supabase.auth.mfa.listFactors();
+    const factor = factors?.totp.find((item) => item.status === "verified");
+    if (listError || !factor) return adminJson("mfa", 401);
+    const { data: challenge, error: challengeError } = await supabase.auth.mfa.challenge({ factorId: factor.id });
+    if (challengeError || !challenge) return adminJson("code", 401);
+    const { error: verifyError } = await supabase.auth.mfa.verify({
+      factorId: factor.id,
+      challengeId: challenge.id,
+      code: parsed.data.code,
+    });
+    if (verifyError) return adminJson("code", 401);
+  }
+
   const { error } = await supabase.auth.updateUser({ password: parsed.data.password });
-  if (error) return adminJson("weak", 422);
+  if (error) {
+    const detail = `${error.code ?? ""} ${error.message ?? ""}`.toLowerCase();
+    console.error("[admin password]", error.code, error.message);
+    if (detail.includes("aal") || detail.includes("mfa") || detail.includes("authenticator")) return adminJson("mfa", 401);
+    return adminJson("weak", 422);
+  }
   return NextResponse.json({ ok: true, next: "/admin" });
 }
