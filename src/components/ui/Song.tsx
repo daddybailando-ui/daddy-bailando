@@ -240,7 +240,7 @@ export function SongRow({
   return (
     <article
       className={cn(
-        "flex flex-wrap items-center gap-x-3 gap-y-1 rounded-card border border-line bg-surface p-2 transition-colors duration-150",
+        "flex w-full min-w-0 max-w-full flex-wrap items-center gap-x-3 gap-y-1 rounded-card border border-line bg-surface p-2 transition-colors duration-150",
         "hover:border-glow-strong hover:bg-raised",
         actions.active && "border-accent bg-accent-tint",
         className,
@@ -293,9 +293,9 @@ export function SongRow({
           <QueueButtons song={song} labels={labels} actions={actions} compact />
         </div>
       ) : (
-        <div className="flex w-full items-center justify-between gap-2 sm:ml-auto sm:w-auto sm:justify-end">
-          <PriceTag cents={song.priceCents} locale={locale} className="shrink-0" />
-          <div className="flex items-center gap-1">
+        <div className="flex w-full min-w-0 flex-wrap items-center justify-between gap-x-2 gap-y-1 sm:ml-auto sm:w-auto sm:flex-nowrap sm:justify-end">
+          <PriceTag cents={song.priceCents} locale={locale} className="order-1 shrink-0 sm:order-none" />
+          <div className="order-3 flex w-full items-center justify-between sm:order-none sm:w-auto sm:justify-end sm:gap-1">
           <QueueButtons song={song} labels={labels} actions={actions} compact />
           <Tooltip label={labels.addToCart}>
           <button
@@ -308,16 +308,16 @@ export function SongRow({
             <ShoppingCart className="size-5" strokeWidth={1.5} aria-hidden="true" />
           </button>
           </Tooltip>
+          </div>
           <button
             type="button"
             onClick={actions.onBuy}
             aria-label={`${labels.buy}: ${song.title}`}
             disabled={actions.buyDisabled}
-            className="min-h-10 shrink-0 rounded-input border border-accent px-4 font-heading text-[0.9375rem] font-medium text-accent-hover transition-colors duration-150 hover:bg-accent hover:text-on-accent active:bg-accent-press active:text-on-accent disabled:cursor-not-allowed disabled:opacity-45"
+            className="order-2 min-h-10 shrink-0 rounded-input border border-accent px-3 font-heading text-[0.9375rem] font-medium text-accent-hover transition-colors duration-150 hover:bg-accent hover:text-on-accent active:bg-accent-press active:text-on-accent disabled:cursor-not-allowed disabled:opacity-45 sm:order-none sm:px-4"
           >
             {labels.buy}
           </button>
-          </div>
         </div>
       )}
     </article>
