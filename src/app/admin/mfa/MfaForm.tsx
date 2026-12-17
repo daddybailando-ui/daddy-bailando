@@ -28,7 +28,7 @@ export function MfaForm({ hasFactor }: { hasFactor: boolean }) {
       const { data, error: enrollError } = await supabase.auth.mfa.enroll({ factorType: "totp" });
       if (cancelled) return;
       if (enrollError || !data) {
-        setError(enrollError?.message ?? "Could not start setup");
+        setError("The authenticator could not be set up. Refresh the page and try again.");
         return;
       }
       setFactorId(data.id);
@@ -45,35 +45,40 @@ export function MfaForm({ hasFactor }: { hasFactor: boolean }) {
     if (!factorId) return;
     setLoading(true);
     setError(null);
-    const supabase = createSupabaseBrowserClient();
-    const { data: challenge, error: challengeError } = await supabase.auth.mfa.challenge({ factorId });
-    if (challengeError || !challenge) {
-      setError(challengeError?.message ?? "Challenge failed");
+    try {
+      const response = await fetch("/api/admin/mfa", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ code: code.trim(), factorId }),
+      });
+      const data = (await response.json().catch(() => null)) as { error?: string } | null;
+      if (!response.ok) {
+        setError(
+          data?.error === "limited"
+            ? "Too many attempts. Wait 15 minutes and try again."
+            : data?.error === "setup"
+              ? "The authenticator could not be set up. Refresh the page and try again."
+              : "That code did not work. Check the time on your phone and try again.",
+        );
+        setLoading(false);
+        return;
+      }
+      router.replace("/admin");
+      router.refresh();
+    } catch {
+      setError("Sign-in is not available right now.");
       setLoading(false);
-      return;
     }
-    const { error: verifyError } = await supabase.auth.mfa.verify({
-      factorId,
-      challengeId: challenge.id,
-      code: code.trim(),
-    });
-    if (verifyError) {
-      setError("That code did not work. Check the time on your phone and try again.");
-      setLoading(false);
-      return;
-    }
-    router.replace("/admin");
-    router.refresh();
   }
 
   return (
     <form onSubmit={verify} className="flex flex-col gap-5">
       {hasFactor ? (
-        <p className="text-soft">Enter the 6-digit code from your authenticator app.</p>
+        <p className="text-soft">Enter the 6-digit code from Google Authenticator.</p>
       ) : (
         <>
           <p className="text-soft">
-            Scan this QR code with an authenticator app, then enter the 6-digit code to finish setup.
+            Open Google Authenticator, scan this QR code, then enter the 6-digit code.
           </p>
           {qr ? (
             // eslint-disable-next-line @next/next/no-img-element

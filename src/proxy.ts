@@ -14,18 +14,19 @@ const ACCOUNT_PAGE = /^(?:\/(?:de|es|fr))?\/(?:account|signin|stations|reset-pas
 export default async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
   const code = request.nextUrl.searchParams.get("code");
+  // The sign-in return must be the first thing that reads the one-time code. Refreshing the
+  // session here can clear the cookie that code belongs to, and the link then looks expired.
+  // Admin invitation links stay on the admin page. The public customer callback is separate.
+  if (pathname.startsWith("/auth/callback") || pathname.startsWith("/auth/confirm") || pathname.startsWith("/admin/auth/callback")) {
+    const response = NextResponse.next();
+    response.headers.set("X-Robots-Tag", "noindex, nofollow");
+    return response;
+  }
   if (code && AUTH_CODE.test(code) && !pathname.startsWith("/auth/")) {
     const url = request.nextUrl.clone();
     url.pathname = "/auth/callback";
     if (!url.searchParams.has("next")) url.searchParams.set("next", pathname);
     return NextResponse.redirect(url);
-  }
-  // The sign-in return must be the first thing that reads the one-time code. Refreshing the
-  // session here can clear the cookie that code belongs to, and the link then looks expired.
-  if (pathname.startsWith("/auth/callback") || pathname.startsWith("/auth/confirm")) {
-    const response = NextResponse.next();
-    response.headers.set("X-Robots-Tag", "noindex, nofollow");
-    return response;
   }
   // Admin and the rest of auth are not localized: refresh the Supabase session and keep them out of search.
   if (pathname === "/admin" || pathname.startsWith("/admin/") || pathname.startsWith("/auth/")) {

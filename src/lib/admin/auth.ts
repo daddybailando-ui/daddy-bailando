@@ -1,8 +1,10 @@
 import { redirect } from "next/navigation";
+import { adminRole, type AdminRole } from "@/lib/admin/allowlist";
 import { createSupabaseServerClient, supabaseConfigured } from "@/lib/supabase/server";
 
-/** Carl = owner (everything), David = editor (songs, imports, page texts, no payments), Laszlo = ops. */
-export type AdminRole = "owner" | "editor" | "ops";
+export type { AdminRole };
+
+/** Carl, Laszlo, and the testing Gmail account are the admins. All are owners. */
 
 export type Permission =
   | "songs"
@@ -30,30 +32,14 @@ export function can(role: AdminRole, permission: Permission): boolean {
 
 export type AdminSession = { email: string; role: AdminRole };
 
-/**
- * ADMIN_ALLOWED_EMAILS lists approved Google accounts, optionally with a role:
- * `carl@x.com=owner,david@x.com=editor,laszlo@x.com=ops`. Without a role the least-privileged
- * editor role applies... except the first entry, which is treated as the owner.
- */
-export function parseAllowedAdmins(raw: string | undefined): Map<string, AdminRole> {
-  const result = new Map<string, AdminRole>();
-  const entries = (raw ?? "")
-    .split(",")
-    .map((entry) => entry.trim())
-    .filter(Boolean);
-  entries.forEach((entry, index) => {
-    const [emailPart, rolePart] = entry.split("=");
-    const email = (emailPart ?? "").trim().toLowerCase();
-    if (!email) return;
-    const role: AdminRole =
-      rolePart === "owner" || rolePart === "editor" || rolePart === "ops"
-        ? rolePart
-        : index === 0
-          ? "owner"
-          : "editor";
-    result.set(email, role);
-  });
-  return result;
+type AuthUser = {
+  email?: string | null;
+  app_metadata?: Record<string, unknown>;
+};
+
+/** True when this Supabase user was marked as an admin by the invitation script. */
+export function isMarkedAdmin(user: AuthUser | null | undefined): boolean {
+  return user?.app_metadata?.admin === true && adminRole(user.email) !== null;
 }
 
 export type AdminState =
@@ -62,27 +48,34 @@ export type AdminState =
   | { status: "forbidden"; email: string }
   | { status: "mfa_required"; email: string; hasFactor: boolean };
 
-/** Local development without Supabase: ADMIN_DEV_BYPASS=1 signs in as owner. Never in production. */
+/**
+ * Local development only. Set ADMIN_DEV_BYPASS=1 to open /admin without a password.
+ * Leave it empty before launch. Production never honours it.
+ */
 function devBypass(): AdminSession | null {
-  if (process.env.NODE_ENV !== "production" && process.env.ADMIN_DEV_BYPASS === "1") {
-    return { email: "dev@localhost", role: "owner" };
-  }
-  return null;
+  if (process.env.NODE_ENV === "production") return null;
+  if (process.env.ADMIN_DEV_BYPASS !== "1") return null;
+  return { email: "dev@localhost", role: "owner" };
 }
 
-/** Admin sign-in: approved Google account plus two-step verification (MFA aal2). */
-export async function getAdminState(): Promise<AdminState> {
+/**
+ * Signed-in person, before the authenticator step is required.
+ * Password setup uses this. Admin pages use getAdminState, which still demands the authenticator.
+ */
+export async function getAdminCandidate(): Promise<
+  AdminState | { status: "unmarked"; email: string }
+> {
   const bypass = devBypass();
   if (bypass) return { status: "ok", session: bypass };
   if (!supabaseConfigured()) return { status: "signed_out" };
 
   const supabase = await createSupabaseServerClient();
   const { data } = await supabase.auth.getUser();
-  const email = data.user?.email?.toLowerCase();
-  if (!email) return { status: "signed_out" };
-
-  const role = parseAllowedAdmins(process.env.ADMIN_ALLOWED_EMAILS).get(email);
+  const email = data.user?.email?.toLowerCase() ?? "";
+  const role = adminRole(email);
+  if (!data.user || !email) return { status: "signed_out" };
   if (!role) return { status: "forbidden", email };
+  if (!isMarkedAdmin(data.user)) return { status: "unmarked", email };
 
   const { data: aal } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
   if (aal?.currentLevel !== "aal2") {
@@ -91,10 +84,28 @@ export async function getAdminState(): Promise<AdminState> {
   return { status: "ok", session: { email, role } };
 }
 
+/** Email is on the admin list and has a Supabase session. The authenticator may still be unfinished. */
+export async function getAllowlistedEmail(): Promise<string | null> {
+  if (devBypass()) return "dev@localhost";
+  if (!supabaseConfigured()) return null;
+  const supabase = await createSupabaseServerClient();
+  const { data } = await supabase.auth.getUser();
+  const email = data.user?.email?.toLowerCase() ?? "";
+  return adminRole(email) ? email : null;
+}
+
+/** Admin sign-in: allowlisted account, invitation flag, and a finished authenticator step. */
+export async function getAdminState(): Promise<AdminState> {
+  const candidate = await getAdminCandidate();
+  if (candidate.status === "unmarked") return { status: "forbidden", email: candidate.email };
+  return candidate;
+}
+
 /** Server-component guard. Redirects to sign-in or MFA, or to the dashboard when not permitted. */
 export async function requireAdmin(permission?: Permission): Promise<AdminSession> {
-  const state = await getAdminState();
+  const state = await getAdminCandidate();
   if (state.status === "signed_out") redirect("/admin/login");
+  if (state.status === "unmarked") redirect("/admin/login?error=not_ready");
   if (state.status === "forbidden") redirect("/admin/login?error=forbidden");
   if (state.status === "mfa_required") redirect("/admin/mfa");
   if (permission && !can(state.session.role, permission)) redirect("/admin?denied=1");
