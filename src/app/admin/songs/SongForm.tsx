@@ -66,7 +66,7 @@ type Props = {
   initial: SongFormValues;
   blockers?: PublishBlocker[];
   jobs?: JobView[];
-  files?: { hasAudio: boolean; hasCover: boolean; hasRights: boolean; lengthSeconds: number };
+  files?: { hasAudio: boolean; hasCover: boolean; lengthSeconds: number };
   catalogueId?: string;
   shortCode?: string | null;
   siteUrl?: string;
@@ -300,7 +300,6 @@ export function SongForm({ songId, initial, blockers = [], jobs = [], files, cat
           ) : null}
           <FileUploader songId={songId} kind="audio" label="Audio file (WAV, MP3, FLAC or M4A)" accept="audio/*" done={files?.hasAudio} />
           <FileUploader songId={songId} kind="cover" label="Cover image (square, at least 1000 px)" accept="image/jpeg,image/png,image/webp" done={files?.hasCover} />
-          <FileUploader songId={songId} kind="rights" label="Rights agreement or split sheet (PDF or image)" accept="application/pdf,image/jpeg,image/png" done={files?.hasRights} />
 
           <div>
             <h3 className="type-h3 mb-2">Processing</h3>

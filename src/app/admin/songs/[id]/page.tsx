@@ -60,7 +60,6 @@ export default async function EditSongPage({ params }: { params: Promise<{ id: s
         files={{
           hasAudio: Boolean(song.originalKey),
           hasCover: Boolean(song.coverKey),
-          hasRights: Boolean(song.rightsDocumentKey),
           lengthSeconds: song.lengthSeconds,
         }}
         catalogueId={song.catalogueId}

@@ -32,7 +32,7 @@ describe("song admin rules", () => {
     expect(link?.code).toHaveLength(6);
   });
 
-  it("blocks publishing until files and rights are in place (FR-ADM-04)", async () => {
+  it("blocks publishing until the audio is ready and rights are confirmed (FR-ADM-04)", async () => {
     const song = await createSong(db, actor, input("Mama Loves Mambo"));
     await expect(setStatus(db, actor, song.id, "published")).rejects.toBeInstanceOf(PublishBlockedError);
 
@@ -44,7 +44,6 @@ describe("song admin rules", () => {
         streamKey: "songs/x/stream.m4a",
         previewKey: "songs/x/preview.m4a",
         peaksKey: "songs/x/peaks.json",
-        rightsDocumentKey: "rights/x.pdf",
       })
       .where(eq(songs.id, song.id));
 

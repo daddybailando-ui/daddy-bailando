@@ -11,12 +11,11 @@ export type PublishBlocker =
   | "price"
   | "formats"
   | "rights_confirmed"
-  | "rights_document"
   | "release_date";
 
 /**
  * FR-ADM-04 / data model: publishing is blocked until required fields are filled and
- * Rights confirmed is ticked with the agreement attached.
+ * Rights confirmed is ticked. A rights file is not required.
  */
 export function publishBlockers(
   song: Pick<
@@ -48,7 +47,6 @@ export function publishBlockers(
   if (song.priceCents <= 0) blockers.push("price");
   if (song.formats.length === 0) blockers.push("formats");
   if (!song.rightsConfirmed) blockers.push("rights_confirmed");
-  if (!song.rightsDocumentKey) blockers.push("rights_document");
   if (target === "scheduled" && !song.releaseAt) blockers.push("release_date");
   return blockers;
 }
@@ -71,6 +69,5 @@ export const BLOCKER_LABELS: Record<PublishBlocker, string> = {
   price: "Price must be above zero",
   formats: "Choose at least one download format",
   rights_confirmed: "Rights confirmed must be ticked",
-  rights_document: "Attach the signed agreement or split sheet",
   release_date: "Scheduled songs need a release date",
 };
