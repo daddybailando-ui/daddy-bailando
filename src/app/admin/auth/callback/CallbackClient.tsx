@@ -20,7 +20,6 @@ export function CallbackClient({
 }) {
   const router = useRouter();
   const [error, setError] = useState<string | null>(null);
-  const [needsButton, setNeedsButton] = useState(false);
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
@@ -43,9 +42,10 @@ export function CallbackClient({
       return;
     }
     if (tokenHash && type) {
-      setNeedsButton(true);
       return;
     }
+    // The fragment is browser-only, so only this effect can identify an invalid callback link.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setError(ADMIN_MESSAGES.callback);
     // The link values are fixed for this page.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -86,7 +86,7 @@ export function CallbackClient({
             Email me a new link
           </Link>
         </>
-      ) : needsButton ? (
+      ) : tokenHash && type ? (
         <>
           <p className="text-soft">Press the button to continue. The link is not used until you do.</p>
           <Button
