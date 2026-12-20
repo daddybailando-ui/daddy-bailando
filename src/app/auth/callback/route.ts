@@ -1,7 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { pkceFlowId, signInErrorPath } from "@/lib/auth/callback";
-import { rememberListener } from "@/lib/auth/remember";
-import { safeNextPath } from "@/lib/auth/next";
+import { finishAuth } from "@/lib/auth/http";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 /**
@@ -18,8 +17,7 @@ export async function GET(request: NextRequest) {
     const flowId = pkceFlowId(searchParams.get("sb_flow_id"));
     const { error } = await supabase.auth.exchangeCodeForSession(code, flowId ? { flowId } : undefined);
     if (!error) {
-      await rememberListener(next);
-      return NextResponse.redirect(`${origin}${safeNextPath(next)}`);
+      return NextResponse.redirect(`${origin}${await finishAuth(next)}`);
     }
   }
   return NextResponse.redirect(`${origin}${signInErrorPath(next)}`);

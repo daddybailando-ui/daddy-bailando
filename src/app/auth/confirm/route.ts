@@ -1,7 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { emailOtpType, emailTokenHash, pkceFlowId, signInConfirmPath, signInErrorPath } from "@/lib/auth/callback";
-import { rememberListener } from "@/lib/auth/remember";
-import { safeNextPath } from "@/lib/auth/next";
+import { finishAuth } from "@/lib/auth/http";
 import { isSameOrigin } from "@/lib/http";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
@@ -20,8 +19,7 @@ export async function GET(request: NextRequest) {
     const flowId = pkceFlowId(searchParams.get("sb_flow_id"));
     const { error } = await supabase.auth.exchangeCodeForSession(code, flowId ? { flowId } : undefined);
     if (!error) {
-      await rememberListener(next);
-      return NextResponse.redirect(`${origin}${safeNextPath(next)}`);
+      return NextResponse.redirect(`${origin}${await finishAuth(next)}`);
     }
     return NextResponse.redirect(`${origin}${signInErrorPath(next)}`);
   }
@@ -47,6 +45,5 @@ export async function POST(request: NextRequest) {
   const supabase = await createSupabaseServerClient();
   const { error } = await supabase.auth.verifyOtp({ token_hash: tokenHash, type });
   if (error) return NextResponse.redirect(`${origin}${signInErrorPath(next)}`, 303);
-  await rememberListener(next);
-  return NextResponse.redirect(`${origin}${safeNextPath(next)}`, 303);
+  return NextResponse.redirect(`${origin}${await finishAuth(next)}`, 303);
 }

@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
+import { adminRole } from "@/lib/admin/allowlist";
 import { rememberListener } from "@/lib/auth/remember";
 import { safeNextPath } from "@/lib/auth/next";
+import { signInErrorPath } from "@/lib/auth/callback";
 import { isSameOrigin } from "@/lib/http";
 import { clientKey, isRateLimited } from "@/lib/rate-limit";
 import { createSupabaseServerClient, supabaseConfigured } from "@/lib/supabase/server";
@@ -53,6 +55,23 @@ export async function openAuthClient() {
 
 export async function finishAuth(nextRaw: string | null): Promise<string> {
   const next = safeNextPath(nextRaw);
+  const supabase = await createSupabaseServerClient();
+  const { data, error } = await supabase.auth.getUser();
+  if (error || !data.user) {
+    const { error: signOutError } = await supabase.auth.signOut();
+    if (signOutError) console.error("[auth] Could not clear unverified session", signOutError.code);
+    return signInErrorPath(next);
+  }
+
+  if (adminRole(data.user.email)) {
+    const { data: aal, error: aalError } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+    if (aalError || aal?.currentLevel !== "aal2") {
+      const { error: signOutError } = await supabase.auth.signOut();
+      if (signOutError) console.error("[auth] Could not clear admin session without aal2", signOutError.code);
+      return "/admin/login";
+    }
+  }
+
   await rememberListener(next);
   return next;
 }
