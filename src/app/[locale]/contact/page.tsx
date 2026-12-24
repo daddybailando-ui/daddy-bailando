@@ -20,7 +20,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return pageMetadata({ locale, path: "/contact", title: t("metaTitle"), description: t("metaDescription") });
 }
 
-const FAQ = ["buy", "cds", "licensing", "download", "ai"] as const;
+const FAQ = ["buy", "cds", "licensing", "download"] as const;
 
 /** Contact and FAQ (FR-CONT-01 to 10). */
 export default async function ContactPage({ params, searchParams }: Props) {

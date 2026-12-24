@@ -2,6 +2,7 @@ import { DbNotice } from "@/components/admin/DbRequired";
 import { Button } from "@/components/ui/Button";
 import { Input, Select } from "@/components/ui/Field";
 import { requireAdmin } from "@/lib/admin/auth";
+import { canDeleteOrArchiveSongs } from "@/lib/admin/song-destructive";
 import { listAdminSongs, listStyles } from "@/lib/data/songs-admin";
 import { getDb } from "@/lib/db/client";
 import { publishBlockers } from "@/lib/data/publish";
@@ -12,7 +13,7 @@ export const dynamic = "force-dynamic";
 type SearchParams = { q?: string; status?: string; style?: string };
 
 export default async function AdminSongsPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
-  await requireAdmin("songs");
+  const session = await requireAdmin("songs");
   const { q, status, style } = await searchParams;
   const db = getDb();
   const validStatus = status === "draft" || status === "scheduled" || status === "published" ? status : undefined;
@@ -51,6 +52,7 @@ export default async function AdminSongsPage({ searchParams }: { searchParams: P
       </form>
 
       <SongsTable
+        canDeleteOrArchive={canDeleteOrArchiveSongs(session.email)}
         rows={rows.map((song) => ({
           id: song.id,
           catalogueId: song.catalogueId,

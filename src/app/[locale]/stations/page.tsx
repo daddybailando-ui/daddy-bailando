@@ -8,6 +8,7 @@ import { getPathname } from "@/i18n/navigation";
 import { isLocale } from "@/i18n/routing";
 import { getListener } from "@/lib/auth/listener";
 import { getStationForAccount, listPlayReports, listStationSongs } from "@/lib/data/stations";
+import { songDisplayTitle } from "@/lib/data/song-label";
 import { getDb } from "@/lib/db/client";
 import { supabaseConfigured } from "@/lib/supabase/server";
 
@@ -81,8 +82,6 @@ export default async function StationsPage({ params, searchParams }: Props) {
 
   const [songs, reports] = await Promise.all([listStationSongs(db), listPlayReports(db, station.id)]);
   const today = new Date().toISOString().slice(0, 10);
-  const songLabel = (title: string, version: string | null) => (version ? `${title} (${version})` : title);
-
   return (
     <div className="container-page section flex flex-col gap-10" data-testid="station-console">
       <header className="flex flex-col gap-2">
@@ -166,7 +165,7 @@ export default async function StationsPage({ params, searchParams }: Props) {
                             <li key={format}>
                               <a
                                 href={`/api/stations/download?song=${song.id}&format=${format}`}
-                                aria-label={t("downloadLabel", { format: format.toUpperCase(), title: songLabel(song.title, song.versionLabel) })}
+                                aria-label={t("downloadLabel", { format: format.toUpperCase(), title: songDisplayTitle(song.title, song.versionLabel) })}
                                 className="inline-flex min-h-10 items-center rounded-pill border border-line px-4 font-heading text-[0.9375rem] uppercase text-ink transition-colors duration-150 hover:border-soft active:bg-surface"
                               >
                                 {t("download", { format })}
@@ -190,7 +189,7 @@ export default async function StationsPage({ params, searchParams }: Props) {
             {t("reportTitle")}
           </h2>
           <p className="text-soft">{t("reportText")}</p>
-          <PlayReportForm songs={songs.map((song) => ({ id: song.id, label: songLabel(song.title, song.versionLabel) }))} today={today} />
+          <PlayReportForm songs={songs.map((song) => ({ id: song.id, label: songDisplayTitle(song.title, song.versionLabel) }))} today={today} />
         </div>
         <div className="flex flex-col gap-3">
           <h2 className="type-h2">{t("recentTitle")}</h2>
@@ -213,7 +212,7 @@ export default async function StationsPage({ params, searchParams }: Props) {
                   {reports.map((report) => (
                     <tr key={report.id}>
                       <td className="type-numbers p-3 text-soft">{report.playedOn}</td>
-                      <td className="p-3 text-ink">{songLabel(report.songTitle, report.versionLabel)}</td>
+                      <td className="p-3 text-ink">{songDisplayTitle(report.songTitle, report.versionLabel)}</td>
                       <td className="type-numbers p-3 text-soft">{report.plays}</td>
                       <td className="p-3 text-soft">{report.programme ?? ""}</td>
                     </tr>

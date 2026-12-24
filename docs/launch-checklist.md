@@ -35,7 +35,7 @@ Names of every setting are in `.env.example`. Real values go into the host's set
 
 ## 4. Legal (Owner: lawyer, tax adviser)
 
-- [ ] Privacy, terms of sale, imprint, cookie notice, licensing terms and the AI statement are checked and the `legal` texts in `messages/` replaced where needed. Placeholders in square brackets are all gone.
+- [ ] Privacy, terms of sale, imprint, cookie notice and licensing terms are checked and the `legal` texts in `messages/` replaced where needed. Placeholders in square brackets are all gone.
 - [ ] Checkout consent wording confirmed.
 - [ ] VAT rate and whether prices include VAT confirmed (`settings`).
 - [ ] Processor agreements signed with Supabase, Cloudflare, Stripe, PayPal, Resend, Upstash and the host.
@@ -55,7 +55,7 @@ Names of every setting are in `.env.example`. Real values go into the host's set
 - [ ] `npm run test:e2e` (desktop and mobile projects).
 - [ ] Lighthouse CI in GitHub Actions: mobile scores of 90 or more for performance, accessibility, best practices and search, LCP under 2.5 s, layout shift under 0.1 (NFR-03, NFR-04). Run it against staging with real songs as well.
 - [ ] Media bucket on its own address (for example `media.<domain>`) with Cloudflare caching, and `NEXT_PUBLIC_MEDIA_BASE_URL` pointed at it. The `r2.dev` address is slow and not meant for live sites; it is the main reason the home page's largest paint is about 4.5 s locally (decision 63).
-- [ ] About page: real portrait or photos from Carl (FR-ABOUT-01, FR-ABOUT-04), and the lawyer's wording for the AI section (FR-ABOUT-03). The editing notes are no longer shown to visitors.
+- [ ] About page: real portrait or photos from Carl (FR-ABOUT-01, FR-ABOUT-04), and Carl's approval of the sound copy (FR-ABOUT-03). The editing notes are no longer shown to visitors.
 - [ ] First-load JavaScript under 170 KB compressed (NFR-03). Last measured locally: about 255 KB on a static page; see "Known gaps" below.
 
 ## 7. Device QA (Owner: Carl, David, Laszlo)

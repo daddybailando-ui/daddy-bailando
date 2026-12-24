@@ -179,7 +179,6 @@
     "home": "Start",
     "songs": "Songs",
     "tags": "Angaben zum Song",
-    "madeWithAi": "Mit KI als Werkzeug gemacht",
     "onAlbum": "Auf dem Album {title}",
     "versions": "Versionen",
     "original": "Original",
@@ -570,9 +569,6 @@
     "radioTerms": "Lizenzbedingungen",
     "partnersTitle": "Partnersender",
     "partnersVisit": "Sender besuchen",
-    "aiTitle": "So entsteht die Musik",
-    "aiText": "KI wird als Werkzeug eingesetzt. Carl leitet und produziert jeden Song, und die Texte schreibt Wayne Kinnersley. Mehr dazu auf der Seite „Über uns“.",
-    "aiLink": "Mehr unter „Über uns“",
     "fields": {
       "name": "Name",
       "email": "E-Mail",
@@ -637,9 +633,8 @@
     "role": "Wohlfühlmusik mit sonnigen Rhythmen und eingängigen Melodien",
     "storyTitle": "Die Geschichte",
     "storyDefault": "Daddy Bailando macht Wohlfühlmusik mit sonnigen Rhythmen und eingängigen Melodien: Reggae, Latin, Disco und Tropical Pop.\n\nCarl Bausch leitet und produziert jeden Song aus Deutschland. Die Texte schreibt Wayne Kinnersley in London.",
-    "aiTitle": "So entsteht die Musik",
-    "aiText": "KI wird im Studio als Werkzeug eingesetzt. Carl leitet und produziert jeden Song, wählt die Arrangements und schließt die Master ab. Die Texte schreibt Wayne Kinnersley. Die Musik wird nicht einfach generiert und sich selbst überlassen.",
-    "aiLawyerNote": "Der endgültige Wortlaut wird von einem Anwalt geprüft. Bis dahin ist dies ein klarer Platzhalter.",
+    "soundTitle": "Der Sound von Daddy Bailando",
+    "soundText": "Von Reggae und Latin bis Disco und Tropical Pop verbindet Daddy Bailando sonnige Rhythmen mit eingängigen Melodien. Entdecke die Songs, sing mit und finde deinen neuen Lieblingssong.",
     "galleryTitle": "Studio-Galerie",
     "galleryEmpty": "Fotos mit Bildunterschriften erscheinen hier, sobald Carl sie im Admin-Bereich hinzufügt.",
     "pressTitle": "Pressekit",
@@ -677,10 +672,6 @@
       "download": {
         "q": "Mein Download-Link ist abgelaufen oder nicht angekommen. Was nun?",
         "a": "Öffne die Bestellseite über deine Bestätigungs-E-Mail und fordere einen neuen Link an. Schau auch im Spam-Ordner nach. Wenn das nicht hilft, schicke uns eine Nachricht mit deiner Bestellnummer."
-      },
-      "ai": {
-        "q": "Wird die Musik mit KI gemacht?",
-        "a": "Ja, KI wird als Werkzeug eingesetzt. Carl leitet und produziert jeden Song, und die Texte schreibt Wayne Kinnersley. Mehr dazu auf der Seite „Über uns“."
       }
     },
     "formTitle": "Nachricht senden",
@@ -884,10 +875,6 @@
         "video": {
           "heading": "Online video",
           "body": "Using a song in a video needs a licence. Ask first, and tell us where the video will appear."
-        },
-        "ai": {
-          "heading": "AI statement",
-          "body": "Daddy Bailando songs are made with the help of artificial intelligence under Carl's direction. The full statement is on the About page. [Final wording to be confirmed by the lawyer.]"
         }
       }
     },

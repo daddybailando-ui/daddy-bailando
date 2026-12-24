@@ -96,6 +96,7 @@ export const songs = pgTable(
     parentSongId: uuid("parent_song_id").references((): AnyPgColumn => songs.id, {
       onDelete: "set null",
     }),
+    archivedAt: timestamp("archived_at", { withTimezone: true }),
     /** Public lists show singles. Album tracks stay on the album page, including when all versions is on. */
     catalogueRole: catalogueRoleKind("catalogue_role").default("single").notNull(),
     /** Postgres full-text vector over title (A), style (B) and lyrics (C). */

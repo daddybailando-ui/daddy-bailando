@@ -19,7 +19,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return pageMetadata({ locale, path: "/about", title: t("metaTitle"), description: t("metaDescription") });
 }
 
-/** About page with AI section, gallery hooks, press kit and partners (FR-ABOUT-01 to 08). */
+/** About page with the Daddy Bailando sound, gallery hooks, press kit and partners (FR-ABOUT-01 to 08). */
 export default async function AboutPage({ params }: Props) {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
@@ -62,11 +62,11 @@ export default async function AboutPage({ params }: Props) {
         </div>
       </section>
 
-      <section id="ai" aria-labelledby="ai-title" className="scroll-mt-28 flex flex-col gap-4">
-        <h2 id="ai-title" className="type-h2">
-          {t("aiTitle")}
+      <section aria-labelledby="sound-title" className="flex flex-col gap-4">
+        <h2 id="sound-title" className="type-h2">
+          {t("soundTitle")}
         </h2>
-        <p className="measure text-lg leading-relaxed text-soft">{t("aiText")}</p>
+        <p className="measure text-lg leading-relaxed text-soft">{t("soundText")}</p>
       </section>
 
       {/* FR-ABOUT-04 gallery: shown once Carl has real photos; an empty "photos will appear here" box is not shown to visitors. */}

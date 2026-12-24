@@ -1,9 +1,10 @@
-import { and, asc, eq, inArray, sql } from "drizzle-orm";
+import { asc, eq, sql } from "drizzle-orm";
 import { isAlbumCollection, SINGLES_COLLECTION_SLUG } from "@/lib/catalogue/singles";
 import { getDb, type Db } from "@/lib/db/client";
 import { queryRows } from "@/lib/db/query";
 import { collectionSongs, collections, songs } from "@/lib/db/schema";
 import { summaryColumns, toSummary } from "@/lib/library/db";
+import { lockSongRows } from "@/lib/data/song-locking";
 import { SAMPLE_SONGS } from "@/lib/sample-data";
 import type { SongSummary } from "@/lib/types";
 import { selectAlbumDownloadFormats } from "@/lib/shop/album-formats";
@@ -283,20 +284,18 @@ export async function updateCollection(db: Db, actor: Actor, id: string, input: 
   if (!current) throw new Error("Collection not found");
 
   const unique = [...new Set(input.songIds)];
-  const known =
-    unique.length > 0
-      ? await db.select({ id: songs.id, coverKey: songs.coverKey }).from(songs).where(inArray(songs.id, unique))
-      : [];
-  const knownIds = new Set(known.map((song) => song.id));
-  if (unique.some((songId) => !knownIds.has(songId))) throw new Error("Unknown song in the list");
-
-  let coverKey: string | null = null;
-  if (input.coverSongId) {
-    if (!unique.includes(input.coverSongId)) throw new Error("The cover song must be in the collection");
-    coverKey = known.find((song) => song.id === input.coverSongId)?.coverKey ?? null;
+  if (input.coverSongId && !unique.includes(input.coverSongId)) {
+    throw new Error("The cover song must be in the collection");
   }
 
   await db.transaction(async (tx) => {
+    const known = await lockSongRows(tx as unknown as Db, unique, "key share");
+    if (known.length !== unique.length) throw new Error("Unknown song in the list");
+    if (known.some((song) => song.archivedAt)) throw new Error("Archived songs cannot be added to a collection");
+
+    const coverKey = input.coverSongId
+      ? (known.find((song) => song.id === input.coverSongId)?.coverKey ?? null)
+      : null;
     await tx
       .update(collections)
       .set({ title: input.title, description: input.description ?? null, coverKey })

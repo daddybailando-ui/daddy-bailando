@@ -9,7 +9,7 @@ async function clickUntil(page: Page, click: () => Promise<void>, done: () => Pr
 }
 
 test.describe("song page (FR-SONG)", () => {
-  test("shows the breadcrumb, title, tags, credits line and the AI label", async ({ page }) => {
+  test("shows the breadcrumb, title, tags and credits without a production-method label", async ({ page }) => {
     await page.goto("/songs/sample-song-1");
     const crumbs = page.getByRole("navigation", { name: "Breadcrumb" });
     await expect(crumbs.getByRole("link", { name: "Home" })).toBeVisible();
@@ -25,8 +25,7 @@ test.describe("song page (FR-SONG)", () => {
     await expect(tags).toContainText("English");
     await expect(page.getByText("Music and production: Daddy Bailando")).toBeVisible();
 
-    const label = page.getByRole("link", { name: "Made with AI as a tool" });
-    await expect(label).toHaveAttribute("href", "/about#ai");
+    await expect(page.getByText(/Made with AI|AI as a tool/i)).toHaveCount(0);
   });
 
   test("has story, lyrics and credits tabs, and hides lyrics when there are none", async ({ page }) => {

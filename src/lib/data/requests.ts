@@ -1,6 +1,7 @@
 import { desc, eq, inArray } from "drizzle-orm";
 import type { Db } from "@/lib/db/client";
 import { contactMessages, licenceRequests, songs, stationRegistrations } from "@/lib/db/schema";
+import { lockSongRows } from "./song-locking";
 import type { ContactInput, LicenceRequestInput, StationRegisterInput } from "@/lib/validation/forms";
 
 export type RequestStatus = "new" | "replied" | "approved" | "declined" | "closed";
@@ -21,25 +22,32 @@ export async function resolveSongIds(db: Db, songIds: string[], songSlugs: strin
 }
 
 export async function createLicenceRequest(db: Db, input: LicenceRequestInput): Promise<{ id: string }> {
-  const songIds = await resolveSongIds(db, input.songIds, input.songSlugs);
-  const [row] = await db
-    .insert(licenceRequests)
-    .values({
-      name: input.name,
-      email: input.email,
-      role: input.role,
-      organisation: input.organisation || null,
-      country: input.country,
-      songIds,
-      use: input.use,
-      territory: input.territory || null,
-      startDate: input.startDate || null,
-      message: input.message || null,
-      status: "new",
-    })
-    .returning({ id: licenceRequests.id });
-  if (!row) throw new Error("licence request insert failed");
-  return row;
+  return db.transaction(async (tx) => {
+    const txDb = tx as unknown as Db;
+    const candidates = await resolveSongIds(txDb, input.songIds, input.songSlugs);
+    const locked = await lockSongRows(txDb, candidates, "key share");
+    if (locked.length !== candidates.length) throw new Error("A selected song is no longer available");
+    if (locked.some((song) => song.archivedAt)) throw new Error("Archived songs cannot be requested");
+
+    const [row] = await tx
+      .insert(licenceRequests)
+      .values({
+        name: input.name,
+        email: input.email,
+        role: input.role,
+        organisation: input.organisation || null,
+        country: input.country,
+        songIds: locked.map((song) => song.id),
+        use: input.use,
+        territory: input.territory || null,
+        startDate: input.startDate || null,
+        message: input.message || null,
+        status: "new",
+      })
+      .returning({ id: licenceRequests.id });
+    if (!row) throw new Error("licence request insert failed");
+    return row;
+  });
 }
 
 export async function createStationRegistration(db: Db, input: StationRegisterInput): Promise<{ id: string }> {

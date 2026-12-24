@@ -6,7 +6,7 @@ export const LEGAL_SECTIONS: Record<LegalPage, readonly string[]> = {
   terms: ["seller", "product", "order", "withdrawal", "liability", "law"],
   imprint: ["provider", "contact", "vat", "responsible", "dispute"],
   cookies: ["necessary", "statistics", "optional", "change"],
-  "licensing-terms": ["personal", "singers", "broadcast", "video", "ai"],
+  "licensing-terms": ["personal", "singers", "broadcast", "video"],
 };
 
 /** The draft notice stays until the lawyer has signed the texts off and `LEGAL_REVIEWED=true` is set. */

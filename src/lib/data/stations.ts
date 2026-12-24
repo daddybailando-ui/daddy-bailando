@@ -1,5 +1,6 @@
 import { and, asc, desc, eq, inArray, isNull, sql } from "drizzle-orm";
 import type { Db } from "@/lib/db/client";
+import { songDisplayTitle } from "@/lib/data/song-label";
 import {
   accounts,
   orders,
@@ -187,7 +188,7 @@ export async function stationDownloadTarget(
     .limit(1);
   const key = song?.masterKeys[format];
   if (!song || !key) return null;
-  const label = song.versionLabel ? `${song.title} (${song.versionLabel})` : song.title;
+  const label = songDisplayTitle(song.title, song.versionLabel);
   return { key, filename: `${label} - ${song.catalogueId}.${format}`.replace(/[\\/:*?"<>|]/g, "") };
 }
 

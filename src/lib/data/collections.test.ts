@@ -13,7 +13,7 @@ import {
   listAdminCollections,
   updateCollection,
 } from "./collections";
-import { createSong } from "./songs-admin";
+import { archiveSong, createSong } from "./songs-admin";
 
 const actor = { email: "carl@example.com" };
 
@@ -132,5 +132,20 @@ describe("collections (FR-ADM-07)", () => {
     expect(await getAdminCollection(db, first.id)).toBeNull();
     const [still] = await db.select().from(songs).where(eq(songs.id, song.id));
     expect(still?.title).toBe("Foxtrot");
+  });
+
+  it("does not add archived songs to a collection", async () => {
+    const song = await makeSong(db, "Archived Collection Track", true, null);
+    const collection = await createCollection(db, actor, { title: "Archived Track Collection" });
+    await archiveSong(db, actor, song.id);
+
+    await expect(
+      updateCollection(db, actor, collection.id, {
+        title: collection.title,
+        songIds: [song.id],
+        coverSongId: null,
+      }),
+    ).rejects.toThrow("Archived songs cannot be added to a collection");
+    expect((await getAdminCollection(db, collection.id))?.songs).toHaveLength(0);
   });
 });

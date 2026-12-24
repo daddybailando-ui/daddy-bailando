@@ -5,7 +5,6 @@ import { notFound } from "next/navigation";
 import { LicenceRequestForm } from "@/components/forms/LicenceRequestForm";
 import { PartnerCard } from "@/components/ui/Cards";
 import { Button } from "@/components/ui/Button";
-import { Link } from "@/i18n/navigation";
 import { isLocale } from "@/i18n/routing";
 import { listSongOptions } from "@/lib/data/song-options";
 import { partnerLogoUrl } from "@/lib/media";
@@ -175,15 +174,6 @@ export default async function IndustryPage({ params, searchParams }: Props) {
         </section>
       ) : null}
 
-      <section id="ai" aria-labelledby="ai-title" className="card-surface flex flex-col gap-3 p-6">
-        <h2 id="ai-title" className="type-h2">
-          {t("aiTitle")}
-        </h2>
-        <p className="measure text-soft">{t("aiText")}</p>
-        <Link href="/about#ai" className="self-start font-heading font-medium text-accent-hover hover:underline">
-          {t("aiLink")}
-        </Link>
-      </section>
     </div>
   );
 }

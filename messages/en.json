@@ -205,7 +205,6 @@
     "home": "Home",
     "songs": "Songs",
     "tags": "Song details",
-    "madeWithAi": "Made with AI as a tool",
     "onAlbum": "On the album {title}",
     "versions": "Versions",
     "original": "Original",
@@ -597,9 +596,6 @@
     "radioTerms": "Licensing terms",
     "partnersTitle": "Partner stations",
     "partnersVisit": "Visit station",
-    "aiTitle": "How the music is made",
-    "aiText": "AI is used as a tool. Carl directs and produces each song, and the lyrics are written by Wayne Kinnersley. Read the longer note on the About page.",
-    "aiLink": "Read more on About",
     "fields": {
       "name": "Name",
       "email": "Email",
@@ -664,9 +660,8 @@
     "role": "Feel-good music with sunny rhythms and catchy melodies",
     "storyTitle": "The story",
     "storyDefault": "Daddy Bailando makes feel-good music with sunny rhythms and catchy melodies: reggae, Latin, disco and tropical pop.\n\nCarl Bausch directs and produces each song from Germany. The lyrics are written by Wayne Kinnersley in London.",
-    "aiTitle": "How the music is made",
-    "aiText": "AI is used as a tool in the studio. Carl directs and produces every song, chooses the arrangements and finishes the masters. The lyrics are written by Wayne Kinnersley. The music is not generated and left alone.",
-    "aiLawyerNote": "Final wording will be checked by a lawyer. This is a clear placeholder until then.",
+    "soundTitle": "The Daddy Bailando sound",
+    "soundText": "From reggae and Latin to disco and tropical pop, Daddy Bailando pairs sunny rhythms with catchy melodies. Explore the songs, sing along, and find your next favourite.",
     "galleryTitle": "Studio gallery",
     "galleryEmpty": "Photos with captions will appear here when Carl adds them in admin.",
     "pressTitle": "Press kit",
@@ -704,10 +699,6 @@
       "download": {
         "q": "My download link expired or did not arrive. What now?",
         "a": "Open the order page from your receipt email and ask for a new link. Check your spam folder. If that fails, send a message with your order number."
-      },
-      "ai": {
-        "q": "Is the music made with AI?",
-        "a": "Yes, AI is used as a tool. Carl directs and produces each song and the lyrics are written by Wayne Kinnersley. Read more on the About page."
       }
     },
     "formTitle": "Send a message",
@@ -911,10 +902,6 @@
         "video": {
           "heading": "Online video",
           "body": "Using a song in a video needs a licence. Ask first, and tell us where the video will appear."
-        },
-        "ai": {
-          "heading": "AI statement",
-          "body": "Daddy Bailando songs are made with the help of artificial intelligence under Carl's direction. The full statement is on the About page. [Final wording to be confirmed by the lawyer.]"
         }
       }
     },

@@ -1,13 +1,21 @@
-import { and, asc, desc, eq, ilike, inArray, or, sql } from "drizzle-orm";
+import { and, asc, desc, eq, ilike, inArray, isNull, or, sql } from "drizzle-orm";
 import type { Db } from "@/lib/db/client";
 import { queryRows } from "@/lib/db/query";
 import {
   auditLog,
   audioJobs,
+  collectionSongs,
+  downloadTokens,
+  licenceRequests,
+  orderItems,
   platformLinks,
+  playEvents,
+  playlistItems,
   shortLinks,
   songCredits,
   songs,
+  stationDownloads,
+  stationPlayReports,
   type SongRow,
 } from "@/lib/db/schema";
 import { songFormats, type SongInput } from "@/lib/validation/song";
@@ -15,6 +23,7 @@ import { SINGLE_PRICE_CENTS } from "@/lib/shop/prices";
 import { selectAlbumDownloadFormats } from "@/lib/shop/album-formats";
 import { PublishBlockedError, publishBlockers, type PublishBlocker } from "./publish";
 import { formatCatalogueId, generateShortCode, slugify } from "./slug";
+import { lockSongRows } from "./song-locking";
 
 export type Actor = { email: string };
 
@@ -139,21 +148,38 @@ export async function createSong(db: Db, actor: Actor, input: SongInput): Promis
 }
 
 export async function updateSong(db: Db, actor: Actor, id: string, input: SongInput): Promise<SongRow> {
-  const [current] = await db.select().from(songs).where(eq(songs.id, id)).limit(1);
-  if (!current) throw new Error("Song not found");
-  const versionRole = await roleForParent(db, input.parentSongId ?? null);
-  await db.transaction(async (tx) => {
+  return db.transaction(async (tx) => {
+    const txDb = tx as unknown as Db;
+    const [current] = await lockSongRows(txDb, [id], "update");
+    if (!current) throw new Error("Song not found");
+    if (current.archivedAt) throw new Error("Archived songs cannot be edited");
+    const versionRole = await roleForParent(txDb, input.parentSongId ?? null);
     await tx
       .update(songs)
       .set(versionRole ? { ...rowValues(input), catalogueRole: versionRole } : rowValues(input))
       .where(eq(songs.id, id));
-    await replaceChildren(tx as unknown as Db, id, input);
+    await replaceChildren(txDb, id, input);
+    const [updated] = await tx.select().from(songs).where(eq(songs.id, id)).limit(1);
+    if (!updated) throw new Error("Song not found");
+    await writeAudit(txDb, actor, "song.update", id, { title: input.title });
+
+    if (input.status !== current.status) {
+      if (input.status !== "draft") {
+        const blockers = publishBlockers(updated, input.status);
+        if (blockers.length > 0) throw new PublishBlockedError(blockers);
+      }
+      const [statusUpdated] = await tx
+        .update(songs)
+        .set({ status: input.status })
+        .where(eq(songs.id, id))
+        .returning();
+      if (!statusUpdated) throw new Error("Song not found");
+      await writeAudit(txDb, actor, `song.${input.status === "draft" ? "unpublish" : input.status}`, id);
+      return statusUpdated;
+    }
+
+    return updated;
   });
-  await writeAudit(db, actor, "song.update", id, { title: input.title });
-  if (input.status !== current.status) return setStatus(db, actor, id, input.status);
-  const [fresh] = await db.select().from(songs).where(eq(songs.id, id)).limit(1);
-  if (!fresh) throw new Error("Song not found");
-  return fresh;
 }
 
 /** FR-ADM-04 and FR-ADM-05: publishing and scheduling are blocked until the rules pass. */
@@ -163,16 +189,20 @@ export async function setStatus(
   id: string,
   status: "draft" | "scheduled" | "published",
 ): Promise<SongRow> {
-  const [song] = await db.select().from(songs).where(eq(songs.id, id)).limit(1);
-  if (!song) throw new Error("Song not found");
-  if (status !== "draft") {
-    const blockers = publishBlockers(song, status);
-    if (blockers.length > 0) throw new PublishBlockedError(blockers);
-  }
-  const [updated] = await db.update(songs).set({ status }).where(eq(songs.id, id)).returning();
-  if (!updated) throw new Error("Song not found");
-  await writeAudit(db, actor, `song.${status === "draft" ? "unpublish" : status}`, id);
-  return updated;
+  return db.transaction(async (tx) => {
+    const txDb = tx as unknown as Db;
+    const [song] = await lockSongRows(txDb, [id], "update");
+    if (!song) throw new Error("Song not found");
+    if (song.archivedAt) throw new Error("Archived songs cannot be changed");
+    if (status !== "draft") {
+      const blockers = publishBlockers(song, status);
+      if (blockers.length > 0) throw new PublishBlockedError(blockers);
+    }
+    const [updated] = await tx.update(songs).set({ status }).where(eq(songs.id, id)).returning();
+    if (!updated) throw new Error("Song not found");
+    await writeAudit(txDb, actor, `song.${status === "draft" ? "unpublish" : status}`, id);
+    return updated;
+  });
 }
 
 export type BulkAction = "publish" | "unpublish" | "feature" | "unfeature";
@@ -184,13 +214,27 @@ export async function bulkAction(db: Db, actor: Actor, ids: string[], action: Bu
   const results: BulkResult[] = [];
   if (action === "feature" || action === "unfeature") {
     if (action === "feature") {
-      // Only one featured release at a time (FR-HOME-06).
-      await db.update(songs).set({ featured: false }).where(eq(songs.featured, true));
+      const targetId = ids[0];
+      if (!targetId) return results;
+      const targetResult = await db.transaction(async (tx) => {
+        const txDb = tx as unknown as Db;
+        const [target] = await lockSongRows(txDb, [targetId], "update");
+        if (!target) return { id: targetId, ok: false, error: "Song not found" };
+        if (target.archivedAt) return { id: targetId, ok: false, error: "Archived songs cannot be featured" };
+
+        await tx.update(songs).set({ featured: false }).where(eq(songs.featured, true));
+        await tx.update(songs).set({ featured: true }).where(eq(songs.id, targetId));
+        await writeAudit(txDb, actor, "song.feature", null, { ids: [targetId] });
+        return { id: targetId, ok: true };
+      });
+      return ids.map((id) =>
+        id === targetId ? targetResult : { id, ok: false, error: "Only one song can be featured at a time" },
+      );
     }
     await db
       .update(songs)
-      .set({ featured: action === "feature" })
-      .where(inArray(songs.id, action === "feature" ? ids.slice(0, 1) : ids));
+      .set({ featured: false })
+      .where(and(inArray(songs.id, ids), isNull(songs.archivedAt)));
     await writeAudit(db, actor, `song.${action}`, null, { ids });
     return ids.map((id) => ({ id, ok: true }));
   }
@@ -209,12 +253,13 @@ export async function bulkAction(db: Db, actor: Actor, ids: string[], action: Bu
 export type AdminSongFilters = { q?: string; status?: SongRow["status"]; style?: string };
 
 export async function listAdminSongs(db: Db, filters: AdminSongFilters = {}) {
-  const conditions = [];
+  const conditions = [isNull(songs.archivedAt)];
   if (filters.status) conditions.push(eq(songs.status, filters.status));
   if (filters.style) conditions.push(eq(songs.style, filters.style));
   if (filters.q) {
     const pattern = `%${filters.q.replace(/[%_]/g, "")}%`;
-    conditions.push(or(ilike(songs.title, pattern), ilike(songs.catalogueId, pattern)));
+    const search = or(ilike(songs.title, pattern), ilike(songs.catalogueId, pattern));
+    if (search) conditions.push(search);
   }
   return db
     .select()
@@ -225,12 +270,16 @@ export async function listAdminSongs(db: Db, filters: AdminSongFilters = {}) {
 }
 
 export async function listStyles(db: Db): Promise<string[]> {
-  const rows = await db.selectDistinct({ style: songs.style }).from(songs).orderBy(asc(songs.style));
+  const rows = await db
+    .selectDistinct({ style: songs.style })
+    .from(songs)
+    .where(isNull(songs.archivedAt))
+    .orderBy(asc(songs.style));
   return rows.map((row) => row.style);
 }
 
 export async function getAdminSong(db: Db, id: string) {
-  const [song] = await db.select().from(songs).where(eq(songs.id, id)).limit(1);
+  const [song] = await db.select().from(songs).where(and(eq(songs.id, id), isNull(songs.archivedAt))).limit(1);
   if (!song) return null;
   const [credits, links, short, jobs] = await Promise.all([
     db.select().from(songCredits).where(eq(songCredits.songId, id)).orderBy(asc(songCredits.position)),
@@ -252,10 +301,17 @@ export async function queueProcessing(
   kind: "audio" | "cover",
   sourceKey: string,
 ) {
-  if (kind === "audio") await db.update(songs).set({ originalKey: sourceKey }).where(eq(songs.id, songId));
-  const [job] = await db.insert(audioJobs).values({ songId, kind, payload: sourceKey }).returning();
-  await writeAudit(db, actor, `song.${kind}_uploaded`, songId, { sourceKey });
-  return job;
+  return db.transaction(async (tx) => {
+    const txDb = tx as unknown as Db;
+    const [song] = await lockSongRows(txDb, [songId], "update");
+    if (!song) throw new Error("Song not found");
+    if (song.archivedAt) throw new Error("Archived songs cannot be changed");
+    if (kind === "audio") await tx.update(songs).set({ originalKey: sourceKey }).where(eq(songs.id, songId));
+    const [job] = await tx.insert(audioJobs).values({ songId, kind, payload: sourceKey }).returning();
+    if (!job) throw new Error("Audio job insert failed");
+    await writeAudit(txDb, actor, `song.${kind}_uploaded`, songId, { sourceKey });
+    return job;
+  });
 }
 
 export type MasterRetryResult =
@@ -273,57 +329,210 @@ export type MasterRetryResult =
     };
 
 export async function retryFailedMasterJob(db: Db, actor: Actor, songId: string): Promise<MasterRetryResult> {
-  const [song] = await db
-    .select({
-      id: songs.id,
-      slug: songs.slug,
-      originalKey: songs.originalKey,
-      formats: songs.formats,
-      masterKeys: songs.masterKeys,
-    })
-    .from(songs)
-    .where(eq(songs.id, songId))
-    .limit(1);
-  if (!song) return { ok: false, reason: "not_found" };
-  if (!song.originalKey) return { ok: false, reason: "missing_original" };
-  if (!songFormats.some((format) => song.formats.includes(format))) {
-    return { ok: false, reason: "no_supported_format" };
-  }
-  if (selectAlbumDownloadFormats([song])) return { ok: false, reason: "already_available" };
+  return db.transaction(async (tx) => {
+    const txDb = tx as unknown as Db;
+    const [song] = await lockSongRows(txDb, [songId], "update");
+    if (!song || song.archivedAt) return { ok: false, reason: "not_found" };
+    if (!song.originalKey) return { ok: false, reason: "missing_original" };
+    if (!songFormats.some((format) => song.formats.includes(format))) {
+      return { ok: false, reason: "no_supported_format" };
+    }
+    if (selectAlbumDownloadFormats([song])) return { ok: false, reason: "already_available" };
 
-  const [activeJob] = await db
-    .select({ id: audioJobs.id })
-    .from(audioJobs)
-    .where(
-      and(
-        eq(audioJobs.songId, songId),
-        eq(audioJobs.kind, "masters"),
-        inArray(audioJobs.status, ["queued", "running"]),
-      ),
-    )
-    .limit(1);
-  if (activeJob) return { ok: false, reason: "in_progress" };
+    const [activeJob] = await tx
+      .select({ id: audioJobs.id })
+      .from(audioJobs)
+      .where(
+        and(
+          eq(audioJobs.songId, songId),
+          eq(audioJobs.kind, "masters"),
+          inArray(audioJobs.status, ["queued", "running"]),
+        ),
+      )
+      .limit(1);
+    if (activeJob) return { ok: false, reason: "in_progress" };
 
-  const [failedJob] = await db
-    .select({ id: audioJobs.id })
-    .from(audioJobs)
-    .where(and(eq(audioJobs.songId, songId), eq(audioJobs.kind, "masters"), eq(audioJobs.status, "failed")))
-    .orderBy(desc(audioJobs.createdAt))
-    .limit(1);
-  if (!failedJob) return { ok: false, reason: "no_failed_job" };
+    const [failedJob] = await tx
+      .select({ id: audioJobs.id })
+      .from(audioJobs)
+      .where(and(eq(audioJobs.songId, songId), eq(audioJobs.kind, "masters"), eq(audioJobs.status, "failed")))
+      .orderBy(desc(audioJobs.createdAt))
+      .limit(1);
+    if (!failedJob) return { ok: false, reason: "no_failed_job" };
 
-  const [retriedJob] = await db
-    .update(audioJobs)
-    .set({ status: "queued", error: null, startedAt: null, finishedAt: null, updatedAt: new Date() })
-    .where(and(eq(audioJobs.id, failedJob.id), eq(audioJobs.status, "failed")))
-    .returning({ id: audioJobs.id });
-  if (!retriedJob) return { ok: false, reason: "job_changed" };
+    const [retriedJob] = await tx
+      .update(audioJobs)
+      .set({ status: "queued", error: null, startedAt: null, finishedAt: null, updatedAt: new Date() })
+      .where(and(eq(audioJobs.id, failedJob.id), eq(audioJobs.status, "failed")))
+      .returning({ id: audioJobs.id });
+    if (!retriedJob) return { ok: false, reason: "job_changed" };
 
-  await writeAudit(db, actor, "song.masters_retry", songId, { jobId: retriedJob.id });
-  return { ok: true, jobId: retriedJob.id, slug: song.slug };
+    await writeAudit(txDb, actor, "song.masters_retry", songId, { jobId: retriedJob.id });
+    return { ok: true, jobId: retriedJob.id, slug: song.slug };
+  });
 }
 
 export async function setRightsDocument(db: Db, actor: Actor, songId: string, key: string): Promise<void> {
-  await db.update(songs).set({ rightsDocumentKey: key }).where(eq(songs.id, songId));
-  await writeAudit(db, actor, "song.rights_document", songId, { key });
+  await db.transaction(async (tx) => {
+    const txDb = tx as unknown as Db;
+    const [song] = await lockSongRows(txDb, [songId], "update");
+    if (!song) throw new Error("Song not found");
+    if (song.archivedAt) throw new Error("Archived songs cannot be changed");
+    await tx.update(songs).set({ rightsDocumentKey: key }).where(eq(songs.id, songId));
+    await writeAudit(txDb, actor, "song.rights_document", songId, { key });
+  });
+}
+
+export type ArchiveSongResult =
+  | { ok: true; song: SongRow }
+  | { ok: false; reason: "not_found" | "already_archived" };
+
+export async function archiveSong(db: Db, actor: Actor, id: string): Promise<ArchiveSongResult> {
+  return db.transaction(async (tx) => {
+    const txDb = tx as unknown as Db;
+    const [song] = await lockSongRows(txDb, [id], "update");
+    if (!song) return { ok: false, reason: "not_found" };
+    if (song.archivedAt) return { ok: false, reason: "already_archived" };
+
+    const [archived] = await tx
+      .update(songs)
+      .set({ archivedAt: new Date(), status: "draft", featured: false })
+      .where(eq(songs.id, id))
+      .returning();
+    if (!archived) return { ok: false, reason: "not_found" };
+    await writeAudit(txDb, actor, "song.archive", id, { catalogueId: song.catalogueId, title: song.title });
+    return { ok: true, song: archived };
+  });
+}
+
+export type SongDeleteResult =
+  | { ok: true; slug: string }
+  | { ok: false; reason: "not_found" | "already_archived" | "linked"; linkedTo?: string[] };
+
+export class SongDeleteOperationError extends Error {
+  constructor(
+    readonly phase: "storage" | "database",
+    readonly slug: string,
+    options?: ErrorOptions,
+  ) {
+    super("Could not complete song deletion", options);
+  }
+}
+
+type SongDeleteReferences = {
+  orders: number;
+  downloads: number;
+  albums: number;
+  playlists: number;
+  stationReports: number;
+  playHistory: number;
+  licenceRequests: number;
+  stationDownloads: number;
+  versions: number;
+  sharedCovers: number;
+};
+
+async function songDeleteBlockers(db: Db, id: string, coverKey: string | null): Promise<string[]> {
+  const rows = await queryRows<SongDeleteReferences>(
+    db,
+    sql`select
+      (select count(*)::int from ${orderItems} where song_id = ${id}) as orders,
+      (select count(*)::int from ${downloadTokens} where song_id = ${id}) as downloads,
+      (select count(*)::int from ${collectionSongs} where song_id = ${id}) as albums,
+      (select count(*)::int from ${playlistItems} where song_id = ${id}) as playlists,
+      (select count(*)::int from ${stationPlayReports} where song_id = ${id}) as "stationReports",
+      (select count(*)::int from ${playEvents} where song_id = ${id}) as "playHistory",
+      (select count(*)::int from ${licenceRequests} where ${id}::uuid = any(song_ids)) as "licenceRequests",
+      (select count(*)::int from ${stationDownloads} where ${id}::uuid = any(song_ids)) as "stationDownloads",
+      (select count(*)::int from ${songs} where parent_song_id = ${id} or (id = ${id} and parent_song_id is not null)) as versions,
+      (select
+        (select count(*) from ${songs} where id <> ${id} and cover_key = ${coverKey}) +
+        (select count(*) from collections where cover_key = ${coverKey})
+      )::int as "sharedCovers"`,
+  );
+  const refs = rows[0];
+  if (!refs) throw new Error("Could not check song references");
+  return [
+    [refs.orders, "orders or purchases"],
+    [refs.downloads, "download records"],
+    [refs.albums, "album links"],
+    [refs.playlists, "playlists"],
+    [refs.stationReports, "station play reports"],
+    [refs.playHistory, "play history"],
+    [refs.licenceRequests, "licence requests"],
+    [refs.stationDownloads, "station downloads"],
+    [refs.versions, "song versions"],
+    [refs.sharedCovers, "shared cover usage"],
+  ]
+    .filter(([count]) => Number(count) > 0)
+    .map(([, label]) => String(label));
+}
+
+async function quarantineSongAfterDeleteFailure(
+  db: Db,
+  actor: Actor,
+  song: SongRow,
+  phase: "storage" | "database",
+): Promise<void> {
+  const [quarantined] = await db
+    .update(songs)
+    .set({ archivedAt: new Date(), status: "draft", featured: false })
+    .where(eq(songs.id, song.id))
+    .returning({ id: songs.id });
+  if (!quarantined) throw new Error("Could not quarantine the song after failed deletion");
+  await writeAudit(db, actor, "song.delete_quarantined", song.id, {
+    catalogueId: song.catalogueId,
+    title: song.title,
+    phase,
+  });
+}
+
+export async function deleteSong(
+  db: Db,
+  actor: Actor,
+  id: string,
+  deleteFiles: (song: SongRow) => Promise<void>,
+): Promise<SongDeleteResult> {
+  const outcome = await db.transaction(async (tx) => {
+    const txDb = tx as unknown as Db;
+    const [song] = await lockSongRows(txDb, [id], "update");
+    if (!song) return { result: { ok: false, reason: "not_found" } as const, failure: null };
+    if (song.archivedAt) {
+      return { result: { ok: false, reason: "already_archived" } as const, failure: null };
+    }
+
+    const linkedTo = await songDeleteBlockers(txDb, id, song.coverKey);
+    if (linkedTo.length > 0) return { result: { ok: false, reason: "linked", linkedTo } as const, failure: null };
+
+    try {
+      await deleteFiles(song);
+    } catch (error) {
+      await quarantineSongAfterDeleteFailure(txDb, actor, song, "storage");
+      return {
+        result: { ok: false, reason: "not_found" } as const,
+        failure: { phase: "storage" as const, cause: error, slug: song.slug },
+      };
+    }
+
+    await tx.execute(sql`savepoint song_delete_row`);
+    try {
+      const [deleted] = await tx.delete(songs).where(eq(songs.id, id)).returning({ slug: songs.slug });
+      if (!deleted) throw new Error("Song not found during deletion");
+      await writeAudit(txDb, actor, "song.delete", id, { catalogueId: song.catalogueId, title: song.title });
+      return { result: { ok: true, slug: deleted.slug } as const, failure: null };
+    } catch (error) {
+      await tx.execute(sql`rollback to savepoint song_delete_row`);
+      await quarantineSongAfterDeleteFailure(txDb, actor, song, "database");
+      return {
+        result: { ok: false, reason: "not_found" } as const,
+        failure: { phase: "database" as const, cause: error, slug: song.slug },
+      };
+    }
+  });
+  if (outcome.failure) {
+    throw new SongDeleteOperationError(outcome.failure.phase, outcome.failure.slug, {
+      cause: outcome.failure.cause,
+    });
+  }
+  return outcome.result;
 }

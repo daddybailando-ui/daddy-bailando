@@ -71,6 +71,31 @@ describe("forms and requests (FR-IND, FR-CONT)", () => {
     expect(rows.find((row) => row.id === id)?.status).toBe("new");
   });
 
+  it("rejects archived songs in a licence request", async () => {
+    const [archivedSong] = await db
+      .insert(songs)
+      .values({
+        slug: "archived-licence-song",
+        catalogueId: "DB-002",
+        title: "Archived Licence Song",
+        style: "Reggae",
+        archivedAt: new Date(),
+      })
+      .returning();
+    if (!archivedSong) throw new Error("Could not create archived song fixture");
+    const licence = licenceRequestSchema.parse({
+      name: "Maria",
+      email: "maria@example.com",
+      role: "singer",
+      country: "ES",
+      songIds: [archivedSong.id],
+      use: "live",
+      consent: true,
+    });
+
+    await expect(createLicenceRequest(db, licence)).rejects.toThrow("Archived songs cannot be requested");
+  });
+
   it("stores a contact message and changes its status", async () => {
     const { id } = await createContactMessage(
       db,

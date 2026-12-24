@@ -179,7 +179,6 @@
     "home": "Inicio",
     "songs": "Canciones",
     "tags": "Datos de la canción",
-    "madeWithAi": "Hecha con IA como herramienta",
     "onAlbum": "En el álbum {title}",
     "versions": "Versiones",
     "original": "Original",
@@ -570,9 +569,6 @@
     "radioTerms": "Condiciones de licencia",
     "partnersTitle": "Emisoras asociadas",
     "partnersVisit": "Visitar la emisora",
-    "aiTitle": "Cómo se hace la música",
-    "aiText": "La IA se usa como herramienta. Carl dirige y produce cada canción, y las letras las escribe Wayne Kinnersley. Lee la nota completa en la página Acerca de.",
-    "aiLink": "Leer más en Acerca de",
     "fields": {
       "name": "Nombre",
       "email": "Correo electrónico",
@@ -637,9 +633,8 @@
     "role": "Música para sentirse bien, con ritmos soleados y melodías pegadizas",
     "storyTitle": "La historia",
     "storyDefault": "Daddy Bailando hace música para sentirse bien, con ritmos soleados y melodías pegadizas: reggae, latino, disco y pop tropical.\n\nCarl Bausch dirige y produce cada canción desde Alemania. Las letras las escribe Wayne Kinnersley en Londres.",
-    "aiTitle": "Cómo se hace la música",
-    "aiText": "La IA se usa como herramienta en el estudio. Carl dirige y produce cada canción, elige los arreglos y termina los másters. Las letras las escribe Wayne Kinnersley. La música no se genera y se deja tal cual.",
-    "aiLawyerNote": "Un abogado revisará la redacción final. Hasta entonces, este es un texto provisional claramente indicado.",
+    "soundTitle": "El sonido de Daddy Bailando",
+    "soundText": "Del reggae y el latino al disco y el pop tropical, Daddy Bailando combina ritmos soleados con melodías pegadizas. Explora las canciones, canta y descubre tu próxima favorita.",
     "galleryTitle": "Galería del estudio",
     "galleryEmpty": "Las fotos con pie de foto aparecerán aquí cuando Carl las añada en el área de administración.",
     "pressTitle": "Dossier de prensa",
@@ -677,10 +672,6 @@
       "download": {
         "q": "Mi enlace de descarga caducó o no llegó. ¿Qué hago?",
         "a": "Abre la página del pedido desde el correo del recibo y pide un enlace nuevo. Revisa la carpeta de spam. Si no funciona, envía un mensaje con tu número de pedido."
-      },
-      "ai": {
-        "q": "¿La música se hace con IA?",
-        "a": "Sí, la IA se usa como herramienta. Carl dirige y produce cada canción y las letras las escribe Wayne Kinnersley. Lee más en la página Acerca de."
       }
     },
     "formTitle": "Enviar un mensaje",
@@ -884,10 +875,6 @@
         "video": {
           "heading": "Online video",
           "body": "Using a song in a video needs a licence. Ask first, and tell us where the video will appear."
-        },
-        "ai": {
-          "heading": "AI statement",
-          "body": "Daddy Bailando songs are made with the help of artificial intelligence under Carl's direction. The full statement is on the About page. [Final wording to be confirmed by the lawyer.]"
         }
       }
     },

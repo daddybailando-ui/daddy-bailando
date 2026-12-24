@@ -1,6 +1,7 @@
 import { getTranslations } from "next-intl/server";
 import { stationRoute } from "@/lib/auth/station-api";
 import { listStationSongs } from "@/lib/data/stations";
+import { songDisplayTitle } from "@/lib/data/song-label";
 import { buildPdf, type PdfBlock } from "@/lib/pdf/simple-pdf";
 import { getSiteSettings } from "@/lib/settings";
 
@@ -26,7 +27,7 @@ export async function GET() {
       { text: t("licenceDocDraft"), space: 10 },
       { text: t("licenceDocSongs", { count: list.length }), style: "heading", space: 18 },
       ...list.map<PdfBlock>((song) => ({
-        text: [song.catalogueId, song.versionLabel ? `${song.title} (${song.versionLabel})` : song.title, song.isrc ?? t("isrcMissing")].join("  |  "),
+        text: [song.catalogueId, songDisplayTitle(song.title, song.versionLabel), song.isrc ?? t("isrcMissing")].join("  |  "),
         style: "small",
       })),
       { text: t("licenceDocContact", { email: settings.contactEmail ?? "" }), style: "small", space: 18 },

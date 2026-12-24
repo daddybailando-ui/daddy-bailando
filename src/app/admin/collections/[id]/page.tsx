@@ -5,6 +5,7 @@ import { requireAdmin } from "@/lib/admin/auth";
 import { getAdminCollection } from "@/lib/data/collections";
 import { listAdminSongs } from "@/lib/data/songs-admin";
 import { getDb } from "@/lib/db/client";
+import { songDisplayTitle } from "@/lib/data/song-label";
 import { CollectionEditor } from "../CollectionEditor";
 
 export const dynamic = "force-dynamic";
@@ -30,7 +31,7 @@ export default async function AdminCollectionPage({ params }: { params: Promise<
         allSongs={everySong.map((song) => ({
           id: song.id,
           catalogueId: song.catalogueId,
-          title: song.versionLabel ? `${song.title} (${song.versionLabel})` : song.title,
+          title: songDisplayTitle(song.title, song.versionLabel),
         }))}
       />
     </div>

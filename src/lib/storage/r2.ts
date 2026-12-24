@@ -1,10 +1,12 @@
 import {
   DeleteObjectCommand,
   GetObjectCommand,
+  ListObjectsV2Command,
   PutObjectCommand,
   S3Client,
 } from "@aws-sdk/client-s3";
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
+import type { SongRow } from "@/lib/db/schema";
 
 export type Bucket = "private" | "public";
 
@@ -97,6 +99,63 @@ export async function getObjectBytes(bucket: Bucket, key: string): Promise<Uint8
 
 export async function deleteObject(bucket: Bucket, key: string): Promise<void> {
   await s3().send(new DeleteObjectCommand({ Bucket: bucketName(bucket), Key: key }));
+}
+
+async function listObjects(bucket: Bucket, prefix: string): Promise<string[]> {
+  const keys: string[] = [];
+  let continuationToken: string | undefined;
+  do {
+    const result = await s3().send(
+      new ListObjectsV2Command({
+        Bucket: bucketName(bucket),
+        Prefix: prefix,
+        ContinuationToken: continuationToken,
+      }),
+    );
+    keys.push(...(result.Contents ?? []).flatMap((object) => (object.Key ? [object.Key] : [])));
+    continuationToken = result.NextContinuationToken;
+  } while (continuationToken);
+  return keys;
+}
+
+/** Deletes only objects in this song's storage namespaces; callers must preflight database links first. */
+export async function deleteSongObjects(song: SongRow): Promise<void> {
+  const privatePrefixes = [
+    `songs/${song.id}/`,
+    `masters/${song.id}/`,
+    `covers-private/${song.id}.`,
+    `covers-source/${song.id}.`,
+    `rights/${song.id}.`,
+  ];
+  const publicPrefixes = [`covers/${song.id}-`];
+  if (song.coverKey && /^covers\/[A-Za-z0-9._-]+$/.test(song.coverKey)) {
+    publicPrefixes.push(`${song.coverKey}-`);
+  }
+
+  const [privateKeys, publicKeys] = await Promise.all([
+    Promise.all(privatePrefixes.map((prefix) => listObjects("private", prefix))),
+    Promise.all(publicPrefixes.map((prefix) => listObjects("public", prefix))),
+  ]);
+  const allowedPrivate = new Set(privatePrefixes);
+  const allowedPublic = new Set(publicPrefixes);
+  const keysToDelete = [
+    ...new Set(
+      privateKeys
+        .flat()
+        .filter((key) => [...allowedPrivate].some((prefix) => key.startsWith(prefix))),
+    ).values(),
+  ].map((key) => ({ bucket: "private" as const, key }));
+  const publicToDelete = [
+    ...new Set(
+      publicKeys
+        .flat()
+        .filter((key) => [...allowedPublic].some((prefix) => key.startsWith(prefix))),
+    ).values(),
+  ].map((key) => ({ bucket: "public" as const, key }));
+
+  for (const object of [...keysToDelete, ...publicToDelete]) {
+    await deleteObject(object.bucket, object.key);
+  }
 }
 
 /** Storage layout. Originals, streaming copies, previews and peaks are private. */

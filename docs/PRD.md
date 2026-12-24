@@ -547,8 +547,8 @@ FR-SONG-02 Left: large real cover with a play button overlay.
 Right: tag row (style, mood, year, length, language),
 H1 title, credits line (music and production, lyrics,
 others from the song record)
-FR-SONG-03 A small label Made with AI as a tool with a link to
-the explanation on About
+FR-SONG-03 Song pages show credits and listening or purchase
+information without a production-method label
 FR-SONG-04 Player block under the title: waveform, current
 time, length; guests hear the preview or the full
 song as set in 20, with a note saying which
@@ -686,8 +686,8 @@ accounts and are removed when Carl revokes
 access
 FR-IND-13 Partner credits: cards for each station (from
 settings) with Visit station links
-FR-IND-14 A block explains how the music is made with AI as a
-tool and who writes the lyrics, linking to About
+FR-IND-14 The singers and radio page focuses on licensing and
+broadcast services; it has no production-method disclosure
 FR-IND-15 The licensing terms page is written by a lawyer; the
 page shows a clearly marked placeholder until then
 and the form stays active
@@ -710,9 +710,9 @@ Page 20 of 44
 === PAGE 21 ===
 7.7 Contact (FR-CONT-01 to 10)
 ID Requirement
-FR-ABOUT-03 Section How the music is made (anchor ai): plain
-explanation of AI as a tool, in Carl's words; wording
-checked by a lawyer
+FR-ABOUT-03 A short brand section describes the Daddy Bailando
+sound: feel-good music, sunny rhythms, catchy melodies and
+its reggae, Latin, disco and tropical pop styles
 FR-ABOUT-04 Gallery: real photos with captions and text
 alternatives, grid on desktop, swipe on mobile, full-
 screen view
@@ -771,10 +771,6 @@ Open the order page from your receipt email
 and ask for a new link. Check your spam
 folder. If that fails, send a message with your
 order number
-Is the music made with AI? Yes, AI is used as a tool. Carl directs and
-produces each song and the lyrics are
-written by Wayne Kinnersley. Read more on
-the About page
 Daddy Bailando Streaming Portal: Build PRD v2
 Page 22 of 44
 === PAGE 23 ===

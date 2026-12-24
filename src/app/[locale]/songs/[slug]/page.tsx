@@ -18,6 +18,7 @@ import { Tabs, type TabItem } from "@/components/ui/Tabs";
 import { Link, redirect } from "@/i18n/navigation";
 import { isLocale } from "@/i18n/routing";
 import { albumsForSong } from "@/lib/data/collections";
+import { songDisplayTitle } from "@/lib/data/song-label";
 import { getRelatedSongs, getSongPage } from "@/lib/data/song-page";
 import { formatDuration } from "@/lib/money";
 import { languageName } from "@/lib/language";
@@ -74,7 +75,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
   const { song } = lookup;
   const [t, settings] = await Promise.all([getTranslations({ locale, namespace: "song" }), getSiteSettings()]);
-  const title = song.versionLabel ? `${song.title} (${song.versionLabel})` : song.title;
+  const title = songDisplayTitle(song.title, song.versionLabel);
   const description = t("metaDescription", { title: song.title, style: song.style, year: song.year });
   const image = shareImageUrl(settings.siteUrl, song);
   const url = absoluteUrl(settings.siteUrl, localePath(locale, `/songs/${song.slug}`));
@@ -272,14 +273,6 @@ export default async function SongPage({ params }: Props) {
               </p>
             ) : null}
             {creditsLine ? <p className="text-soft">{creditsLine}</p> : null}
-            <p className="type-small">
-              <Link
-                href="/about#ai"
-                className="inline-flex min-h-8 items-center rounded-input border border-line bg-raised px-3 text-soft transition-colors duration-150 hover:border-soft hover:text-ink active:bg-surface"
-              >
-                {t("madeWithAi")}
-              </Link>
-            </p>
           </div>
 
           <VersionSwitcher versions={song.versions} currentSlug={song.slug} />

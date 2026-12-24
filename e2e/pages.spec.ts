@@ -43,7 +43,7 @@ test.describe("Phase 1 pages (FR-SUB, FR-IND, FR-ABOUT, FR-CONT)", () => {
       "href",
       "/for-singers-and-radio/register",
     );
-    await expect(page.getByRole("heading", { name: "How the music is made" })).toBeVisible();
+    await expect(page.getByText(/AI is used as a tool|artificial intelligence/i)).toHaveCount(0);
     await expect(page.getByText("The full licensing terms will be written by a lawyer")).toHaveCount(0);
   });
 
@@ -55,10 +55,12 @@ test.describe("Phase 1 pages (FR-SUB, FR-IND, FR-ABOUT, FR-CONT)", () => {
     await expect(page.getByTestId("station-form")).toBeVisible();
   });
 
-  test("About shows story, AI anchor and press kit download (FR-ABOUT)", async ({ page }) => {
-    await page.goto("/about#ai");
+  test("About shows the Daddy Bailando sound and press kit download (FR-ABOUT)", async ({ page }) => {
+    await page.goto("/about");
     await expect(page.getByRole("heading", { level: 1, name: /About/ })).toBeVisible({ timeout: 20_000 });
-    await expect(page.getByRole("heading", { name: "How the music is made" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "The Daddy Bailando sound" })).toBeVisible();
+    await expect(page.getByText(/sunny rhythms with catchy melodies/i)).toBeVisible();
+    await expect(page.getByText(/\b(?:AI|artificial intelligence)\b/i)).toHaveCount(0);
     await expect(page.getByRole("link", { name: "Download press kit" })).toHaveAttribute("href", "/api/press-kit");
     // The header block shows the site logo, not a placeholder (FR-ABOUT-01).
     const logo = page.getByRole("img", { name: "Daddy Bailando logo" });
@@ -70,6 +72,7 @@ test.describe("Phase 1 pages (FR-SUB, FR-IND, FR-ABOUT, FR-CONT)", () => {
     await page.goto("/contact?topic=download");
     await expect(page.getByRole("heading", { level: 1, name: /Contact/ })).toBeVisible({ timeout: 20_000 });
     await expect(page.getByRole("heading", { name: "Frequently asked questions" })).toBeVisible();
+    await expect(page.getByText(/Is the music made with AI/i)).toHaveCount(0);
     const form = page.getByTestId("contact-form");
     await expect(form.getByRole("combobox", { name: "Topic" })).toHaveValue("download");
     await expect(form.getByRole("textbox", { name: /Order number/i })).toBeVisible();

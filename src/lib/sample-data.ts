@@ -106,7 +106,7 @@ export function sampleSongDetail(summary: SongSummary): SongDetail {
     lyrics: summary.id === "sample-2" ? null : hasText
       ? "Verse one, a sunny line\nA second line that rhymes\n\nChorus, sing along\nThis is only a sample song"
       : null,
-    productionType: "Music and production by Daddy Bailando, made with AI as a tool",
+    productionType: "Music and production by Daddy Bailando",
     isrc: null,
     rightsHolder: "Daddy Bailando",
     credits: [
